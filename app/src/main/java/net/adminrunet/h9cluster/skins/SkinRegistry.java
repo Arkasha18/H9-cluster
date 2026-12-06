@@ -7,6 +7,8 @@ import net.adminrunet.h9cluster.skins.classic.ClassicClusterView;
 import net.adminrunet.h9cluster.skins.horizon.HorizonClusterView;
 import net.adminrunet.h9cluster.skins.horizon.HorizonSettingsProvider;
 import net.adminrunet.h9cluster.skins.ionaurora.IonAuroraClusterView;
+import net.adminrunet.h9cluster.skins.minimal.MinimalClusterView;
+import net.adminrunet.h9cluster.skins.minimal.MinimalSettingsProvider;
 import net.adminrunet.h9cluster.skins.simple.SimpleClusterView;
 import net.adminrunet.h9cluster.skins.simple.SimpleSettingsProvider;
 import net.adminrunet.h9cluster.skins.sport.SportClusterView;
@@ -32,6 +34,7 @@ public final class SkinRegistry {
     public static final String SCULPTED_TITANIUM = "sculptedtitanium";
     public static final String APEX_SPORT = "apexsport";
     public static final String PORCELAIN_FLUID = "porcelainfluid";
+    public static final String MINIMAL = "minimal";
 
     private interface RendererFactory {
         View create(
@@ -239,6 +242,21 @@ public final class SkinRegistry {
                     }
                 },
                 null),
+        new Definition(
+                MINIMAL,
+                "Minimal — только цифры",
+                "Как Simple, но без шкал, давления шин и положения руля",
+                new RendererFactory() {
+                    @Override
+                    public View create(Context context, SkinSettings settings,
+                            SpeedDisplayMode speedDisplayMode) {
+                        return new MinimalClusterView(
+                                context,
+                                MinimalSettingsProvider.visibleElements(
+                                        settings));
+                    }
+                },
+                new MinimalSettingsProvider()),
         new Definition(
                 STOCK,
                 "Штатная панель — без наложения",

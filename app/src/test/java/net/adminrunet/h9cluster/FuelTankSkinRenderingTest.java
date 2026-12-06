@@ -65,7 +65,7 @@ public final class FuelTankSkinRenderingTest {
                 }
             }
         }
-        assertEquals(8, checkedSkins);
+        assertEquals(9, checkedSkins);
     }
 
     private static void assertFuelFraction(String skinId, Frame frame, float fraction) {
@@ -103,6 +103,7 @@ public final class FuelTankSkinRenderingTest {
                 verticallyCentered = true;
                 break;
             case SkinRegistry.SIMPLE:
+            case SkinRegistry.MINIMAL:
                 expected = liters + " L";
                 expectedY = 668;
                 minimumX = 162; maximumX = 174;
@@ -195,7 +196,7 @@ public final class FuelTankSkinRenderingTest {
                 }
                 break;
             default:
-                // Simple and Sculpted Titanium expose fuel only as a numeric value.
+                // Simple, Minimal and Sculpted Titanium expose fuel only as a numeric value.
                 break;
         }
     }
