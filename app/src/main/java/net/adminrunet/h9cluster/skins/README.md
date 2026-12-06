@@ -8,6 +8,7 @@ Each skin owns its complete rendering code and design assets:
 | Classic | `classic/ClassicClusterView.java` | `assets/dashboard/skins/classic/` |
 | Horizon | `horizon/HorizonClusterView.java` | Asset-free Canvas renderer |
 | Simple | `simple/SimpleClusterView.java` | Asset-free Canvas renderer |
+| Minimal | `minimal/MinimalClusterView.java` | Asset-free Canvas renderer |
 | Sport | `sport/SportClusterView.java` | `assets/dashboard/skins/sport/` |
 | Sculpted Titanium | `sculptedtitanium/SculptedTitaniumClusterView.java` | `assets/dashboard/skins/sculptedtitanium/` |
 | APEX SPORT | `apexsport/ApexSportClusterView.java` | `assets/dashboard/skins/apexsport/` |
