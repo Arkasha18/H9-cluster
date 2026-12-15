@@ -9,7 +9,7 @@
         android:id="@+id/tvProgressPercent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Загрузка: 0%"
+        android:text="@string/update_progress_initial"
         android:textColor="@android:color/black"
         android:textSize="16sp" />
 

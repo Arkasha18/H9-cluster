@@ -89,7 +89,7 @@ public final class SimpleSettingsProvider implements SkinSettingsProvider {
             boolean checked) {
         RadioButton button = new RadioButton(context);
         button.setId(View.generateViewId());
-        button.setText(color.title);
+        button.setText(color.titleRes);
         button.setTag(color);
         button.setChecked(checked);
 

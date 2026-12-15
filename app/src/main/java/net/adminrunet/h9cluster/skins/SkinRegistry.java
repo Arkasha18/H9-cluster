@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.skins;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.skins.apexsport.ApexSportClusterView;
 import net.adminrunet.h9cluster.skins.porcelainfluid.PorcelainFluidClusterView;
@@ -42,20 +43,20 @@ public final class SkinRegistry {
 
     public static final class Definition {
         public final String id;
-        public final String title;
-        public final String description;
+        public final int titleRes;
+        public final int descriptionRes;
         private final RendererFactory factory;
         private final SkinSettingsProvider settingsProvider;
 
         private Definition(
                 String id,
-                String title,
-                String description,
+                int titleRes,
+                int descriptionRes,
                 RendererFactory factory,
                 SkinSettingsProvider settingsProvider) {
             this.id = id;
-            this.title = title;
-            this.description = description;
+            this.titleRes = titleRes;
+            this.descriptionRes = descriptionRes;
             this.factory = factory;
             this.settingsProvider = settingsProvider;
         }
@@ -126,8 +127,8 @@ public final class SkinRegistry {
     private static final Definition[] DEFINITIONS = {
         new Definition(
                 ION_AURORA,
-                "ION AURORA — rolling tape",
-                "Космический кокпит с вертикальными барабанами скорости и RPM",
+                R.string.skin_ion_aurora_title,
+                R.string.skin_ion_aurora_description,
                 new RendererFactory() {
                     @Override
                     public View create(
@@ -142,8 +143,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 CLASSIC,
-                "Classic — утверждённый дизайн",
-                "Финальный дизайн демо v8 с реальными показаниями автомобиля",
+                R.string.skin_classic_title,
+                R.string.skin_classic_description,
                 new RendererFactory() {
                     @Override
                     public View create(
@@ -156,8 +157,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 SPORT,
-                "Sport — спортивная тема",
-                "Красные асимметричные шкалы и белые указатели скорости и оборотов",
+                R.string.skin_sport_title,
+                R.string.skin_sport_description,
                 new RendererFactory() {
                     @Override
                     public View create(
@@ -170,8 +171,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 SIMPLE,
-                "Simple — простая тема",
-                "Компактные шкалы восьми цветов со свободными зонами штатных индикаторов",
+                R.string.skin_simple_title,
+                R.string.skin_simple_description,
                 new RendererFactory() {
                     @Override
                     public View create(
@@ -188,8 +189,8 @@ public final class SkinRegistry {
                 new SimpleSettingsProvider()),
         new Definition(
                 HORIZON,
-                "Horizon — базовый скин",
-                "Исходный дизайн проекта с подключением к GWM Adapter Service",
+                R.string.skin_horizon_title,
+                R.string.skin_horizon_description,
                 new RendererFactory() {
                     @Override
                     public View create(
@@ -205,8 +206,8 @@ public final class SkinRegistry {
                 new HorizonSettingsProvider()),
         new Definition(
                 SCULPTED_TITANIUM,
-                "Sculpted Titanium — титановая приборка",
-                "Рельефный титан, янтарная подсветка и горизонтальные шкалы",
+                R.string.skin_sculpted_titanium_title,
+                R.string.skin_sculpted_titanium_description,
                 new RendererFactory() {
                     @Override
                     public View create(Context context, SkinSettings settings,
@@ -217,8 +218,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 APEX_SPORT,
-                "APEX SPORT — круглые приборы",
-                "Спортивные круглые шкалы, дуговые указатели топлива и ОЖ, широкая карта",
+                R.string.skin_apex_sport_title,
+                R.string.skin_apex_sport_description,
                 new RendererFactory() {
                     @Override
                     public View create(Context context, SkinSettings settings,
@@ -229,8 +230,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 PORCELAIN_FLUID,
-                "Porcelain Fluid — белая керамика",
-                "Перламутровые переливы, жидкостные приборы и крупные показания",
+                R.string.skin_porcelain_fluid_title,
+                R.string.skin_porcelain_fluid_description,
                 new RendererFactory() {
                     @Override
                     public View create(Context context, SkinSettings settings,
@@ -241,8 +242,8 @@ public final class SkinRegistry {
                 null),
         new Definition(
                 STOCK,
-                "Штатная панель — без наложения",
-                "Приложение ничего не рисует: на дисплее 2 остаётся заводская панель",
+                R.string.skin_stock_title,
+                R.string.skin_stock_description,
                 null,
                 null)
     };

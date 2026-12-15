@@ -630,8 +630,8 @@ public final class PreviewActivity extends Activity
                 "wrong_display",
                 "actual_display", String.valueOf(actualDisplayId));
         String message = ClusterLauncher.isClusterDisplayAvailable(this)
-                ? "Переносим панель на приборный дисплей"
-                : "Приборный дисплей ещё не готов. Ожидаем подключение";
+                ? getString(R.string.cluster_moving)
+                : getString(R.string.cluster_waiting);
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         boolean userRequested = getIntent() != null
                 && getIntent().getBooleanExtra(EXTRA_USER_REQUESTED, false);

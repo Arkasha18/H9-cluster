@@ -1,6 +1,8 @@
 package net.adminrunet.h9cluster.skins.porcelainfluid;
 
+import net.adminrunet.h9cluster.R;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
@@ -125,7 +127,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         coolantCavity.cubicTo(1238,354,1232,331,1225,308);coolantCavity.close();
         setBackgroundColor(Color.TRANSPARENT);
         setLayerType(LAYER_TYPE_HARDWARE, null);
-        setContentDescription("Приборная панель Porcelain Fluid");
+        setContentDescription(getContext().getString(R.string.label_porcelain_content_description));
         updateReadouts();
     }
 
@@ -171,57 +173,57 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     private void drawReadouts(Canvas c,long now) {
         clock.update(wallClock.getAsLong());
         values.put("transmissionTemperatureC",formatAtf(state,now));
-        label(c,"WHEEL · км/ч",140,18,18,200);
+        label(c,getContext().getString(R.string.label_wheel_kmh),140,18,18,200);
         for(int i=0;i<4;i++) {
             float x=i%2==0?93:226, y=i<2?44:71;
             label(c,POSITIONS[i],x-59,y-2,21,32);
             value(c,WHEELS[i],x,y,28,90,WHITE);
         }
-        label(c,"МОМЕНТ",337,18,18,115);
+        label(c,getContext().getString(R.string.label_torque),337,18,18,115);
         value(c,"engineFlywheelTorque",337,60,38,110,WHITE);
-        label(c,"Н·м",409,50,18,36);
+        label(c,getContext().getString(R.string.unit_newton_metre),409,50,18,36);
         text(c,"DashboardClock.date",clock.getDateText(),545,23,25,165,WHITE,numeric);
         text(c,"DashboardClock.time",clock.getTimeText(),779,58,46,155,WHITE,numeric);
         wifi.draw(c,wifiPaint,890,42,now);
         if(gearNumberVisible) text(c,"currentGear",values.get("currentGear"),1000,63,44,36,WHITE,gear);
-        label(c,"РУЛЬ",1144,20,18,90);
+        label(c,getContext().getString(R.string.label_steering),1144,20,18,90);
         value(c,"steeringAngleDeg",1144,60,36,130,WHITE);
-        label(c,"СНАРУЖИ · °C",1634,20,18,180);
+        label(c,getContext().getString(R.string.label_outside_celsius),1634,20,18,180);
         text(c,"outsideTemperatureC",values.get("outsideTemperatureC")+"°",1634,60,38,150,WHITE,numeric);
         label(c,"ATF · °C",1825,20,18,135);
         TransmissionTemperatureAlert.Level level=atfAlert.update(state==null?Float.NaN:state.transmissionTemperatureC,isAtfFresh(state,now));
         text(c,"transmissionTemperatureC",values.get("transmissionTemperatureC")+"°",1825,60,38,130,atfColor(level),numeric);
-        text(c,"speedCaption","СКОРОСТЬ",355,215,22,190,DARK,caption);
+        text(c,"speedCaption",getContext().getString(R.string.label_speed),355,215,22,190,DARK,caption);
         text(c,"speedKph",values.get("speedKph"),355,318,128,260,DARK,display);
-        text(c,"speedUnit","км/ч",355,348,26,110,DARK,caption);
+        text(c,"speedUnit",getContext().getString(R.string.unit_kmh),355,348,26,110,DARK,caption);
         text(c,"rpm",values.get("rpm"),1595,450,118,326,DARK,display);
-        text(c,"rpmUnit","об/мин",1595,482,26,140,DARK,caption);
+        text(c,"rpmUnit",getContext().getString(R.string.unit_rpm),1595,482,26,140,DARK,caption);
         for(int i=0;i<3;i++) {
             float y=419+i*29;
             label(c,DISTANCE_TITLES[i],189,y-1,18,51);
             value(c,DISTANCES[i],274,y,27,116,WHITE);
-            label(c,"км",350,y-1,17,28);
+            label(c,getContext().getString(R.string.unit_km),350,y-1,17,28);
         }
-        label(c,"ДАВЛЕНИЕ ШИН · bar",1560,222,17,250);
+        label(c,getContext().getString(R.string.label_tyre_pressure_bar),1560,222,17,250);
         for(int i=0;i<4;i++) {
             float x=i%2==0?1513:1661,y=i<2?254:290;
             label(c,POSITIONS[i],x-51,y-2,18,28);
             value(c,PRESSURES[i],x,y,28,76,WHITE);
         }
-        label(c,"ОЖ · °C",1269,218,20,110);
+        label(c,getContext().getString(R.string.label_coolant_celsius),1269,218,20,110);
         value(c,"coolantC",1270,261,42,115,state!=null && validCoolant(state.coolantC) && state.coolantC>=115?RED:WHITE);
-        label(c,"ТОПЛИВО",1394,494,22,160);
-        text(c,"fuelLiters",values.get("fuelLiters")+" л",1395,543,50,160,state!=null && validNonnegative(state.fuelLiters) && state.fuelLiters<10?WARNING:WHITE,numeric);
-        text(c,"rangeKm",values.get("rangeKm")+" км",1395,584,36,176,WHITE,numeric);
-        label(c,"АКБ",1665,514,22,90);
-        text(c,"voltage",values.get("voltage")+" В",1665,554,42,180,state!=null && validNonnegative(state.voltage) && state.voltage<12?WARNING:WHITE,numeric);
-        label(c,"РАСХОД",52,580,18,96);
-        label(c,"МИГ",25,621,19,42);
+        label(c,getContext().getString(R.string.label_fuel),1394,494,22,160);
+        text(c,"fuelLiters",getContext().getString(R.string.value_litres,values.get("fuelLiters")),1395,543,50,160,state!=null && validNonnegative(state.fuelLiters) && state.fuelLiters<10?WARNING:WHITE,numeric);
+        text(c,"rangeKm",getContext().getString(R.string.value_km,values.get("rangeKm")),1395,584,36,176,WHITE,numeric);
+        label(c,getContext().getString(R.string.label_battery_short),1665,514,22,90);
+        text(c,"voltage",getContext().getString(R.string.value_volts,values.get("voltage")),1665,554,42,180,state!=null && validNonnegative(state.voltage) && state.voltage<12?WARNING:WHITE,numeric);
+        label(c,getContext().getString(R.string.label_consumption),52,580,18,96);
+        label(c,getContext().getString(R.string.label_instant_short),25,621,19,42);
         value(c,"instantFuelConsumption",86,626,36,86,WHITE);
         label(c,values.get("instantUnit"),86,648,18,100);
-        label(c,"СРЕД",23,681,18,44);
+        label(c,getContext().getString(R.string.label_average_short),23,681,18,44);
         value(c,"consumptionLitersPer100Km",86,686,36,86,WHITE);
-        label(c,"л/100 км",86,708,18,100);
+        label(c,getContext().getString(R.string.unit_l_per_100km),86,708,18,100);
         for(float[] label:LEFT_LABELS) text(c,recordBounds?"speedScale"+(int)label[0]:null,Integer.toString((int)label[0]),leftX(label[1]),leftY(label[2]),30,70,WHITE,numeric);
         for(float[] label:RIGHT_LABELS) text(c,recordBounds?"rpmScale"+(int)label[0]:null,Integer.toString((int)label[0]),label[1],label[2],30,50,WHITE,numeric);
     }
@@ -400,7 +402,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         values.put("outsideTemperatureC",state!=null && Float.isFinite(state.outsideTemperatureC)?String.format(Locale.US,"%+.1f",state.outsideTemperatureC):DASH);
         values.put("engineFlywheelTorque",state!=null && Float.isFinite(state.engineFlywheelTorque)?whole(state.engineFlywheelTorque):DASH);
         values.put("instantFuelConsumption",state!=null && state.speedKph>=0?decimal(state.instantFuelConsumption,1):DASH);
-        values.put("instantUnit",state==null?DASH:instantUnit(state.speedKph));
+        values.put("instantUnit",state==null?DASH:instantUnit(getResources(), state.speedKph));
         values.put("consumptionLitersPer100Km",state==null?DASH:decimal(state.consumptionLitersPer100Km,1));
         values.put("voltage",state==null?DASH:decimal(state.voltage,1));
         values.put("odometerKm",state!=null && Double.isFinite(state.odometerKm) && state.odometerKm>=0?String.format(Locale.US,"%.0f",state.odometerKm):DASH);
@@ -431,7 +433,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     float displayedRpmValue() { return displayedRpm; }
     int rpmDigitValue() { return rpmDigits; }
     static String currentGearLabel(String selector,int ratio) { return GearSelector.DRIVE.equals(selector)?GearSelector.ratio(ratio):""; }
-    static String instantUnit(int measuredSpeed) { return measuredSpeed<0?DASH:measuredSpeed<=1?"л/ч":"л/100 км"; }
+    static String instantUnit(Resources resources, int measuredSpeed) { return measuredSpeed<0?DASH:resources.getString(measuredSpeed<=1?R.string.unit_l_per_hour:R.string.unit_l_per_100km); }
     static boolean isAtfFresh(ClusterState s,long now) { return s!=null && Float.isFinite(s.transmissionTemperatureC) && s.transmissionTemperatureUpdatedAtMs>0 && s.transmissionTemperatureUpdatedAtMs<=now && now-s.transmissionTemperatureUpdatedAtMs<=ATF_STALE_MS; }
     private static String formatAtf(ClusterState s,long now) { return isAtfFresh(s,now)?whole(s.transmissionTemperatureC):DASH; }
     private static String whole(float v) { return String.format(Locale.US,"%.0f",v); }

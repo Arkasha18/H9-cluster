@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.skins.horizon;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SkinSettingsProvider;
 
@@ -37,7 +38,7 @@ public final class HorizonSettingsProvider implements SkinSettingsProvider {
         SkinSettings normalized = normalize(initialSettings);
         Switch swapGauges = createSwitch(
                 context,
-                "Поменять местами спидометр и тахометр",
+                context.getString(R.string.horizon_swap_gauges),
                 shouldSwapPrimaryGauges(normalized));
         int padding = dp(context, 20);
         swapGauges.setPadding(

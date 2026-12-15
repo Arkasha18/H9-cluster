@@ -104,9 +104,9 @@ public final class SculptedTitaniumClusterViewTest {
         assertEquals("—", SculptedTitaniumClusterView.decimal(Float.POSITIVE_INFINITY, 1));
         assertEquals("—", SculptedTitaniumClusterView.decimal(-1, 2));
         assertEquals("2.40", SculptedTitaniumClusterView.decimal(2.4f, 2));
-        assertEquals("л/ч", SculptedTitaniumClusterView.instantUnit(0));
-        assertEquals("л/ч", SculptedTitaniumClusterView.instantUnit(1));
-        assertEquals("л/100 км", SculptedTitaniumClusterView.instantUnit(2));
+        assertEquals("л/ч", SculptedTitaniumClusterView.instantUnit(RuntimeEnvironment.getApplication().getResources(), 0));
+        assertEquals("л/ч", SculptedTitaniumClusterView.instantUnit(RuntimeEnvironment.getApplication().getResources(), 1));
+        assertEquals("л/100 км", SculptedTitaniumClusterView.instantUnit(RuntimeEnvironment.getApplication().getResources(), 2));
         assertEquals("78 °C", SculptedTitaniumClusterView.formatAtf(fixture(60000, 1), 61000));
         assertEquals("— °C", SculptedTitaniumClusterView.formatAtf(fixture(60000, 1), 76000));
         assertEquals("— °C", SculptedTitaniumClusterView.formatAtf(fixture(60000, 1), 59000));

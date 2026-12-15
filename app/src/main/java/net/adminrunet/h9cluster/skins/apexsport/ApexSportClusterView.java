@@ -1,6 +1,8 @@
 package net.adminrunet.h9cluster.skins.apexsport;
 
+import net.adminrunet.h9cluster.R;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -189,8 +191,8 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             canvas.drawPath(pointer, shapePaint);
         }
         label(canvas, tachometer ? "×1000" : "APEX", cx, 427, 13, 100);
-        label(canvas, tachometer ? "ОБОРОТЫ" : "СКОРОСТЬ", cx, 285, 14, 120);
-        label(canvas, tachometer ? "об/мин" : "км/ч", cx, 377, 16, 100);
+        label(canvas, tachometer ? getContext().getString(R.string.label_rpm) : getContext().getString(R.string.label_speed), cx, 285, 14, 120);
+        label(canvas, tachometer ? getContext().getString(R.string.unit_rpm) : getContext().getString(R.string.unit_kmh), cx, 377, 16, 100);
         if (tachometer) value(canvas, "rpm", cx, 346, 73, 214, WHITE);
         else value(canvas, "speedKph", cx, 349, 93, 208, WHITE);
     }
@@ -219,8 +221,8 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         }
         label(canvas, fuel ? "E" : "C", cx - 50, 285, 13, 20);
         label(canvas, fuel ? "F" : "H", cx + 50, 285, 13, 20);
-        label(canvas, fuel ? "ТОПЛИВО" : "ДВИГАТЕЛЬ", cx, 143, 14, 160);
-        label(canvas, fuel ? "л" : "°C", cx, 274, 16, 60);
+        label(canvas, fuel ? getContext().getString(R.string.label_fuel) : getContext().getString(R.string.label_engine), cx, 143, 14, 160);
+        label(canvas, fuel ? getContext().getString(R.string.unit_litre) : "°C", cx, 274, 16, 60);
         int color = WHITE;
         if (Float.isFinite(reading) && (fuel ? reading < 10 : reading >= 115)) color = RED;
         value(canvas, fuel ? "fuelLiters" : "coolantC", cx, 250, 43, 100, color);
@@ -228,40 +230,40 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
 
     private void drawReadouts(Canvas canvas, long now) {
         values.put("transmissionTemperatureC", formatAtf(state, now));
-        label(canvas, "ЗАПАС ХОДА", 466, 316, 14, 152);
+        label(canvas, getContext().getString(R.string.label_range), 466, 316, 14, 152);
         value(canvas, "rangeKm", 466, 343, 35, 152, WHITE);
-        label(canvas, "км", 466, 365, 16, 70);
+        label(canvas, getContext().getString(R.string.unit_km), 466, 365, 16, 70);
         label(canvas, "ATF / °C", 1454, 316, 14, 135);
         TransmissionTemperatureAlert.Level level = atfAlert.update(
                 state == null ? Float.NaN : state.transmissionTemperatureC, isAtfFresh(state, now));
         value(canvas, "transmissionTemperatureC", 1454, 343, 35, 135, atfColor(level));
-        label(canvas, "СНАРУЖИ / °C", 1454, 381, 14, 156);
+        label(canvas, getContext().getString(R.string.label_outside_slash_celsius), 1454, 381, 14, 156);
         value(canvas, "outsideTemperatureC", 1454, 412, 31, 156, WHITE);
-        label(canvas, "МОМЕНТ / Н·м", 1454, 444, 14, 154);
+        label(canvas, getContext().getString(R.string.label_torque_slash_nm), 1454, 444, 14, 154);
         value(canvas, "engineFlywheelTorque", 1454, 475, 33, 154, WHITE);
-        label(canvas, "МГНОВ. РАСХОД", 145, 517, 14, 142);
+        label(canvas, getContext().getString(R.string.label_instant_consumption), 145, 517, 14, 142);
         value(canvas, "instantFuelConsumption", 145, 555, 39, 142, WHITE);
         label(canvas, values.get("instantUnit"), 145, 576, 16, 142);
-        label(canvas, "СРЕДНИЙ", 145, 593, 14, 142);
+        label(canvas, getContext().getString(R.string.label_average), 145, 593, 14, 142);
         value(canvas, "consumptionLitersPer100Km", 145, 625, 39, 142, WHITE);
-        label(canvas, "л/100 км", 145, 646, 16, 142);
-        label(canvas, "БОРТСЕТЬ / В", 145, 667, 14, 126);
+        label(canvas, getContext().getString(R.string.unit_l_per_100km), 145, 646, 16, 142);
+        label(canvas, getContext().getString(R.string.label_battery_volts), 145, 667, 14, 126);
         value(canvas, "voltage", 145, 696, 31, 126,
                 state != null && validNonnegative(state.voltage) && state.voltage < 12 ? WARNING : WHITE);
-        label(canvas, "ODO / км", 321, 666, 14, 153);
+        label(canvas, getContext().getString(R.string.label_odo_km), 321, 666, 14, 153);
         value(canvas, "odometerKm", 321, 694, 28, 153, WHITE);
         label(canvas, "DAY", 416, 674, 12, 42);
         value(canvas, "dayKm", 490, 675, 26, 88, WHITE);
-        text(canvas, "км", 548, 674, 12, 20, WHITE, caption);
+        text(canvas, getContext().getString(R.string.unit_km), 548, 674, 12, 20, WHITE, caption);
         label(canvas, "TRIP", 416, 706, 12, 42);
         value(canvas, "tripKm", 490, 707, 26, 88, WHITE);
-        text(canvas, "км", 548, 706, 12, 20, WHITE, caption);
-        label(canvas, "РУЛЬ", 1755, 504, 14, 70);
+        text(canvas, getContext().getString(R.string.unit_km), 548, 706, 12, 20, WHITE, caption);
+        label(canvas, getContext().getString(R.string.label_steering), 1755, 504, 14, 70);
         value(canvas, "steeringAngleDeg", 1640, 506, 33, 150, WHITE);
         drawSteeringDirection(canvas);
-        label(canvas, "КОЛЕСО", 1454, 544, 13, 100);
+        label(canvas, getContext().getString(R.string.label_wheel), 1454, 544, 13, 100);
         label(canvas, "bar", 1620, 544, 15, 80);
-        label(canvas, "км/ч", 1764, 544, 15, 80);
+        label(canvas, getContext().getString(R.string.unit_kmh), 1764, 544, 15, 80);
         for (int i = 0; i < 4; i++) {
             float baseline = 571 + i * 31;
             label(canvas, POSITIONS[i], 1454, baseline, 20, 80);
@@ -357,7 +359,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
                 ? whole(state.engineFlywheelTorque) : DASH);
         values.put("instantFuelConsumption", state != null && state.speedKph >= 0
                 ? decimal(state.instantFuelConsumption, 1) : DASH);
-        values.put("instantUnit", state == null ? DASH : instantUnit(state.speedKph));
+        values.put("instantUnit", state == null ? DASH : instantUnit(getResources(), state.speedKph));
         values.put("consumptionLitersPer100Km", state == null ? DASH : decimal(state.consumptionLitersPer100Km, 1));
         values.put("voltage", state == null ? DASH : decimal(state.voltage, 1));
         values.put("odometerKm", state != null && Double.isFinite(state.odometerKm) && state.odometerKm >= 0
@@ -421,8 +423,9 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         return GearSelector.DRIVE.equals(selector) ? GearSelector.ratio(ratio) : "";
     }
 
-    static String instantUnit(int measuredSpeed) {
-        return measuredSpeed < 0 ? DASH : measuredSpeed <= 1 ? "л/ч" : "л/100 км";
+    static String instantUnit(Resources resources, int measuredSpeed) {
+        return measuredSpeed < 0 ? DASH : resources.getString(measuredSpeed <= 1
+                ? R.string.unit_l_per_hour : R.string.unit_l_per_100km);
     }
 
     static boolean isAtfFresh(ClusterState snapshot, long nowMs) {

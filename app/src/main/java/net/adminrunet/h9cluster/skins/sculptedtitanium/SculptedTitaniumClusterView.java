@@ -1,6 +1,8 @@
 package net.adminrunet.h9cluster.skins.sculptedtitanium;
 
+import net.adminrunet.h9cluster.R;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -149,7 +151,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         text(canvas, clock.getTimeText(), 84, 58, 40, 116, Paint.Align.LEFT, WHITE, true);
         text(canvas, clock.getDateText(), 210, 56, 20, 124, Paint.Align.LEFT, MUTED, false);
         wifi.draw(canvas, wifiPaint, 872, 45, now);
-        label(canvas, "СНАРУЖИ", 1825, 28, 16, 158);
+        label(canvas, getContext().getString(R.string.label_outside), 1825, 28, 16, 158);
         text(canvas, outside, 1825, 64, 31, 162, Paint.Align.CENTER, WHITE, true);
         // The car owns the selector/manual caption. Demo adds that caption in
         // its own upper system layer, never in the production skin.
@@ -163,10 +165,10 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         gauge(canvas, 1384, 404, displayedRpm / 8000.0f, true);
         text(canvas, speed, 334, 349, 70, 250, Paint.Align.CENTER, WHITE, true);
         text(canvas, rpm, 1586, 349, 70, 280, Paint.Align.CENTER, WHITE, true);
-        label(canvas, "км/ч", 334, 363, 13, 70);
-        label(canvas, "об/мин", 1586, 363, 13, 90);
-        label(canvas, "СКОРОСТЬ", 178, 325, 12, 85);
-        label(canvas, "ОБОРОТЫ", 1752, 325, 12, 80);
+        label(canvas, getContext().getString(R.string.unit_kmh), 334, 363, 13, 70);
+        label(canvas, getContext().getString(R.string.unit_rpm), 1586, 363, 13, 90);
+        label(canvas, getContext().getString(R.string.label_speed), 178, 325, 12, 85);
+        label(canvas, getContext().getString(R.string.label_rpm), 1752, 325, 12, 80);
     }
 
     private void gauge(Canvas canvas, float x, float width, float proportion, boolean tachometer) {
@@ -200,10 +202,10 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
     }
 
     private void drawTelemetry(Canvas canvas, long now) {
-        label(canvas, "ДАВЛЕНИЕ ШИН", 461, 172, 16, 172);
+        label(canvas, getContext().getString(R.string.label_tyre_pressure), 461, 172, 16, 172);
         label(canvas, "bar", 522, 192, 13, 34);
-        label(canvas, "СКОРОСТЬ КОЛЁС", 1462, 172, 16, 178);
-        label(canvas, "км/ч", 1646, 192, 13, 40);
+        label(canvas, getContext().getString(R.string.label_wheel_speeds), 1462, 172, 16, 178);
+        label(canvas, getContext().getString(R.string.unit_kmh), 1646, 192, 13, 40);
         String[] positions = {"FL", "FR", "RL", "RR"};
         for (int i = 0; i < 4; i++) {
             float y = i < 2 ? 220 : 252;
@@ -218,27 +220,27 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         wheel(canvas, wheels[1], 1614, 220, state.wheelFrontRightKph);
         wheel(canvas, wheels[2], 1458, 252, state.wheelRearLeftKph);
         wheel(canvas, wheels[3], 1614, 252, state.wheelRearRightKph);
-        label(canvas, "МГНОВЕННЫЙ", 165, 422, 14, 128);
-        label(canvas, "СРЕДНИЙ", 304, 422, 14, 125);
+        label(canvas, getContext().getString(R.string.label_instant), 165, 422, 14, 128);
+        label(canvas, getContext().getString(R.string.label_average), 304, 422, 14, 125);
         text(canvas, instant, 165, 458, 34, 124, Paint.Align.CENTER, WHITE, true);
         text(canvas, average, 304, 458, 34, 120, Paint.Align.CENTER, WHITE, true);
         label(canvas, instantUnit, 165, 481, 15, 124);
-        label(canvas, "л/100 км", 304, 481, 15, 120);
-        label(canvas, "ЗАПАС ХОДА", 157, 524, 13, 111);
+        label(canvas, getContext().getString(R.string.unit_l_per_100km), 304, 481, 15, 120);
+        label(canvas, getContext().getString(R.string.label_range), 157, 524, 13, 111);
         text(canvas, range, 157, 551, 31, 112, Paint.Align.CENTER, WHITE, true);
-        label(canvas, "км", 157, 568, 13, 50);
-        label(canvas, "ТОПЛИВО", 157, 590, 13, 111);
-        text(canvas, fuel + " л", 157, 624, 31, 110, Paint.Align.CENTER,
+        label(canvas, getContext().getString(R.string.unit_km), 157, 568, 13, 50);
+        label(canvas, getContext().getString(R.string.label_fuel), 157, 590, 13, 111);
+        text(canvas, getContext().getString(R.string.value_litres, fuel), 157, 624, 31, 110, Paint.Align.CENTER,
                 validNonnegative(state.fuelLiters) && state.fuelLiters < 10 ? WARNING : WHITE, true);
-        label(canvas, "ОДОМЕТР · км", 190, 674, 13, 174);
-        label(canvas, "ДЕНЬ · км", 350, 674, 13, 116);
-        label(canvas, "ПОЕЗДКА · км", 482, 674, 13, 116);
+        label(canvas, getContext().getString(R.string.label_odometer_km), 190, 674, 13, 174);
+        label(canvas, getContext().getString(R.string.label_day_km), 350, 674, 13, 116);
+        label(canvas, getContext().getString(R.string.label_trip_km), 482, 674, 13, 116);
         text(canvas, odometer, 190, 701, 27, 172, Paint.Align.CENTER, WHITE, true);
         text(canvas, day, 350, 701, 27, 112, Paint.Align.CENTER, WHITE, true);
         text(canvas, trip, 482, 701, 27, 112, Paint.Align.CENTER, WHITE, true);
-        label(canvas, "ОХЛАЖДАЮЩАЯ ЖИДКОСТЬ", 1626, 430, 15, 340);
-        label(canvas, "АКПП / ATF", 1626, 500, 15, 340);
-        label(canvas, "НАПРЯЖЕНИЕ", 1626, 570, 15, 340);
+        label(canvas, getContext().getString(R.string.label_coolant), 1626, 430, 15, 340);
+        label(canvas, getContext().getString(R.string.label_transmission_atf), 1626, 500, 15, 340);
+        label(canvas, getContext().getString(R.string.label_voltage), 1626, 570, 15, 340);
         text(canvas, coolant, 1626, 463, 33, 296, Paint.Align.CENTER,
                 state.coolantC >= 115 ? WARNING : WHITE, true);
         boolean fresh = isAtfFresh(state, now);
@@ -250,8 +252,8 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         meter(canvas, 472, state.coolantC / 140.0f);
         meter(canvas, 542, fresh ? state.transmissionTemperatureC / 140 : Float.NaN);
         meter(canvas, 610, validNonnegative(state.voltage) ? (state.voltage - 10) / 5 : Float.NaN);
-        label(canvas, "РУЛЬ", 1626, 655, 14, 148);
-        label(canvas, "МОМЕНТ · Н·м", 1819, 655, 14, 158);
+        label(canvas, getContext().getString(R.string.label_steering), 1626, 655, 14, 148);
+        label(canvas, getContext().getString(R.string.label_torque_dot_nm), 1819, 655, 14, 158);
         steeringWheel(canvas);
         text(canvas, steering, 1647, 695, 30, 116, Paint.Align.CENTER, WHITE, true);
         text(canvas, torque, 1819, 695, 32, 152, Paint.Align.CENTER, WHITE, true);
@@ -325,7 +327,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         wheels[3] = decimal(state.wheelRearRightKph, 1);
         instant = decimal(state.instantFuelConsumption, 1);
         average = decimal(state.consumptionLitersPer100Km, 1);
-        instantUnit = instantUnit(state.speedKph);
+        instantUnit = instantUnit(getResources(), state.speedKph);
         range = state.rangeKm >= 0 ? Integer.toString(state.rangeKm) : "—";
         fuel = validNonnegative(state.fuelLiters) ? Integer.toString(Math.round(state.fuelLiters)) : "—";
         odometer = Double.isFinite(state.odometerKm) && state.odometerKm >= 0
@@ -344,7 +346,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         return GearSelector.DRIVE.equals(selector) ? GearSelector.ratio(ratio) : "";
     }
 
-    static String instantUnit(int speed) { return speed <= 1 ? "л/ч" : "л/100 км"; }
+    static String instantUnit(Resources resources, int speed) { return resources.getString(speed <= 1 ? R.string.unit_l_per_hour : R.string.unit_l_per_100km); }
 
     static String decimal(float value, int places) {
         return validNonnegative(value) ? String.format(Locale.US, "%." + places + "f", value) : "—";

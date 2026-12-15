@@ -145,12 +145,12 @@ final class LogUploadManager {
                     "machine_id", identity.code,
                     "http_status", String.valueOf(status));
             if (status == 413) {
-                return Result.failure(identity.code, "Журнал оказался слишком большим");
+                return Result.failure(identity.code, context.getString(R.string.upload_too_large));
             }
             if (status == 429) {
-                return Result.failure(identity.code, "Дневной лимит отправок исчерпан");
+                return Result.failure(identity.code, context.getString(R.string.upload_daily_limit));
             }
-            return Result.failure(identity.code, "Сервер вернул ошибку " + status);
+            return Result.failure(identity.code, context.getString(R.string.upload_server_error, status));
         } catch (Throwable error) {
             DiagnosticLog.warn(
                     "support_upload",
@@ -159,7 +159,7 @@ final class LogUploadManager {
                     "error", error.getClass().getSimpleName());
             return Result.failure(
                     identity.code,
-                    "Не удалось отправить: " + friendlyError(error));
+                    context.getString(R.string.upload_failed, friendlyError(error)));
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -205,18 +205,18 @@ final class LogUploadManager {
         }
     }
 
-    private static String friendlyError(Throwable error) {
+    private String friendlyError(Throwable error) {
         String name = error.getClass().getSimpleName();
         if (name.contains("UnknownHost")) {
-            return "домен сервера пока недоступен";
+            return context.getString(R.string.upload_unknown_host);
         }
         if (name.contains("Timeout")) {
-            return "сервер не ответил вовремя";
+            return context.getString(R.string.upload_timeout);
         }
         if (name.contains("SSL")) {
-            return "не удалось проверить сертификат сервера";
+            return context.getString(R.string.upload_ssl);
         }
-        return "нет связи с сервером";
+        return context.getString(R.string.upload_no_connection);
     }
 
     private static String headerSafe(String value) {

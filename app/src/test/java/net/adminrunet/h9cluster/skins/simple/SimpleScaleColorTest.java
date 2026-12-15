@@ -41,10 +41,7 @@ public final class SimpleScaleColorTest {
             assertTrue(
                     "duplicate accent for " + color.id,
                     accents.add(color.accent));
-            assertNotNull(color.title);
-            assertTrue(
-                    "a choice needs a name to pick it by",
-                    color.title.length() > 0);
+            assertTrue(color.titleRes != 0);
             assertEquals(
                     "accents are opaque",
                     0xFF,

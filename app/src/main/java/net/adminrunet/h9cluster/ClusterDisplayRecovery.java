@@ -119,7 +119,7 @@ final class ClusterDisplayRecovery {
             stopWaiting();
             Toast.makeText(
                     context,
-                    "Приборный дисплей недоступен. Откройте H9 Cluster и повторите запуск",
+                    context.getString(R.string.cluster_unavailable),
                     Toast.LENGTH_LONG).show();
             return;
         }

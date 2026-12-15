@@ -39,16 +39,15 @@ public final class SettingsView extends View {
     private static final float SUPPORT_QR_MODULE_SIZE = 3.0f;
     private static final SkinRegistry.Definition[] SKINS =
             SkinRegistry.getDefinitions();
-    private static final CharSequence[] SKIN_TITLES = createSkinTitles();
     private static final SpeedDisplayMode[] SPEED_MODES = {
             SpeedDisplayMode.REAL,
             SpeedDisplayMode.FACTORY_PLUS_4_5_PERCENT,
             SpeedDisplayMode.FACTORY_PLUS_5_KPH,
     };
-    private static final String[] SPEED_MODE_TITLES = {
-            "Реальная",
-            "Как в авто +4,5%",
-            "Как в авто +5 км/ч",
+    private static final int[] SPEED_MODE_TITLES = {
+            R.string.speed_mode_actual,
+            R.string.speed_mode_factory_percent,
+            R.string.speed_mode_factory_kmh,
     };
     private static final float CONFIGURE_LEFT = 590.0f;
     private static final float CONFIGURE_RIGHT = 850.0f;
@@ -109,7 +108,7 @@ public final class SettingsView extends View {
         drawCenteredText(canvas, "H9 Cluster", 480.0f, 54.0f, 34.0f, COLOR_TEXT, true);
         drawCenteredText(
                 canvas,
-                "Разработчик: admin.ru.net",
+                getContext().getString(R.string.settings_developer),
                 480.0f,
                 84.0f,
                 18.0f,
@@ -117,8 +116,11 @@ public final class SettingsView extends View {
                 false);
         drawCenteredText(
                 canvas,
-                "Код машины: " + machineIdentity.code
-                        + (machineIdentity.isVinBased() ? " · VIN" : " · код установки"),
+                getContext().getString(
+                        machineIdentity.isVinBased()
+                                ? R.string.settings_machine_code
+                                : R.string.settings_install_code,
+                        machineIdentity.code),
                 480.0f,
                 111.0f,
                 17.0f,
@@ -127,8 +129,8 @@ public final class SettingsView extends View {
         drawCenteredText(
                 canvas,
                 BuildConfig.DEMO_MODE
-                        ? "Выберите тему для автономного Demo"
-                        : "Выберите тему; этот код сообщите после отправки логов",
+                        ? getContext().getString(R.string.settings_choose_theme_demo)
+                        : getContext().getString(R.string.settings_choose_theme_hint),
                 480.0f,
                 137.0f,
                 14.0f,
@@ -168,8 +170,8 @@ public final class SettingsView extends View {
                 canvas,
                 status.length() == 0
                         ? BuildConfig.DEMO_MODE
-                                ? "Demo использует только тестовые данные"
-                                : "При автозапуске основной дисплей остаётся свободным"
+                                ? getContext().getString(R.string.settings_demo_data_only)
+                                : getContext().getString(R.string.settings_autostart_hint)
                         : status,
                 480.0f,
                 STATUS_BASELINE,
@@ -242,7 +244,7 @@ public final class SettingsView extends View {
 
         drawCenteredText(
                 canvas,
-                "Поддержать проект",
+                getContext().getString(R.string.settings_support_project),
                 (SUPPORT_CARD_LEFT + SUPPORT_CARD_RIGHT) * 0.5f,
                 149.0f,
                 13.0f,
@@ -252,11 +254,11 @@ public final class SettingsView extends View {
 
     private String saveButtonTitle() {
         if (!selectedDefinition().hasRenderer()) {
-            return "Сохранить и показать штатную панель";
+            return getContext().getString(R.string.settings_save_stock);
         }
         return BuildConfig.DEMO_MODE
-                ? "Сохранить и запустить"
-                : "Сохранить и запустить на дисплее 2";
+                ? getContext().getString(R.string.settings_save_demo)
+                : getContext().getString(R.string.settings_save_cluster);
     }
 
     private void drawExitButton(Canvas canvas) {
@@ -273,7 +275,7 @@ public final class SettingsView extends View {
                 paint);
         drawCenteredText(
                 canvas,
-                "Выйти из приложения",
+                getContext().getString(R.string.settings_exit_app),
                 480.0f,
                 SettingsExitButton.TOP + 29.0f,
                 17.0f,
@@ -295,7 +297,7 @@ public final class SettingsView extends View {
                 paint);
         drawCenteredText(
                 canvas,
-                "Проверить обновление",
+                getContext().getString(R.string.settings_check_update),
                 (SettingsUpdateButton.LEFT + SettingsUpdateButton.RIGHT) * 0.5f,
                 SettingsUpdateButton.TOP + 29.0f,
                 16.0f,
@@ -317,7 +319,7 @@ public final class SettingsView extends View {
                 paint);
         drawCenteredText(
                 canvas,
-                "Отправить логи",
+                getContext().getString(R.string.settings_send_logs),
                 (SettingsLogButton.LEFT + SettingsLogButton.RIGHT) * 0.5f,
                 SettingsLogButton.TOP + 29.0f,
                 16.0f,
@@ -349,7 +351,7 @@ public final class SettingsView extends View {
                 paint);
         drawCenteredText(
                 canvas,
-                "Настройки темы",
+                getContext().getString(R.string.settings_theme_settings),
                 (CONFIGURE_LEFT + CONFIGURE_RIGHT) * 0.5f,
                 CONFIGURE_TOP + 31.0f,
                 17.0f,
@@ -367,11 +369,11 @@ public final class SettingsView extends View {
         paint.setColor(COLOR_ACCENT);
         canvas.drawRoundRect(110.0f, 160.0f, 850.0f, 252.0f, 16.0f, 16.0f, paint);
 
-        drawLeftText(canvas, "Тема приборной панели", 140.0f, 184.0f, 15.0f, COLOR_MUTED, false);
-        drawLeftText(canvas, option.title, 140.0f, 212.0f, 21.0f, COLOR_TEXT, true);
+        drawLeftText(canvas, getContext().getString(R.string.settings_cluster_theme), 140.0f, 184.0f, 15.0f, COLOR_MUTED, false);
+        drawLeftText(canvas, getContext().getString(option.titleRes), 140.0f, 212.0f, 21.0f, COLOR_TEXT, true);
         drawLeftText(
                 canvas,
-                option.description,
+                getContext().getString(option.descriptionRes),
                 140.0f,
                 236.0f,
                 15.0f,
@@ -388,7 +390,7 @@ public final class SettingsView extends View {
     private void drawSpeedControl(Canvas canvas) {
         drawLeftText(
                 canvas,
-                "Спидометр",
+                getContext().getString(R.string.settings_speedometer),
                 SettingsSpeedControl.LABEL_X,
                 SettingsSpeedControl.LABEL_BASELINE,
                 15.0f,
@@ -427,7 +429,7 @@ public final class SettingsView extends View {
             }
             drawCenteredText(
                     canvas,
-                    SPEED_MODE_TITLES[index],
+                    getContext().getString(SPEED_MODE_TITLES[index]),
                     SettingsSpeedControl.segmentCenterX(index),
                     SettingsSpeedControl.TEXT_BASELINE,
                     15.0f,
@@ -437,7 +439,7 @@ public final class SettingsView extends View {
     }
 
     private void drawFuelControl(Canvas canvas) {
-        drawLeftText(canvas, "Объём бака", 140.0f,
+        drawLeftText(canvas, getContext().getString(R.string.settings_tank_size), 140.0f,
                 SettingsFuelControl.TEXT_BASELINE, 15.0f, COLOR_MUTED, false);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(COLOR_ACCENT);
@@ -447,7 +449,8 @@ public final class SettingsView extends View {
                 12.0f, 12.0f, paint);
         drawCenteredText(
                 canvas,
-                session.snapshot().fuelTankCapacityLiters + " л · изменить",
+                getContext().getString(R.string.settings_tank_change,
+                        session.snapshot().fuelTankCapacityLiters),
                 SettingsFuelControl.centerX(),
                 SettingsFuelControl.TEXT_BASELINE,
                 17.0f,
@@ -472,9 +475,9 @@ public final class SettingsView extends View {
             canvas.drawLine(128.0f, 392.0f, 133.0f, 397.0f, paint);
             canvas.drawLine(133.0f, 397.0f, 142.0f, 386.0f, paint);
         }
-        drawLeftText(canvas, "Номер передачи", 158.0f, 389.0f,
+        drawLeftText(canvas, getContext().getString(R.string.settings_gear_number), 158.0f, 389.0f,
                 15.0f, COLOR_TEXT, true);
-        drawLeftText(canvas, "в теме", 158.0f, 407.0f,
+        drawLeftText(canvas, getContext().getString(R.string.settings_gear_in_theme), 158.0f, 407.0f,
                 13.0f, COLOR_MUTED, false);
     }
 
@@ -511,7 +514,9 @@ public final class SettingsView extends View {
         if (SettingsGearControl.contains(x, y)) {
             boolean visible = !session.snapshot().gearNumberVisible;
             session.setGearNumberVisible(visible);
-            status = visible ? "Номер передачи темы включён" : "Номер передачи темы скрыт";
+            status = getContext().getString(visible
+                    ? R.string.settings_gear_on
+                    : R.string.settings_gear_off);
             listener.onDraftChanged(session.snapshot());
             invalidate();
             return true;
@@ -548,13 +553,11 @@ public final class SettingsView extends View {
 
     private void confirmExit() {
         new AlertDialog.Builder(getContext())
-                .setTitle("Выйти из приложения?")
+                .setTitle(getContext().getString(R.string.exit_dialog_title))
                 .setMessage(
-                        "Приборная панель закроется, чтение данных автомобиля"
-                                + " прекратится. Выбранная тема и её настройки"
-                                + " сохранятся.")
+                        getContext().getString(R.string.exit_dialog_message))
                 .setPositiveButton(
-                        "Выйти",
+                        getContext().getString(R.string.action_exit),
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
@@ -562,7 +565,7 @@ public final class SettingsView extends View {
                                 listener.onExitRequested();
                             }
                         })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(getContext().getString(R.string.action_cancel), null)
                 .show();
     }
 
@@ -583,14 +586,15 @@ public final class SettingsView extends View {
                 session.snapshot().fuelTankCapacityLiters));
         input.selectAll();
         new AlertDialog.Builder(getContext())
-                .setTitle("Объём топливного бака, л")
+                .setTitle(getContext().getString(R.string.tank_dialog_title))
                 .setMessage(
-                        "Введите целое число от " + FuelTankCapacity.MIN_LITERS
-                                + " до " + FuelTankCapacity.MAX_LITERS + " литров.")
+                        getContext().getString(R.string.tank_dialog_message,
+                                FuelTankCapacity.MIN_LITERS,
+                                FuelTankCapacity.MAX_LITERS))
                 .setView(input)
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(getContext().getString(R.string.action_cancel), null)
                 .setPositiveButton(
-                        "Применить",
+                        getContext().getString(R.string.action_apply),
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
@@ -603,14 +607,14 @@ public final class SettingsView extends View {
     boolean applyFuelTankCapacityText(String value) {
         int capacity = FuelTankCapacity.parse(value);
         if (capacity < 0) {
-            status = "Введите объём бака от " + FuelTankCapacity.MIN_LITERS
-                    + " до " + FuelTankCapacity.MAX_LITERS + " л";
+            status = getContext().getString(R.string.tank_invalid,
+                    FuelTankCapacity.MIN_LITERS, FuelTankCapacity.MAX_LITERS);
             invalidate();
             return false;
         }
         if (capacity != session.snapshot().fuelTankCapacityLiters) {
             session.selectFuelTankCapacity(capacity);
-            status = "Предпросмотр объёма бака: " + capacity + " л";
+            status = getContext().getString(R.string.tank_preview, capacity);
             listener.onDraftChanged(session.snapshot());
             invalidate();
         }
@@ -619,21 +623,21 @@ public final class SettingsView extends View {
 
     private void showSkinPicker() {
         new AlertDialog.Builder(getContext())
-                .setTitle("Выберите тему")
+                .setTitle(getContext().getString(R.string.theme_picker_title))
                 .setSingleChoiceItems(
-                        SKIN_TITLES,
+                        createSkinTitles(),
                         getSelectedSkinIndex(),
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
                                 session.selectSkin(SKINS[which].id);
-                                status = "Предпросмотр темы изменён";
+                                status = getContext().getString(R.string.preview_theme_changed);
                                 dialog.dismiss();
                                 listener.onDraftChanged(session.snapshot());
                                 invalidate();
                             }
                         })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton(getContext().getString(R.string.action_cancel), null)
                 .show();
     }
 
@@ -642,7 +646,7 @@ public final class SettingsView extends View {
             return;
         }
         session.selectSpeedDisplayMode(mode);
-        status = "Предпросмотр режима спидометра изменён";
+        status = getContext().getString(R.string.preview_speed_changed);
         listener.onDraftChanged(session.snapshot());
         invalidate();
     }
@@ -673,31 +677,32 @@ public final class SettingsView extends View {
                     @Override
                     public void onSettingsChanged(SkinSettings settings) {
                         session.updateSettings(settings);
-                        status = "Предпросмотр настроек изменён";
+                        status = getContext().getString(R.string.preview_settings_changed);
                         listener.onDraftChanged(session.snapshot());
                         invalidate();
                     }
                 });
         new AlertDialog.Builder(getContext())
-                .setTitle("Настройки: " + definition.title)
+                .setTitle(getContext().getString(R.string.theme_settings_title,
+                        getContext().getString(definition.titleRes)))
                 .setView(editor)
-                .setPositiveButton("Готово", null)
+                .setPositiveButton(getContext().getString(R.string.action_done), null)
                 .show();
     }
 
     void showSaveResult(boolean launched) {
         if (!selectedDefinition().hasRenderer()) {
-            status = "Настройки сохранены. Показана штатная панель";
+            status = getContext().getString(R.string.saved_stock);
             invalidate();
             return;
         }
         status = launched
                 ? BuildConfig.DEMO_MODE
-                        ? "Настройки сохранены и запущены"
-                        : "Настройки сохранены и запущены на дисплее 2"
+                        ? getContext().getString(R.string.saved_launched_demo)
+                        : getContext().getString(R.string.saved_launched)
                 : BuildConfig.DEMO_MODE
-                        ? "Настройки сохранены. Не удалось запустить Demo"
-                        : "Настройки сохранены. Ждём дисплей 2 и запустим автоматически";
+                        ? getContext().getString(R.string.saved_demo_failed)
+                        : getContext().getString(R.string.saved_waiting);
         invalidate();
     }
 
@@ -710,21 +715,21 @@ public final class SettingsView extends View {
     }
 
     void showLogUploadStarted(String machineId) {
-        status = "Отправляем журнал за 24 часа · " + machineId;
+        status = getContext().getString(R.string.logs_sending, machineId);
         invalidate();
     }
 
     void showLogUploadResult(LogUploadManager.Result result) {
         status = result.success
-                ? "Логи отправлены. Сообщите код машины: " + result.machineId
-                : result.message + " · код " + result.machineId;
+                ? getContext().getString(R.string.logs_sent, result.machineId)
+                : getContext().getString(R.string.logs_failed, result.message, result.machineId);
         invalidate();
     }
 
-    private static CharSequence[] createSkinTitles() {
+    private CharSequence[] createSkinTitles() {
         CharSequence[] titles = new CharSequence[SKINS.length];
         for (int index = 0; index < SKINS.length; index++) {
-            titles[index] = SKINS[index].title;
+            titles[index] = getContext().getString(SKINS[index].titleRes);
         }
         return titles;
     }

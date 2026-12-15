@@ -1,4 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">H9 Cluster</string>
+    <string name="app_name" translatable="false">H9 Cluster</string>
+
+    <!-- Settings screen -->
+    <string name="speed_mode_actual">Реальная</string>
+    <string name="speed_mode_factory_percent" formatted="false">Как в авто +4,5%</string>
+    <string name="speed_mode_factory_kmh">Как в авто +5 км/ч</string>
+    <string name="settings_developer">Разработчик: admin.ru.net</string>
+    <string name="settings_machine_code">Код машины: %1$s · VIN</string>
+    <string name="settings_install_code">Код машины: %1$s · код установки</string>
+    <string name="settings_choose_theme_demo">Выберите тему для автономного Demo</string>
+    <string name="settings_choose_theme_hint">Выберите тему; этот код сообщите после отправки логов</string>
+    <string name="settings_demo_data_only">Demo использует только тестовые данные</string>
+    <string name="settings_autostart_hint">При автозапуске основной дисплей остаётся свободным</string>
+    <string name="settings_support_project">Поддержать проект</string>
+    <string name="settings_save_stock">Сохранить и показать штатную панель</string>
+    <string name="settings_save_demo">Сохранить и запустить</string>
+    <string name="settings_save_cluster">Сохранить и запустить на дисплее 2</string>
+    <string name="settings_exit_app">Выйти из приложения</string>
+    <string name="settings_check_update">Проверить обновление</string>
+    <string name="settings_send_logs">Отправить логи</string>
+    <string name="settings_theme_settings">Настройки темы</string>
+    <string name="settings_cluster_theme">Тема приборной панели</string>
+    <string name="settings_speedometer">Спидометр</string>
+    <string name="settings_tank_size">Объём бака</string>
+    <string name="settings_tank_change">%1$d л · изменить</string>
+    <string name="settings_gear_number">Номер передачи</string>
+    <string name="settings_gear_in_theme">в теме</string>
+    <string name="settings_gear_on">Номер передачи темы включён</string>
+    <string name="settings_gear_off">Номер передачи темы скрыт</string>
+    <string name="exit_dialog_title">Выйти из приложения?</string>
+    <string name="exit_dialog_message">Приборная панель закроется, чтение данных автомобиля прекратится. Выбранная тема и её настройки сохранятся.</string>
+    <string name="action_exit">Выйти</string>
+    <string name="tank_dialog_title">Объём топливного бака, л</string>
+    <string name="tank_dialog_message">Введите целое число от %1$d до %2$d литров.</string>
+    <string name="action_apply">Применить</string>
+    <string name="tank_invalid">Введите объём бака от %1$d до %2$d л</string>
+    <string name="tank_preview">Предпросмотр объёма бака: %1$d л</string>
+    <string name="theme_picker_title">Выберите тему</string>
+    <string name="preview_theme_changed">Предпросмотр темы изменён</string>
+    <string name="preview_speed_changed">Предпросмотр режима спидометра изменён</string>
+    <string name="preview_settings_changed">Предпросмотр настроек изменён</string>
+    <string name="theme_settings_title">Настройки: %1$s</string>
+    <string name="action_done">Готово</string>
+    <string name="saved_stock">Настройки сохранены. Показана штатная панель</string>
+    <string name="saved_launched_demo">Настройки сохранены и запущены</string>
+    <string name="saved_launched">Настройки сохранены и запущены на дисплее 2</string>
+    <string name="saved_demo_failed">Настройки сохранены. Не удалось запустить Demo</string>
+    <string name="saved_waiting">Настройки сохранены. Ждём дисплей 2 и запустим автоматически</string>
+    <string name="logs_sending">Отправляем журнал за 24 часа · %1$s</string>
+    <string name="logs_sent">Логи отправлены. Сообщите код машины: %1$s</string>
+    <string name="logs_failed">%1$s · код %2$s</string>
+
+    <!-- App updates -->
+    <string name="action_cancel">Отмена</string>
+    <string name="update_no_internet">Нет подключения к интернету</string>
+    <string name="update_already_checking">Проверка обновления уже выполняется</string>
+    <string name="update_checking">Проверяем наличие обновления</string>
+    <string name="update_check_failed">Не удалось проверить обновление</string>
+    <string name="update_latest">Установлена актуальная версия</string>
+    <string name="update_apk_missing">APK обновления не найден</string>
+    <string name="update_no_notes">Нет описания изменений.</string>
+    <string name="update_check_error">Ошибка проверки обновления</string>
+    <string name="update_permission_denied">Разрешение на установку не выдано</string>
+    <string name="update_action">Обновить</string>
+    <string name="update_internet_lost">Интернет отключился</string>
+    <string name="update_later">Позже</string>
+    <string name="update_downloading_title">Скачивание обновления...</string>
+    <string name="update_download_error">Ошибка при скачивании файла</string>
+    <string name="update_file_missing">Файл обновления не найден</string>
+    <string name="update_permission_title">Требуется разрешение</string>
+    <string name="update_open_settings">В настройки</string>
+    <string name="update_settings_unavailable">Настройки разрешения недоступны</string>
+    <string name="update_installer_unavailable">Установщик APK недоступен</string>
+    <string name="update_prompt">Хотите установить новую версию?\n\nЧто нового:\n</string>
+    <string name="update_available">Доступно обновление: %1$s</string>
+    <string name="update_permission_message">Для обновления приложения разрешите установку из этого источника в настройках системы.</string>
+    <string name="update_progress">Загрузка: %1$d%%</string>
+    <string name="apk_unreadable">Не удалось проверить APK обновления</string>
+    <string name="apk_wrong_package">APK предназначен для другого приложения</string>
+    <string name="apk_not_newer">Версия APK не новее установленной</string>
+    <string name="apk_signature_mismatch">Подпись APK не совпадает с установленным приложением</string>
+    <string name="update_progress_initial" formatted="false">Загрузка: 0%</string>
+
+    <!-- Log upload -->
+    <string name="upload_too_large">Журнал оказался слишком большим</string>
+    <string name="upload_daily_limit">Дневной лимит отправок исчерпан</string>
+    <string name="upload_server_error">Сервер вернул ошибку %1$d</string>
+    <string name="upload_failed">Не удалось отправить: %1$s</string>
+    <string name="upload_unknown_host">домен сервера пока недоступен</string>
+    <string name="upload_timeout">сервер не ответил вовремя</string>
+    <string name="upload_ssl">не удалось проверить сертификат сервера</string>
+    <string name="upload_no_connection">нет связи с сервером</string>
+
+    <!-- Cluster window messages -->
+    <string name="cluster_moving">Переносим панель на приборный дисплей</string>
+    <string name="cluster_waiting">Приборный дисплей ещё не готов. Ожидаем подключение</string>
+    <string name="cluster_unavailable">Приборный дисплей недоступен. Откройте H9 Cluster и повторите запуск</string>
+
+    <!-- Theme names and descriptions -->
+    <string name="skin_ion_aurora_title" translatable="false">ION AURORA — rolling tape</string>
+    <string name="skin_ion_aurora_description">Космический кокпит с вертикальными барабанами скорости и RPM</string>
+    <string name="skin_classic_title">Classic — утверждённый дизайн</string>
+    <string name="skin_classic_description">Финальный дизайн демо v8 с реальными показаниями автомобиля</string>
+    <string name="skin_sport_title">Sport — спортивная тема</string>
+    <string name="skin_sport_description">Красные асимметричные шкалы и белые указатели скорости и оборотов</string>
+    <string name="skin_simple_title">Simple — простая тема</string>
+    <string name="skin_simple_description">Компактные шкалы восьми цветов со свободными зонами штатных индикаторов</string>
+    <string name="skin_horizon_title">Horizon — базовый скин</string>
+    <string name="skin_horizon_description">Исходный дизайн проекта с подключением к GWM Adapter Service</string>
+    <string name="skin_sculpted_titanium_title">Sculpted Titanium — титановая приборка</string>
+    <string name="skin_sculpted_titanium_description">Рельефный титан, янтарная подсветка и горизонтальные шкалы</string>
+    <string name="skin_apex_sport_title">APEX SPORT — круглые приборы</string>
+    <string name="skin_apex_sport_description">Спортивные круглые шкалы, дуговые указатели топлива и ОЖ, широкая карта</string>
+    <string name="skin_porcelain_fluid_title">Porcelain Fluid — белая керамика</string>
+    <string name="skin_porcelain_fluid_description">Перламутровые переливы, жидкостные приборы и крупные показания</string>
+    <string name="skin_stock_title">Штатная панель — без наложения</string>
+    <string name="skin_stock_description">Приложение ничего не рисует: на дисплее 2 остаётся заводская панель</string>
+
+    <!-- Simple theme colours -->
+    <string name="scale_color_red">Красный</string>
+    <string name="scale_color_white">Белый</string>
+    <string name="scale_color_moon">Лунный</string>
+    <string name="scale_color_yellow">Жёлтый</string>
+    <string name="scale_color_light_green">Светло-зелёный</string>
+    <string name="scale_color_green">Зелёный</string>
+    <string name="scale_color_cyan">Голубой</string>
+    <string name="scale_color_blue">Синий</string>
+    <string name="scale_color_none">Без шкал</string>
+
+    <!-- Horizon theme -->
+    <string name="horizon_swap_gauges">Поменять местами спидометр и тахометр</string>
+
+    <!-- Instrument and trip summary labels -->
+    <string name="unit_l_per_hour">л/ч</string>
+    <string name="unit_l_per_100km">л/100 км</string>
+    <string name="value_litres">%1$s л</string>
+    <string name="value_km">%1$s км</string>
+    <string name="value_volts">%1$s В</string>
+    <string name="label_rpm">ОБОРОТЫ</string>
+    <string name="label_speed">СКОРОСТЬ</string>
+    <string name="unit_rpm">об/мин</string>
+    <string name="unit_kmh">км/ч</string>
+    <string name="label_fuel">ТОПЛИВО</string>
+    <string name="label_engine">ДВИГАТЕЛЬ</string>
+    <string name="unit_litre">л</string>
+    <string name="label_range">ЗАПАС ХОДА</string>
+    <string name="unit_km">км</string>
+    <string name="label_outside_slash_celsius">СНАРУЖИ / °C</string>
+    <string name="label_torque_slash_nm">МОМЕНТ / Н·м</string>
+    <string name="label_instant_consumption">МГНОВ. РАСХОД</string>
+    <string name="label_average">СРЕДНИЙ</string>
+    <string name="label_battery_volts">БОРТСЕТЬ / В</string>
+    <string name="label_odo_km">ODO / км</string>
+    <string name="label_steering">РУЛЬ</string>
+    <string name="label_wheel">КОЛЕСО</string>
+    <string name="label_porcelain_content_description">Приборная панель Porcelain Fluid</string>
+    <string name="label_wheel_kmh">WHEEL · км/ч</string>
+    <string name="label_torque">МОМЕНТ</string>
+    <string name="unit_newton_metre">Н·м</string>
+    <string name="label_outside_celsius">СНАРУЖИ · °C</string>
+    <string name="label_tyre_pressure_bar">ДАВЛЕНИЕ ШИН · bar</string>
+    <string name="label_coolant_celsius">ОЖ · °C</string>
+    <string name="label_battery_short">АКБ</string>
+    <string name="label_consumption">РАСХОД</string>
+    <string name="label_instant_short">МИГ</string>
+    <string name="label_average_short">СРЕД</string>
+    <string name="label_outside">СНАРУЖИ</string>
+    <string name="label_tyre_pressure">ДАВЛЕНИЕ ШИН</string>
+    <string name="label_wheel_speeds">СКОРОСТЬ КОЛЁС</string>
+    <string name="label_instant">МГНОВЕННЫЙ</string>
+    <string name="label_odometer_km">ОДОМЕТР · км</string>
+    <string name="label_day_km">ДЕНЬ · км</string>
+    <string name="label_trip_km">ПОЕЗДКА · км</string>
+    <string name="label_coolant">ОХЛАЖДАЮЩАЯ ЖИДКОСТЬ</string>
+    <string name="label_transmission_atf">АКПП / ATF</string>
+    <string name="label_voltage">НАПРЯЖЕНИЕ</string>
+    <string name="label_torque_dot_nm">МОМЕНТ · Н·м</string>
+    <string name="label_coolant_short">ОЖ</string>
+    <string name="label_transmission">АКПП</string>
+    <string name="label_trip_complete">ПОЕЗДКА ЗАВЕРШЕНА</string>
+    <string name="label_trip_distance">РАССТОЯНИЕ</string>
+    <string name="label_trip_time">ВРЕМЯ</string>
+    <string name="label_trip_average_consumption">СРЕДНИЙ РАСХОД</string>
+    <string name="label_trip_fuel_used">ИЗРАСХОДОВАНО</string>
+    <string name="unit_hour">ч</string>
+    <string name="unit_minute">мин</string>
+
+    <!-- Demo build only -->
+    <string name="demo_mockup_label">МАКЕТ • ВСЕ ЗНАЧЕНИЯ ДЕМОНСТРАЦИОННЫЕ</string>
 </resources>
