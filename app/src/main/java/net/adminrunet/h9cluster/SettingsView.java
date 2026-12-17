@@ -73,6 +73,9 @@ public final class SettingsView extends View {
 
         void onSaveRequested(SkinSettingsSession.Snapshot draft);
 
+        /** The driver picked an app language; it is applied and stored at once. */
+        void onLanguageRequested(String languageTag);
+
         void onCheckForUpdatesRequested();
 
         void onSendLogsRequested();
@@ -137,6 +140,7 @@ public final class SettingsView extends View {
                 COLOR_MUTED,
                 false);
 
+        drawLanguageControl(canvas);
         drawSkinSelector(canvas);
         drawSpeedControl(canvas);
         drawFuelControl(canvas);
@@ -387,6 +391,55 @@ public final class SettingsView extends View {
         canvas.drawLine(808.0f, 212.0f, 822.0f, 198.0f, paint);
     }
 
+    private void drawLanguageControl(Canvas canvas) {
+        drawRightText(
+                canvas,
+                getContext().getString(R.string.settings_language),
+                SettingsLanguageControl.LABEL_RIGHT,
+                SettingsLanguageControl.LABEL_BASELINE,
+                13.0f,
+                COLOR_MUTED,
+                false);
+        String current = AppLanguage.get(getContext());
+        int[] titles = {
+                R.string.language_follow_system,
+                R.string.language_russian,
+                R.string.language_english,
+        };
+        for (int index = 0; index < SettingsLanguageControl.SEGMENT_COUNT; index++) {
+            boolean selected = SettingsLanguageControl.TAGS[index].equals(current);
+            float left = SettingsLanguageControl.segmentLeft(index);
+            float right = SettingsLanguageControl.segmentRight(index);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(selected ? COLOR_ACCENT : COLOR_CARD_SELECTED);
+            canvas.drawRoundRect(
+                    left,
+                    SettingsLanguageControl.TOP,
+                    right,
+                    SettingsLanguageControl.BOTTOM,
+                    10.0f,
+                    10.0f,
+                    paint);
+            String title = getContext().getString(titles[index]);
+            // "Follow system" is the longest label: shrink it instead of clipping it.
+            float size = 14.0f;
+            configureText(size, Color.BLACK, Paint.Align.CENTER, selected);
+            float available = SettingsLanguageControl.segmentWidth() - 12.0f;
+            float width = paint.measureText(title);
+            if (width > available) {
+                size = size * available / width;
+            }
+            drawCenteredText(
+                    canvas,
+                    title,
+                    SettingsLanguageControl.segmentCenterX(index),
+                    SettingsLanguageControl.TEXT_BASELINE,
+                    size,
+                    selected ? Color.BLACK : COLOR_TEXT,
+                    selected);
+        }
+    }
+
     private void drawSpeedControl(Canvas canvas) {
         drawLeftText(
                 canvas,
@@ -491,6 +544,14 @@ public final class SettingsView extends View {
         float y = (event.getY() - contentOffsetY) / contentScale;
         if (x >= 110.0f && x <= 850.0f && y >= 160.0f && y <= 252.0f) {
             showSkinPicker();
+            return true;
+        }
+        int languageSegment = SettingsLanguageControl.segmentAt(x, y);
+        if (languageSegment >= 0) {
+            String tag = SettingsLanguageControl.TAGS[languageSegment];
+            if (!tag.equals(AppLanguage.get(getContext()))) {
+                listener.onLanguageRequested(tag);
+            }
             return true;
         }
         int speedSegment = SettingsSpeedControl.segmentAt(x, y);
@@ -756,6 +817,18 @@ public final class SettingsView extends View {
             boolean bold) {
         configureText(size, color, Paint.Align.LEFT, bold);
         canvas.drawText(text, left, baseline, paint);
+    }
+
+    private void drawRightText(
+            Canvas canvas,
+            String text,
+            float right,
+            float baseline,
+            float size,
+            int color,
+            boolean bold) {
+        configureText(size, color, Paint.Align.RIGHT, bold);
+        canvas.drawText(text, right, baseline, paint);
     }
 
     private void configureText(float size, int color, Paint.Align align, boolean bold) {

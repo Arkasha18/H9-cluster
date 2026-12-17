@@ -90,7 +90,7 @@ public final class UpdateManager {
             String currentVersion,
             boolean updatesEnabled) {
         this.activity = activity;
-        this.appContext = activity.getApplicationContext();
+        this.appContext = AppLanguage.wrap(activity.getApplicationContext());
         this.currentVersion = currentVersion;
         this.updatesEnabled = updatesEnabled;
     }

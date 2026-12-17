@@ -185,6 +185,9 @@
     <string name="unit_hour">h</string>
     <string name="unit_minute">min</string>
 
+    <!-- Language selector -->
+    <string name="language_follow_system">Follow system</string>
+
     <!-- Demo build only -->
     <string name="demo_mockup_label">MOCK-UP • ALL VALUES ARE DEMO DATA</string>
 </resources>

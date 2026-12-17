@@ -187,6 +187,12 @@
     <string name="unit_hour">ч</string>
     <string name="unit_minute">мин</string>
 
+    <!-- Language selector -->
+    <string name="settings_language" translatable="false">Language / Язык</string>
+    <string name="language_follow_system">Как в системе</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_english" translatable="false">English</string>
+
     <!-- Demo build only -->
     <string name="demo_mockup_label">МАКЕТ • ВСЕ ЗНАЧЕНИЯ ДЕМОНСТРАЦИОННЫЕ</string>
 </resources>

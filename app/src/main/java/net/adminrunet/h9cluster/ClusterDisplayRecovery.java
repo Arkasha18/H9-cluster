@@ -119,7 +119,7 @@ final class ClusterDisplayRecovery {
             stopWaiting();
             Toast.makeText(
                     context,
-                    context.getString(R.string.cluster_unavailable),
+                    AppLanguage.wrap(context).getString(R.string.cluster_unavailable),
                     Toast.LENGTH_LONG).show();
             return;
         }

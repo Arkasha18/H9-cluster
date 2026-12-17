@@ -47,7 +47,7 @@ final class LogUploadManager {
     private boolean destroyed;
 
     LogUploadManager(Context context, Listener listener) {
-        this.context = context.getApplicationContext();
+        this.context = AppLanguage.wrap(context.getApplicationContext());
         this.listener = listener;
     }
 
