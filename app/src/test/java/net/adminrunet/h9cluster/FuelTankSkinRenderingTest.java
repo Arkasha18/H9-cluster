@@ -65,7 +65,7 @@ public final class FuelTankSkinRenderingTest {
                 }
             }
         }
-        assertEquals(9, checkedSkins);
+        assertEquals(10, checkedSkins);
     }
 
     private static void assertFuelFraction(String skinId, Frame frame, float fraction) {
@@ -138,6 +138,11 @@ public final class FuelTankSkinRenderingTest {
                 expectedY = 242;
                 minimumX = 459; maximumX = 471;
                 break;
+            case SkinRegistry.AXIAL:
+                expected = Integer.toString(liters);
+                expectedY = 63;
+                minimumX = 73; maximumX = 83;
+                break;
             default:
                 throw new AssertionError("Fuel readout needs coverage for " + skinId);
         }
@@ -159,6 +164,9 @@ public final class FuelTankSkinRenderingTest {
         switch (skinId) {
             case SkinRegistry.CHRISTMAS_NIGHT:
                 assertSameRegion(skinId, standard.bitmap, small.bitmap, 414, 252, 542, 266);
+                break;
+            case SkinRegistry.AXIAL:
+                assertSameRegion(skinId, standard.bitmap, small.bitmap, 43, 69, 139, 78);
                 break;
             case SkinRegistry.PORCELAIN_FLUID:
                 // Waves vary with time. The per-skin native test also compares

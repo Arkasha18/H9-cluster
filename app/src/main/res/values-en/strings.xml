@@ -116,6 +116,9 @@
     <string name="skin_christmas_night_title">Christmas Night</string>
     <string name="skin_christmas_night_description">Glass baubles, a snowy village and gold dials framing the map</string>
     <string name="label_christmas_content_description">Christmas Night instrument cluster</string>
+    <string name="skin_axial_title">Axial</string>
+    <string name="skin_axial_description">Twin turbines with circular gauges, instrument drums and copper lighting</string>
+    <string name="label_axial_content_description">Axial instrument cluster</string>
     <string name="label_coolant_temp">COOLANT</string>
     <string name="label_atf_temp">ATF TEMP</string>
     <string name="label_wheels">WHEELS</string>

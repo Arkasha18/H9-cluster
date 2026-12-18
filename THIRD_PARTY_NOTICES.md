@@ -6,7 +6,7 @@ components remain under their respective licenses.
 
 ## Fonts
 
-### Exo 2 and Manrope (Porcelain Fluid and Christmas Night)
+### Exo 2 and Manrope (Porcelain Fluid, Christmas Night and Axial)
 
 - Exo 2 copyright: Copyright 2013 The Exo 2 Project Authors
   (<https://github.com/googlefonts/Exo-2.0>)
@@ -20,6 +20,9 @@ components remain under their respective licenses.
 
 Christmas Night ships independent, unchanged copies of all three font files and
 the accompanying OFL texts under `app/src/main/assets/dashboard/skins/christmasnight/`.
+
+Axial includes unchanged copies of PFDisplay and PFLabel with both OFL texts
+under `app/src/main/assets/dashboard/skins/axial/`.
 
 These subsets are renamed PFDisplay (Exo 2 weight 650), PFData (Exo 2 weight
 560) and PFLabel (Manrope weight 650). Numeric subsets use tabular digits.
