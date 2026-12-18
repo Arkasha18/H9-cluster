@@ -181,9 +181,10 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             int color = tachometer && value >= 6000 ? RED : major ? 0xFFE1E8EB : 0xFF7B8894;
             radialLine(canvas, cx, 330, major ? 109 : 115, 121, angle, color, major ? 2 : 1);
             if (major) {
-                float[] at = scalePoint(cx, 330, 97, angle);
-                text(canvas, Integer.toString(tachometer ? value / 1000 : value),
-                        at[0], at[1] + 7, 22, 48,
+                float[] at = scalePoint(cx, 330, tachometer ? 91 : 97, angle);
+                // The rim and the central readout both use actual revolutions per minute.
+                text(canvas, Integer.toString(value),
+                        at[0], at[1] + (tachometer ? 5 : 7), tachometer ? 16 : 22, tachometer ? 33 : 48,
                         tachometer && value >= 6000 ? RED : WHITE, numeric);
             }
         }
@@ -205,10 +206,10 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             shapePaint.setColor(RED);
             canvas.drawPath(pointer, shapePaint);
         }
-        label(canvas, tachometer ? "×1000" : "APEX", cx, 427, 13, 100);
+        if (!tachometer) label(canvas, "APEX", cx, 427, 13, 100);
         label(canvas, tachometer ? getContext().getString(R.string.label_rpm) : getContext().getString(R.string.label_speed), cx, 285, 14, 120);
         label(canvas, tachometer ? getContext().getString(R.string.unit_rpm) : getContext().getString(R.string.unit_kmh), cx, 377, 16, 100);
-        if (tachometer) value(canvas, "rpm", cx, 346, 73, 214, WHITE);
+        if (tachometer) value(canvas, "rpm", cx, 346, 73, 126, WHITE);
         else value(canvas, "speedKph", cx, 349, 93, 208, WHITE);
     }
 
