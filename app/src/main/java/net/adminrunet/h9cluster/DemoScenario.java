@@ -69,9 +69,11 @@ final class DemoScenario {
                 (float) (seconds * Math.PI * 2.0 / 12.0));
         int gear = gearFor(speed, seconds);
         int rpm = clamp(Math.round(rpmAt(seconds)), 0, 8_000);
-        float turnDelta = steering / 100.0f;
-        double distanceKm = Math.max(0L, elapsedMs)
-                * 65.0 / 3_600_000.0;
+        // Steering changes the path length of a rolling wheel. Turning the
+        // steering wheel at a standstill must not drive the wheel sensors.
+        float wheelSpeed = speedKph == 0 ? 0f : speed;
+        float turnDelta = steering / 100.0f * Math.min(1f, wheelSpeed / 15f);
+        double distanceKm = distanceAt(Math.max(0L, elapsedMs));
         int alertPhase = seconds < 11.0f || seconds >= 16.5f
                 ? 0
                 : seconds < 14.0f
@@ -128,10 +130,10 @@ final class DemoScenario {
                 voltage,
                 18.5f + 0.5f * sin(seconds / 8.0f),
                 steering,
-                Math.max(0.0f, speed - turnDelta),
-                Math.max(0.0f, speed + turnDelta),
-                Math.max(0.0f, speed - turnDelta * 0.7f),
-                Math.max(0.0f, speed + turnDelta * 0.7f),
+                wheelSpeed - turnDelta,
+                wheelSpeed + turnDelta,
+                wheelSpeed - turnDelta * 0.7f,
+                wheelSpeed + turnDelta * 0.7f,
                 220.0f + 80.0f * sin(seconds / 1.7f),
                 nowMs,
                 nowMs,
@@ -188,6 +190,24 @@ final class DemoScenario {
                 SPEED_KEYFRAME_SECONDS,
                 SPEED_KEYFRAME_KPH,
                 true);
+    }
+
+    // Integral of the same eased speed curve used by speedAt. Complete
+    // segments have mean speed (v0 + v1) / 2. Parked segments add zero.
+    private static double distanceAt(long elapsedMs) {
+        long cycles = elapsedMs / CYCLE_MS;
+        double seconds = (elapsedMs % CYCLE_MS) / 1000.0;
+        double distance = 0;
+        for (int i = 1; i < SPEED_KEYFRAME_SECONDS.length; i++) {
+            double start = SPEED_KEYFRAME_SECONDS[i - 1];
+            double duration = SPEED_KEYFRAME_SECONDS[i] - start;
+            double u = Math.min(1, Math.max(0, (seconds - start) / duration));
+            double v0 = SPEED_KEYFRAME_KPH[i - 1];
+            double v1 = SPEED_KEYFRAME_KPH[i];
+            double eased = u * u * u * (1 - .5 * u);
+            distance += duration * (cycles * (v0 + v1) * .5 + v0 * u + (v1 - v0) * eased);
+        }
+        return distance / 3600.0;
     }
 
     private static float rpmAt(float seconds) {
