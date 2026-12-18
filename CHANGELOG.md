@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 9.9.0 — 2026-12-18
+
 ### Рождественский выпуск
 
 ![Рождественская ночь с навигацией на Haval H9](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.9.0/docs/images/skins/christmasnight-vehicle-1920x720.png)
