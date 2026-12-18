@@ -1,14 +1,14 @@
 package net.adminrunet.h9cluster.skins;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.skins.apexsport.ApexSportClusterView;
+import net.adminrunet.h9cluster.skins.christmasnight.ChristmasNightClusterView;
 import net.adminrunet.h9cluster.skins.porcelainfluid.PorcelainFluidClusterView;
 import net.adminrunet.h9cluster.skins.classic.ClassicClusterView;
 import net.adminrunet.h9cluster.skins.horizon.HorizonClusterView;
 import net.adminrunet.h9cluster.skins.horizon.HorizonSettingsProvider;
 import net.adminrunet.h9cluster.skins.ionaurora.IonAuroraClusterView;
-import net.adminrunet.h9cluster.skins.minimal.MinimalClusterView;
-import net.adminrunet.h9cluster.skins.minimal.MinimalSettingsProvider;
 import net.adminrunet.h9cluster.skins.simple.SimpleClusterView;
 import net.adminrunet.h9cluster.skins.simple.SimpleSettingsProvider;
 import net.adminrunet.h9cluster.skins.sport.SportClusterView;
@@ -34,7 +34,7 @@ public final class SkinRegistry {
     public static final String SCULPTED_TITANIUM = "sculptedtitanium";
     public static final String APEX_SPORT = "apexsport";
     public static final String PORCELAIN_FLUID = "porcelainfluid";
-    public static final String MINIMAL = "minimal";
+    public static final String CHRISTMAS_NIGHT = "christmasnight";
 
     private interface RendererFactory {
         View create(
@@ -45,20 +45,20 @@ public final class SkinRegistry {
 
     public static final class Definition {
         public final String id;
-        public final String title;
-        public final String description;
+        public final int titleRes;
+        public final int descriptionRes;
         private final RendererFactory factory;
         private final SkinSettingsProvider settingsProvider;
 
         private Definition(
                 String id,
-                String title,
-                String description,
+                int titleRes,
+                int descriptionRes,
                 RendererFactory factory,
                 SkinSettingsProvider settingsProvider) {
             this.id = id;
-            this.title = title;
-            this.description = description;
+            this.titleRes = titleRes;
+            this.descriptionRes = descriptionRes;
             this.factory = factory;
             this.settingsProvider = settingsProvider;
         }
@@ -129,138 +129,63 @@ public final class SkinRegistry {
     private static final Definition[] DEFINITIONS = {
         new Definition(
                 ION_AURORA,
-                "ION AURORA — rolling tape",
-                "Космический кокпит с вертикальными барабанами скорости и RPM",
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new IonAuroraClusterView(
-                                context,
-                                speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_ion_aurora_title,
+                R.string.skin_ion_aurora_description,
+                IonAuroraClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 CLASSIC,
-                "Classic — утверждённый дизайн",
-                "Финальный дизайн демо v8 с реальными показаниями автомобиля",
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new ClassicClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_classic_title,
+                R.string.skin_classic_description,
+                ClassicClusterView::new,
+                ReadoutSettings.analogue()),
         new Definition(
                 SPORT,
-                "Sport — спортивная тема",
-                "Красные асимметричные шкалы и белые указатели скорости и оборотов",
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SportClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_sport_title,
+                R.string.skin_sport_description,
+                SportClusterView::new,
+                ReadoutSettings.analogue()),
         new Definition(
                 SIMPLE,
-                "Simple — простая тема",
-                "Компактные шкалы восьми цветов со свободными зонами штатных индикаторов",
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SimpleClusterView(
-                                context,
-                                SimpleSettingsProvider.scaleColor(
-                                        settings),
-                                speedDisplayMode);
-                    }
-                },
-                new SimpleSettingsProvider()),
+                R.string.skin_simple_title,
+                R.string.skin_simple_description,
+                (context, settings, mode) -> new SimpleClusterView(context,
+                        SimpleSettingsProvider.scaleColor(settings), mode, settings),
+                ReadoutSettings.simple(new SimpleSettingsProvider())),
         new Definition(
                 HORIZON,
-                "Horizon — базовый скин",
-                "Исходный дизайн проекта с подключением к GWM Adapter Service",
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new HorizonClusterView(
-                                context,
-                                settings,
-                                speedDisplayMode);
-                    }
-                },
-                new HorizonSettingsProvider()),
+                R.string.skin_horizon_title,
+                R.string.skin_horizon_description,
+                HorizonClusterView::new,
+                ReadoutSettings.horizon(new HorizonSettingsProvider())),
         new Definition(
                 SCULPTED_TITANIUM,
-                "Sculpted Titanium — титановая приборка",
-                "Рельефный титан, янтарная подсветка и горизонтальные шкалы",
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SculptedTitaniumClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_sculpted_titanium_title,
+                R.string.skin_sculpted_titanium_description,
+                SculptedTitaniumClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 APEX_SPORT,
-                "APEX SPORT — круглые приборы",
-                "Спортивные круглые шкалы, дуговые указатели топлива и ОЖ, широкая карта",
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new ApexSportClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_apex_sport_title,
+                R.string.skin_apex_sport_description,
+                ApexSportClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 PORCELAIN_FLUID,
-                "Porcelain Fluid — белая керамика",
-                "Перламутровые переливы, жидкостные приборы и крупные показания",
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new PorcelainFluidClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                R.string.skin_porcelain_fluid_title,
+                R.string.skin_porcelain_fluid_description,
+                PorcelainFluidClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
-                MINIMAL,
-                "Minimal — только цифры",
-                "Как Simple, но без шкал, давления шин и положения руля",
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new MinimalClusterView(
-                                context,
-                                MinimalSettingsProvider.visibleElements(
-                                        settings));
-                    }
-                },
-                new MinimalSettingsProvider()),
+                CHRISTMAS_NIGHT,
+                R.string.skin_christmas_night_title,
+                R.string.skin_christmas_night_description,
+                ChristmasNightClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 STOCK,
-                "Штатная панель — без наложения",
-                "Приложение ничего не рисует: на дисплее 2 остаётся заводская панель",
+                R.string.skin_stock_title,
+                R.string.skin_stock_description,
                 null,
                 null)
     };

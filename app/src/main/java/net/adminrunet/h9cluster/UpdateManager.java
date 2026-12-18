@@ -90,7 +90,7 @@ public final class UpdateManager {
             String currentVersion,
             boolean updatesEnabled) {
         this.activity = activity;
-        this.appContext = activity.getApplicationContext();
+        this.appContext = AppLanguage.wrap(activity.getApplicationContext());
         this.currentVersion = currentVersion;
         this.updatesEnabled = updatesEnabled;
     }
@@ -108,17 +108,17 @@ public final class UpdateManager {
             return;
         }
         if (!isNetworkAvailable()) {
-            showToast("Нет подключения к интернету");
+            showToast(appContext.getString(R.string.update_no_internet));
             return;
         }
         if (!updateCheckInProgress.compareAndSet(false, true)) {
             if (userInitiated) {
-                showToast("Проверка обновления уже выполняется");
+                showToast(appContext.getString(R.string.update_already_checking));
             }
             return;
         }
         if (userInitiated) {
-            showToast("Проверяем наличие обновления");
+            showToast(appContext.getString(R.string.update_checking));
         }
 
         executor.execute(() -> {
@@ -128,7 +128,7 @@ public final class UpdateManager {
                 int responseCode = connection.getResponseCode();
                 if (responseCode != HttpURLConnection.HTTP_OK) {
                     Log.w(TAG, "Release check failed with HTTP " + responseCode);
-                    showToast("Не удалось проверить обновление");
+                    showToast(appContext.getString(R.string.update_check_failed));
                     return;
                 }
 
@@ -138,7 +138,7 @@ public final class UpdateManager {
                         + ", latest=" + latestVersion);
                 if (!isNewerVersion(currentVersion, latestVersion)) {
                     if (userInitiated) {
-                        showToast("Установлена актуальная версия");
+                        showToast(appContext.getString(R.string.update_latest));
                     }
                     return;
                 }
@@ -148,20 +148,20 @@ public final class UpdateManager {
                         latestVersion);
                 if (downloadUrl == null) {
                     Log.w(TAG, "Expected release APK was not found");
-                    showToast("APK обновления не найден");
+                    showToast(appContext.getString(R.string.update_apk_missing));
                     return;
                 }
 
                 String releaseNotes = release.optString(
                         "body",
-                        "Нет описания изменений.");
+                        appContext.getString(R.string.update_no_notes));
                 postToUi(() -> showUpdateDialog(
                         latestVersion,
                         releaseNotes,
                         downloadUrl));
             } catch (Exception error) {
                 Log.e(TAG, "Update check failed", error);
-                showToast("Ошибка проверки обновления");
+                showToast(appContext.getString(R.string.update_check_error));
             } finally {
                 updateCheckInProgress.set(false);
                 if (connection != null) {
@@ -191,7 +191,7 @@ public final class UpdateManager {
 
         waitingForInstallPermission = false;
         if (action == PermissionResumeAction.DENIED) {
-            showToast("Разрешение на установку не выдано");
+            showToast(appContext.getString(R.string.update_permission_denied));
             deletePendingApk();
             return;
         }
@@ -245,7 +245,7 @@ public final class UpdateManager {
         textView.setTextSize(16);
         Markwon.create(activity).setMarkdown(
                 textView,
-                "Хотите установить новую версию?\n\nЧто нового:\n"
+                appContext.getString(R.string.update_prompt)
                         + releaseNotes);
 
         FrameLayout container = new FrameLayout(activity);
@@ -254,17 +254,17 @@ public final class UpdateManager {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
         updateDialog = new AlertDialog.Builder(activity)
-                .setTitle("Доступно обновление: " + newVersion)
+                .setTitle(appContext.getString(R.string.update_available, newVersion))
                 .setView(container)
-                .setPositiveButton("Обновить", (dialog, which) -> {
+                .setPositiveButton(appContext.getString(R.string.update_action), (dialog, which) -> {
                     if (!isNetworkAvailable()) {
-                        showToast("Интернет отключился");
+                        showToast(appContext.getString(R.string.update_internet_lost));
                         return;
                     }
                     showProgressDialog();
                     downloadAndValidateApk(downloadUrl);
                 })
-                .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
+                .setNegativeButton(appContext.getString(R.string.update_later), (dialog, which) -> dialog.dismiss())
                 .setCancelable(false)
                 .create();
         updateDialog.show();
@@ -279,7 +279,7 @@ public final class UpdateManager {
         progressBar = view.findViewById(R.id.progressBar);
         progressPercent = view.findViewById(R.id.tvProgressPercent);
         progressDialog = new AlertDialog.Builder(activity)
-                .setTitle("Скачивание обновления...")
+                .setTitle(appContext.getString(R.string.update_downloading_title))
                 .setView(view)
                 .setCancelable(false)
                 .create();
@@ -358,7 +358,7 @@ public final class UpdateManager {
                     deleteFile(targetFile);
                     postToUi(() -> {
                         dismissProgressDialog();
-                        showToast(validationResult.userMessage);
+                        showToast(appContext.getString(validationResult.messageRes));
                     });
                     return;
                 }
@@ -374,7 +374,7 @@ public final class UpdateManager {
                 deleteFile(partialFile);
                 postToUi(() -> {
                     dismissProgressDialog();
-                    showToast("Ошибка при скачивании файла");
+                    showToast(appContext.getString(R.string.update_download_error));
                 });
             } finally {
                 if (connection != null) {
@@ -386,7 +386,7 @@ public final class UpdateManager {
 
     private void validatePendingApkAndInstall(File apkFile) {
         if (apkFile == null) {
-            showToast("Файл обновления не найден");
+            showToast(appContext.getString(R.string.update_file_missing));
             return;
         }
         executor.execute(() -> {
@@ -396,7 +396,7 @@ public final class UpdateManager {
                     installApk(apkFile);
                 } else {
                     deletePendingApk();
-                    showToast(result.userMessage);
+                    showToast(appContext.getString(result.messageRes));
                 }
             });
         });
@@ -412,11 +412,10 @@ public final class UpdateManager {
         }
 
         permissionDialog = new AlertDialog.Builder(activity)
-                .setTitle("Требуется разрешение")
+                .setTitle(appContext.getString(R.string.update_permission_title))
                 .setMessage(
-                        "Для обновления приложения разрешите установку "
-                                + "из этого источника в настройках системы.")
-                .setPositiveButton("В настройки", (dialog, which) -> {
+                        appContext.getString(R.string.update_permission_message))
+                .setPositiveButton(appContext.getString(R.string.update_open_settings), (dialog, which) -> {
                     waitingForInstallPermission = true;
                     Intent intent = new Intent(
                             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -426,10 +425,10 @@ public final class UpdateManager {
                     } catch (ActivityNotFoundException error) {
                         waitingForInstallPermission = false;
                         Log.e(TAG, "Install permission settings unavailable", error);
-                        showToast("Настройки разрешения недоступны");
+                        showToast(appContext.getString(R.string.update_settings_unavailable));
                     }
                 })
-                .setNegativeButton("Отмена", (dialog, which) -> {
+                .setNegativeButton(appContext.getString(R.string.action_cancel), (dialog, which) -> {
                     waitingForInstallPermission = false;
                     deletePendingApk();
                     dialog.dismiss();
@@ -457,7 +456,7 @@ public final class UpdateManager {
             pendingApkFile = null;
         } catch (ActivityNotFoundException error) {
             Log.e(TAG, "Package installer unavailable", error);
-            showToast("Установщик APK недоступен");
+            showToast(appContext.getString(R.string.update_installer_unavailable));
         }
     }
 
@@ -663,7 +662,8 @@ public final class UpdateManager {
         postToUi(() -> {
             if (progressBar != null && progressPercent != null) {
                 progressBar.setProgress(progress);
-                progressPercent.setText("Загрузка: " + progress + "%");
+                progressPercent.setText(
+                        appContext.getString(R.string.update_progress, progress));
             }
         });
     }
@@ -759,16 +759,16 @@ public final class UpdateManager {
     }
 
     enum ApkValidationResult {
-        OK(""),
-        UNREADABLE("Не удалось проверить APK обновления"),
-        WRONG_PACKAGE("APK предназначен для другого приложения"),
-        NOT_NEWER("Версия APK не новее установленной"),
-        SIGNATURE_MISMATCH("Подпись APK не совпадает с установленным приложением");
+        OK(0),
+        UNREADABLE(R.string.apk_unreadable),
+        WRONG_PACKAGE(R.string.apk_wrong_package),
+        NOT_NEWER(R.string.apk_not_newer),
+        SIGNATURE_MISMATCH(R.string.apk_signature_mismatch);
 
-        final String userMessage;
+        final int messageRes;
 
-        ApkValidationResult(String userMessage) {
-            this.userMessage = userMessage;
+        ApkValidationResult(int messageRes) {
+            this.messageRes = messageRes;
         }
     }
 

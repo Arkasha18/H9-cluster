@@ -21,7 +21,7 @@ public final class SkinRegistryTest {
         assertEquals(SkinRegistry.SCULPTED_TITANIUM, definitions[5].id);
         assertEquals(SkinRegistry.APEX_SPORT, definitions[6].id);
         assertEquals(SkinRegistry.PORCELAIN_FLUID, definitions[7].id);
-        assertEquals(SkinRegistry.MINIMAL, definitions[8].id);
+        assertEquals(SkinRegistry.CHRISTMAS_NIGHT, definitions[8].id);
         assertEquals(SkinRegistry.STOCK, definitions[9].id);
     }
 
@@ -102,8 +102,8 @@ public final class SkinRegistryTest {
         assertEquals(SkinRegistry.APEX_SPORT,
                 SkinRegistry.normalize(SkinRegistry.APEX_SPORT));
         assertTrue(definition.hasRenderer());
-        assertFalse(definition.hasSettings());
-        assertTrue(definition.getDefaultSettings().isEmpty());
+        assertTrue(definition.hasSettings());
+        assertTrue(definition.getDefaultSettings().getBoolean(Readout.CLOCK.key, false));
         assertEquals(SkinRegistry.CLASSIC, SkinRegistry.getDefaultId());
     }
 }

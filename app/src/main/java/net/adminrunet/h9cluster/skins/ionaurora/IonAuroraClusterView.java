@@ -1,16 +1,5 @@
 package net.adminrunet.h9cluster.skins.ionaurora;
 
-import net.adminrunet.h9cluster.BuildConfig;
-import net.adminrunet.h9cluster.ClusterRenderer;
-import net.adminrunet.h9cluster.ClusterState;
-import net.adminrunet.h9cluster.GearSelector;
-import net.adminrunet.h9cluster.PredictiveMotionFilter;
-import net.adminrunet.h9cluster.RpmDisplaySmoother;
-import net.adminrunet.h9cluster.RpmReadoutStabilizer;
-import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
-import net.adminrunet.h9cluster.skins.ClusterHeader;
-import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -22,12 +11,28 @@ import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.View;
 
+import net.adminrunet.h9cluster.BuildConfig;
+import net.adminrunet.h9cluster.ClusterRenderer;
+import net.adminrunet.h9cluster.ClusterState;
+import net.adminrunet.h9cluster.GearSelector;
+import net.adminrunet.h9cluster.PredictiveMotionFilter;
+import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.RpmDisplaySmoother;
+import net.adminrunet.h9cluster.RpmReadoutStabilizer;
+import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.ClusterHeader;
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 import java.util.Locale;
 
 /** ION AURORA spacecraft cockpit with two animated cylindrical rolling tapes. */
 public final class IonAuroraClusterView extends View implements ClusterRenderer {
+    private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
@@ -108,7 +113,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     private String wheelRearRightText = "—";
     private String torqueText = "—";
     private String instantValueText = "—";
-    private String instantUnitText = "л/100 км";
+    private String instantUnitText = getResources().getString(R.string.unit_l_per_100km);
     private String averageValueText = "—";
     private String voltageText = "—";
     private String currentGearText = "";
@@ -120,18 +125,23 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     public IonAuroraClusterView(
             Context context,
             SpeedDisplayMode speedDisplayMode) {
-        this(context, speedDisplayMode, true);
+        this(context, speedDisplayMode, true, SkinSettings.empty());
+    }
+
+    public IonAuroraClusterView(Context context, SkinSettings settings, SpeedDisplayMode mode) {
+        this(context, mode, true, settings);
     }
 
     IonAuroraClusterView(Context context, boolean includeBackdrop) {
-        this(context, SpeedDisplayMode.REAL, includeBackdrop);
+        this(context, SpeedDisplayMode.REAL, includeBackdrop, SkinSettings.empty());
     }
 
     private IonAuroraClusterView(
             Context context,
             SpeedDisplayMode speedDisplayMode,
-            boolean includeBackdrop) {
+            boolean includeBackdrop, SkinSettings settings) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.includeBackdrop = includeBackdrop;
         this.speedDisplayMode = speedDisplayMode == null
                 ? SpeedDisplayMode.REAL
@@ -252,7 +262,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         canvas.restoreToCount(tapeSave);
         drawMainValues(canvas, valuesReveal);
         drawTelemetry(canvas, frameAtMs, valuesReveal);
-        header.draw(canvas, frameAtMs, System.currentTimeMillis());
+        header.draw(canvas, frameAtMs, System.currentTimeMillis(), visible);
         drawCurrentGear(canvas, valuesReveal);
         shapePaint.setStyle(Paint.Style.FILL);
 
@@ -406,42 +416,56 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
 
     private void drawTelemetry(Canvas canvas, long nowMs, float reveal) {
         ClusterState state = targetState;
-        drawPressureValue(canvas, pressureFrontLeftText, 320, 228, state.tyreFrontLeftBar, reveal);
-        drawPressureValue(canvas, pressureFrontRightText, 475, 228, state.tyreFrontRightBar, reveal);
-        drawPressureValue(canvas, pressureRearLeftText, 320, 260, state.tyreRearLeftBar, reveal);
-        drawPressureValue(canvas, pressureRearRightText, 475, 260, state.tyreRearRightBar, reveal);
-        field(canvas, wheelFrontLeftText, 1445, 228, 34, 108,
-                wheelSpeedColor(state, state.wheelFrontLeftKph), reveal);
-        field(canvas, wheelFrontRightText, 1600, 228, 34, 108,
-                wheelSpeedColor(state, state.wheelFrontRightKph), reveal);
-        field(canvas, wheelRearLeftText, 1445, 260, 34, 108,
-                wheelSpeedColor(state, state.wheelRearLeftKph), reveal);
-        field(canvas, wheelRearRightText, 1600, 260, 34, 108,
-                wheelSpeedColor(state, state.wheelRearRightKph), reveal);
+        if (visible.contains(Readout.PRESSURE)) {
+            drawPressureValue(canvas, pressureFrontLeftText, 320, 228, state.tyreFrontLeftBar, reveal);
+            drawPressureValue(canvas, pressureFrontRightText, 475, 228, state.tyreFrontRightBar, reveal);
+            drawPressureValue(canvas, pressureRearLeftText, 320, 260, state.tyreRearLeftBar, reveal);
+            drawPressureValue(canvas, pressureRearRightText, 475, 260, state.tyreRearRightBar, reveal);
+        }
+        if (visible.contains(Readout.WHEELS)) {
+            field(canvas, wheelFrontLeftText, 1445, 228, 34, 108,
+                    wheelSpeedColor(state, state.wheelFrontLeftKph), reveal);
+            field(canvas, wheelFrontRightText, 1600, 228, 34, 108,
+                    wheelSpeedColor(state, state.wheelFrontRightKph), reveal);
+            field(canvas, wheelRearLeftText, 1445, 260, 34, 108,
+                    wheelSpeedColor(state, state.wheelRearLeftKph), reveal);
+            field(canvas, wheelRearRightText, 1600, 260, 34, 108,
+                    wheelSpeedColor(state, state.wheelRearRightKph), reveal);
+        }
 
         // The two consumption values form a dedicated, plainly named fuel instrument.
-        field(canvas, instantValueText, 158, 448, 46, 132, COLOR_CYAN, reveal);
-        field(canvas, averageValueText, 310, 448, 46, 132, COLOR_WHITE, reveal);
-        label(canvas, instantUnitText, 158, 482, Paint.Align.CENTER, COLOR_MUTED, 18, reveal);
-        field(canvas, rangeText, 143, 540, 44, 92, COLOR_WHITE, reveal);
-        field(canvas, fuelText, 141, 600, 44, 92,
-                state.fuelLiters < 10 ? COLOR_WARNING : COLOR_WHITE, reveal);
-        drawFuelRail(canvas, state.fuelLiters, reveal);
+        if (visible.contains(Readout.INSTANT)) field(canvas, instantValueText, 158, 448, 46, 132, COLOR_CYAN, reveal);
+        if (visible.contains(Readout.AVERAGE)) field(canvas, averageValueText, 310, 448, 46, 132, COLOR_WHITE, reveal);
+        if (visible.contains(Readout.INSTANT)) label(canvas, instantUnitText, 158, 482, Paint.Align.CENTER, COLOR_MUTED, 18, reveal);
+        if (visible.contains(Readout.FUEL)) {
+            field(canvas, rangeText, 143, 540, 44, 92, COLOR_WHITE, reveal);
+            field(canvas, fuelText, 141, 600, 44, 92,
+                    state.fuelLiters < 10 ? COLOR_WARNING : COLOR_WHITE, reveal);
+            drawFuelRail(canvas, state.fuelLiters, reveal);
+        }
 
         // Only actual temperatures belong in the thermal instrument.
-        field(canvas, coolantText, 1705, 440, 43, 205, COLOR_WHITE, reveal);
-        field(canvas, outsideText, 1705, 506, 43, 205, COLOR_WHITE, reveal);
-        field(canvas, formatAtf(state, nowMs), 1705, 574, 43, 205,
-                atfColor(updateAtfAlert(state, nowMs)), reveal);
-        field(canvas, steeringText, 1740, 665, 44, 145, COLOR_WHITE, reveal);
-        drawSteeringRail(canvas, displayedSteering, reveal);
+        if (visible.contains(Readout.COOLANT)) field(canvas, coolantText, 1705, 440, 43, 205, COLOR_WHITE, reveal);
+        if (visible.contains(Readout.OUTSIDE)) field(canvas, outsideText, 1705, 506, 43, 205, COLOR_WHITE, reveal);
+        if (visible.contains(Readout.ATF)) {
+            field(canvas, formatAtf(state, nowMs), 1705, 574, 43, 205,
+                    atfColor(updateAtfAlert(state, nowMs)), reveal);
+        }
+        if (visible.contains(Readout.STEERING)) {
+            field(canvas, steeringText, 1740, 665, 44, 145, COLOR_WHITE, reveal);
+            drawSteeringRail(canvas, displayedSteering, reveal);
+        }
 
-        field(canvas, torqueText, 158, 683, 40, 130, COLOR_WHITE, reveal);
-        field(canvas, voltageText, 310, 683, 40, 120,
-                state.voltage < 12 ? COLOR_WARNING : COLOR_MINT, reveal);
-        field(canvas, odometerText, 565, 682, 38, 304, COLOR_WHITE, reveal);
-        field(canvas, dayText, 897, 682, 38, 304, COLOR_WHITE, reveal);
-        field(canvas, tripText, 1229, 682, 38, 304, COLOR_WHITE, reveal);
+        if (visible.contains(Readout.TORQUE)) field(canvas, torqueText, 158, 683, 40, 130, COLOR_WHITE, reveal);
+        if (visible.contains(Readout.VOLTAGE)) {
+            field(canvas, voltageText, 310, 683, 40, 120,
+                    state.voltage < 12 ? COLOR_WARNING : COLOR_MINT, reveal);
+        }
+        if (visible.contains(Readout.ODOMETER)) {
+            field(canvas, odometerText, 565, 682, 38, 304, COLOR_WHITE, reveal);
+            field(canvas, dayText, 897, 682, 38, 304, COLOR_WHITE, reveal);
+            field(canvas, tripText, 1229, 682, 38, 304, COLOR_WHITE, reveal);
+        }
     }
 
     private void drawFuelRail(Canvas canvas, float liters, float reveal) {
@@ -502,38 +526,48 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     }
 
     private void drawStaticLabels(Canvas canvas) {
-        label(canvas, "ДАВЛЕНИЕ ШИН", 527, 174, Paint.Align.RIGHT, COLOR_CYAN, 21, 1);
-        label(canvas, "bar", 527, 201, Paint.Align.RIGHT, COLOR_MUTED, 18, 1);
-        label(canvas, "FL", 249, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "FR", 404, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "RL", 249, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "RR", 404, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "СКОРОСТЬ КОЛЁС", 1388, 174, Paint.Align.LEFT, COLOR_CYAN, 21, 1);
-        label(canvas, "км/ч", 1388, 201, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "FL", 1382, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "FR", 1537, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "RL", 1382, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "RR", 1537, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "км/ч", 320, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
-        label(canvas, "об/мин", 1600, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
+        if (visible.contains(Readout.PRESSURE)) {
+            label(canvas, getContext().getString(R.string.label_tyre_pressure), 527, 174, Paint.Align.RIGHT, COLOR_CYAN, 21, 1);
+            label(canvas, "bar", 527, 201, Paint.Align.RIGHT, COLOR_MUTED, 18, 1);
+            label(canvas, "FL", 249, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "FR", 404, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "RL", 249, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "RR", 404, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+        }
+        if (visible.contains(Readout.WHEELS)) {
+            label(canvas, getContext().getString(R.string.label_wheel_speeds), 1388, 174, Paint.Align.LEFT, COLOR_CYAN, 21, 1);
+            label(canvas, getContext().getString(R.string.unit_kmh), 1388, 201, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "FL", 1382, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "FR", 1537, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "RL", 1382, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+            label(canvas, "RR", 1537, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+        }
+        label(canvas, getContext().getString(R.string.unit_kmh), 320, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
+        label(canvas, getContext().getString(R.string.unit_rpm), 1600, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
 
-        label(canvas, "МГНОВЕННЫЙ", 158, 418, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
-        label(canvas, "СРЕДНИЙ", 310, 418, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
-        label(canvas, "л/100 км", 310, 482, Paint.Align.CENTER, COLOR_MUTED, 18, 1);
-        label(canvas, "ЗАПАС ХОДА", 153, 519, Paint.Align.CENTER, COLOR_CYAN, 15, 1);
-        label(canvas, "км", 200, 548, Paint.Align.CENTER, COLOR_MUTED, 17, 1);
-        label(canvas, "ТОПЛИВО", 153, 578, Paint.Align.CENTER, COLOR_CYAN, 16, 1);
-        label(canvas, "л", 192, 609, Paint.Align.CENTER, COLOR_MUTED, 20, 1);
+        if (visible.contains(Readout.INSTANT)) label(canvas, getContext().getString(R.string.label_instant), 158, 418, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
+        if (visible.contains(Readout.AVERAGE)) {
+            label(canvas, getContext().getString(R.string.label_average), 310, 418, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+            label(canvas, getContext().getString(R.string.unit_l_per_100km), 310, 482, Paint.Align.CENTER, COLOR_MUTED, 18, 1);
+        }
+        if (visible.contains(Readout.FUEL)) {
+            label(canvas, getContext().getString(R.string.label_range), 153, 519, Paint.Align.CENTER, COLOR_CYAN, 15, 1);
+            label(canvas, getContext().getString(R.string.unit_km), 200, 548, Paint.Align.CENTER, COLOR_MUTED, 17, 1);
+            label(canvas, getContext().getString(R.string.label_fuel), 153, 578, Paint.Align.CENTER, COLOR_CYAN, 16, 1);
+            label(canvas, getContext().getString(R.string.unit_litre), 192, 609, Paint.Align.CENTER, COLOR_MUTED, 20, 1);
+        }
 
-        label(canvas, "ОЖ", 1457, 447, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
-        label(canvas, "СНАРУЖИ", 1457, 513, Paint.Align.LEFT, COLOR_CYAN, 19, 1);
-        label(canvas, "ATF", 1457, 581, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
-        label(canvas, "РУЛЬ", 1610, 657, Paint.Align.LEFT, COLOR_CYAN, 22, 1);
-        label(canvas, "TRQ", 158, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
-        label(canvas, "VOLT · V", 310, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
-        label(canvas, "ODO", 565, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
-        label(canvas, "Day", 897, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
-        label(canvas, "Trip", 1229, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+        if (visible.contains(Readout.COOLANT)) label(canvas, getContext().getString(R.string.label_coolant_short), 1457, 447, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
+        if (visible.contains(Readout.OUTSIDE)) label(canvas, getContext().getString(R.string.label_outside), 1457, 513, Paint.Align.LEFT, COLOR_CYAN, 19, 1);
+        if (visible.contains(Readout.ATF)) label(canvas, "ATF", 1457, 581, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
+        if (visible.contains(Readout.STEERING)) label(canvas, getContext().getString(R.string.label_steering), 1610, 657, Paint.Align.LEFT, COLOR_CYAN, 22, 1);
+        if (visible.contains(Readout.TORQUE)) label(canvas, "TRQ", 158, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
+        if (visible.contains(Readout.VOLTAGE)) label(canvas, "VOLT · V", 310, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
+        if (visible.contains(Readout.ODOMETER)) {
+            label(canvas, "ODO", 565, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+            label(canvas, "Day", 897, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+            label(canvas, "Trip", 1229, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+        }
     }
 
     private void updateTelemetryCache(ClusterState state) {
@@ -558,7 +592,8 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         wheelRearRightText = formatWheelSpeed(state.wheelRearRightKph);
         torqueText = formatTorque(state.engineFlywheelTorque);
         instantValueText = formatOneDecimal(state.instantFuelConsumption);
-        instantUnitText = state.speedKph <= 1 ? "л/ч" : "л/100 км";
+        instantUnitText = getContext().getString(state.speedKph <= 1
+                ? R.string.unit_l_per_hour : R.string.unit_l_per_100km);
         averageValueText = formatOneDecimal(state.consumptionLitersPer100Km);
         voltageText = formatOneDecimal(state.voltage);
     }
@@ -652,7 +687,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
             canvas.drawBitmap(base, 0, 0, paint);
             canvas.drawBitmap(cosmicSides, 0, 0, paint);
         }
-        IonAuroraChrome.draw(canvas);
+        IonAuroraChrome.draw(canvas, visible);
         drawStaticLabels(canvas);
         base.recycle();
         cosmicSides.recycle();

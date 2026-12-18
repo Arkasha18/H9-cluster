@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.skins.simple;
 
+import net.adminrunet.h9cluster.R;
 /**
  * Colour the Simple skin's scale is drawn in.
  *
@@ -13,15 +14,15 @@ package net.adminrunet.h9cluster.skins.simple;
  */
 public enum SimpleScaleColor {
     /** Ships with the skin, and reproduces how it looked without settings. */
-    RED("red", "Красный", 0xFFFF1C1C, 0xFFFFD54F),
-    WHITE("white", "Белый", 0xFFEFF1F1, 0xFFFFFFFF),
-    MOON("moon", "Лунный", 0xFFCFE0FF, 0xFFEAF2FF),
-    YELLOW("yellow", "Жёлтый", 0xFFFFC400, 0xFFFFE68A),
-    LIGHT_GREEN("light_green", "Светло-зелёный", 0xFF9CE23A, 0xFFD6F49B),
-    GREEN("green", "Зелёный", 0xFF24C04A, 0xFF8FE6A6),
-    CYAN("cyan", "Голубой", 0xFF2FC4E8, 0xFFA6ECF8),
-    BLUE("blue", "Синий", 0xFF2F6BFF, 0xFF9FBBFF),
-    NONE("none", "Без шкал", 0xFF000000, 0xFFFFFFFF);
+    RED("red", R.string.scale_color_red, 0xFFFF1C1C, 0xFFFFD54F),
+    WHITE("white", R.string.scale_color_white, 0xFFEFF1F1, 0xFFFFFFFF),
+    MOON("moon", R.string.scale_color_moon, 0xFFCFE0FF, 0xFFEAF2FF),
+    YELLOW("yellow", R.string.scale_color_yellow, 0xFFFFC400, 0xFFFFE68A),
+    LIGHT_GREEN("light_green", R.string.scale_color_light_green, 0xFF9CE23A, 0xFFD6F49B),
+    GREEN("green", R.string.scale_color_green, 0xFF24C04A, 0xFF8FE6A6),
+    CYAN("cyan", R.string.scale_color_cyan, 0xFF2FC4E8, 0xFFA6ECF8),
+    BLUE("blue", R.string.scale_color_blue, 0xFF2F6BFF, 0xFF9FBBFF),
+    NONE("none", R.string.scale_color_none, 0xFF000000, 0xFFFFFFFF);
 
     private static final int GLOW_ALPHA = 0xDC;
     private static final int BAND_BODY_ALPHA = 0xAA;
@@ -30,13 +31,13 @@ public enum SimpleScaleColor {
 
     /** Stored in the skin settings, so it outlives palette reordering. */
     public final String id;
-    public final String title;
+    public final int titleRes;
     public final int accent;
     public final int leading;
 
-    SimpleScaleColor(String id, String title, int accent, int leading) {
+    SimpleScaleColor(String id, int titleRes, int accent, int leading) {
         this.id = id;
-        this.title = title;
+        this.titleRes = titleRes;
         this.accent = accent;
         this.leading = leading;
     }

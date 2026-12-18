@@ -12,7 +12,8 @@ final class PreviewSystemIcons {
         if (SkinRegistry.APEX_SPORT.equals(skinId)) {
             return new ApexSportDemoSystemView(context);
         }
-        if (SkinRegistry.SCULPTED_TITANIUM.equals(skinId)) {
+        if (SkinRegistry.SCULPTED_TITANIUM.equals(skinId)
+                || SkinRegistry.CHRISTMAS_NIGHT.equals(skinId)) {
             return new TitaniumDemoSystemView(context);
         }
         return SkinRegistry.ION_AURORA.equals(skinId)

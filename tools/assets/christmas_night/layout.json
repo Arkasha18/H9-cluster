@@ -1,0 +1,2925 @@
+{
+  "title": "Рождественская ночь",
+  "id": "christmasnight",
+  "stage": "Согласованный макет и координаты Android Canvas. Примеры и метрики эскиза используются только в проверках.",
+  "canvas": [
+    1920,
+    720
+  ],
+  "base": {
+    "ref": "origin/main",
+    "commit": "28b88ab",
+    "tag": "v9.8.0"
+  },
+  "boundsConvention": "[left, top, right, bottom)",
+  "template": {
+    "version": "2.4",
+    "untouched": "04_yandex_map_black_gradient_rgba.png",
+    "overlay": "05_system_fields_overlay.png",
+    "strict": "06_lower_left_reserved_mask.png",
+    "marginPx": 1,
+    "core": [
+      672,
+      80,
+      1096,
+      720
+    ],
+    "corridor": [
+      560,
+      80,
+      1360,
+      720
+    ],
+    "rule": "Техполя только для проверки. Буквы селектора, ручная передача, лампы и режим движения принадлежат машине.",
+    "sha256": "c21978f23e6bcbcdbb255c8ee3b0599ee4494310741eeb84deb1298ff0957260"
+  },
+  "missing": "Пустые, просроченные и недопустимые показания заменяет прочерк, соответствующие указатели скрыты.",
+  "fontFit": "Центр видимой части знаков по X и фиксированная базовая линия. Android уменьшает кегль по ширине глифов, если они достигают границы поля.",
+  "dials": [
+    {
+      "source": "speedKph",
+      "cx": 235,
+      "cy": 342,
+      "scaleRadius": 126.5,
+      "numberRadius": 100,
+      "start": 157,
+      "sweep": 226,
+      "max": 240,
+      "step": 40,
+      "minor": 5,
+      "divisor": 1,
+      "ticks": [
+        {
+          "value": 0,
+          "angle": 157,
+          "tip": [
+            115.611,
+            392.678
+          ],
+          "label": {
+            "text": "0",
+            "size": 14.5,
+            "bounds": [
+              138.45,
+              376.32,
+              147.45,
+              386.32
+            ],
+            "visualCenter": [
+              142.949514654756,
+              381.32
+            ]
+          }
+        },
+        {
+          "value": 5,
+          "angle": 161.70833,
+          "tip": [
+            111.854,
+            382.707
+          ]
+        },
+        {
+          "value": 10,
+          "angle": 166.41667,
+          "tip": [
+            108.928,
+            372.461
+          ]
+        },
+        {
+          "value": 15,
+          "angle": 171.125,
+          "tip": [
+            106.853,
+            362.01
+          ]
+        },
+        {
+          "value": 20,
+          "angle": 175.83333,
+          "tip": [
+            105.643,
+            351.424
+          ]
+        },
+        {
+          "value": 25,
+          "angle": 180.54167,
+          "tip": [
+            105.306,
+            340.774
+          ]
+        },
+        {
+          "value": 30,
+          "angle": 185.25,
+          "tip": [
+            105.844,
+            330.132
+          ]
+        },
+        {
+          "value": 35,
+          "angle": 189.95833,
+          "tip": [
+            107.254,
+            319.571
+          ]
+        },
+        {
+          "value": 40,
+          "angle": 194.66667,
+          "tip": [
+            109.526,
+            309.161
+          ],
+          "label": {
+            "text": "40",
+            "size": 14.5,
+            "bounds": [
+              129.26,
+              311.93,
+              147.25,
+              321.93
+            ],
+            "visualCenter": [
+              138.2584780537136,
+              316.93
+            ]
+          }
+        },
+        {
+          "value": 45,
+          "angle": 199.375,
+          "tip": [
+            112.645,
+            298.972
+          ]
+        },
+        {
+          "value": 50,
+          "angle": 204.08333,
+          "tip": [
+            116.59,
+            289.074
+          ]
+        },
+        {
+          "value": 55,
+          "angle": 208.79167,
+          "tip": [
+            121.334,
+            279.533
+          ]
+        },
+        {
+          "value": 60,
+          "angle": 213.5,
+          "tip": [
+            126.845,
+            270.414
+          ]
+        },
+        {
+          "value": 65,
+          "angle": 218.20833,
+          "tip": [
+            133.086,
+            261.778
+          ]
+        },
+        {
+          "value": 70,
+          "angle": 222.91667,
+          "tip": [
+            140.015,
+            253.683
+          ]
+        },
+        {
+          "value": 75,
+          "angle": 227.625,
+          "tip": [
+            147.585,
+            246.184
+          ]
+        },
+        {
+          "value": 80,
+          "angle": 232.33333,
+          "tip": [
+            155.745,
+            239.332
+          ],
+          "label": {
+            "text": "80",
+            "size": 14.5,
+            "bounds": [
+              164.9,
+              258.09,
+              182.89,
+              268.09
+            ],
+            "visualCenter": [
+              173.89333784703996,
+              263.09
+            ]
+          }
+        },
+        {
+          "value": 85,
+          "angle": 237.04167,
+          "tip": [
+            164.439,
+            233.173
+          ]
+        },
+        {
+          "value": 90,
+          "angle": 241.75,
+          "tip": [
+            173.61,
+            227.748
+          ]
+        },
+        {
+          "value": 95,
+          "angle": 246.45833,
+          "tip": [
+            183.196,
+            223.095
+          ]
+        },
+        {
+          "value": 100,
+          "angle": 251.16667,
+          "tip": [
+            193.131,
+            219.244
+          ]
+        },
+        {
+          "value": 105,
+          "angle": 255.875,
+          "tip": [
+            203.348,
+            216.221
+          ]
+        },
+        {
+          "value": 110,
+          "angle": 260.58333,
+          "tip": [
+            213.779,
+            214.048
+          ]
+        },
+        {
+          "value": 115,
+          "angle": 265.29167,
+          "tip": [
+            224.354,
+            212.738
+          ]
+        },
+        {
+          "value": 120,
+          "angle": 270,
+          "tip": [
+            235,
+            212.3
+          ],
+          "label": {
+            "text": "120",
+            "size": 14.5,
+            "bounds": [
+              222.01,
+              237.25,
+              247.99,
+              247.25
+            ],
+            "visualCenter": [
+              234.99999999999997,
+              242.25
+            ]
+          }
+        },
+        {
+          "value": 125,
+          "angle": 274.70833,
+          "tip": [
+            245.646,
+            212.738
+          ]
+        },
+        {
+          "value": 130,
+          "angle": 279.41667,
+          "tip": [
+            256.221,
+            214.048
+          ]
+        },
+        {
+          "value": 135,
+          "angle": 284.125,
+          "tip": [
+            266.652,
+            216.221
+          ]
+        },
+        {
+          "value": 140,
+          "angle": 288.83333,
+          "tip": [
+            276.869,
+            219.244
+          ]
+        },
+        {
+          "value": 145,
+          "angle": 293.54167,
+          "tip": [
+            286.804,
+            223.095
+          ]
+        },
+        {
+          "value": 150,
+          "angle": 298.25,
+          "tip": [
+            296.39,
+            227.748
+          ]
+        },
+        {
+          "value": 155,
+          "angle": 302.95833,
+          "tip": [
+            305.561,
+            233.173
+          ]
+        },
+        {
+          "value": 160,
+          "angle": 307.66667,
+          "tip": [
+            314.255,
+            239.332
+          ],
+          "label": {
+            "text": "160",
+            "size": 14.5,
+            "bounds": [
+              283.12,
+              258.09,
+              309.1,
+              268.09
+            ],
+            "visualCenter": [
+              296.1066621529599,
+              263.09
+            ]
+          }
+        },
+        {
+          "value": 165,
+          "angle": 312.375,
+          "tip": [
+            322.415,
+            246.184
+          ]
+        },
+        {
+          "value": 170,
+          "angle": 317.08333,
+          "tip": [
+            329.985,
+            253.683
+          ]
+        },
+        {
+          "value": 175,
+          "angle": 321.79167,
+          "tip": [
+            336.914,
+            261.778
+          ]
+        },
+        {
+          "value": 180,
+          "angle": 326.5,
+          "tip": [
+            343.155,
+            270.414
+          ]
+        },
+        {
+          "value": 185,
+          "angle": 331.20833,
+          "tip": [
+            348.666,
+            279.533
+          ]
+        },
+        {
+          "value": 190,
+          "angle": 335.91667,
+          "tip": [
+            353.41,
+            289.074
+          ]
+        },
+        {
+          "value": 195,
+          "angle": 340.625,
+          "tip": [
+            357.355,
+            298.972
+          ]
+        },
+        {
+          "value": 200,
+          "angle": 345.33333,
+          "tip": [
+            360.474,
+            309.161
+          ],
+          "label": {
+            "text": "200",
+            "size": 14.5,
+            "bounds": [
+              318.75,
+              311.93,
+              344.73,
+              321.93
+            ],
+            "visualCenter": [
+              331.7415219462864,
+              316.93
+            ]
+          }
+        },
+        {
+          "value": 205,
+          "angle": 350.04167,
+          "tip": [
+            362.746,
+            319.571
+          ]
+        },
+        {
+          "value": 210,
+          "angle": 354.75,
+          "tip": [
+            364.156,
+            330.132
+          ]
+        },
+        {
+          "value": 215,
+          "angle": 359.45833,
+          "tip": [
+            364.694,
+            340.774
+          ]
+        },
+        {
+          "value": 220,
+          "angle": 364.16667,
+          "tip": [
+            364.357,
+            351.424
+          ]
+        },
+        {
+          "value": 225,
+          "angle": 368.875,
+          "tip": [
+            363.147,
+            362.01
+          ]
+        },
+        {
+          "value": 230,
+          "angle": 373.58333,
+          "tip": [
+            361.072,
+            372.461
+          ]
+        },
+        {
+          "value": 235,
+          "angle": 378.29167,
+          "tip": [
+            358.146,
+            382.707
+          ]
+        },
+        {
+          "value": 240,
+          "angle": 383,
+          "tip": [
+            354.389,
+            392.678
+          ],
+          "label": {
+            "text": "240",
+            "size": 14.5,
+            "bounds": [
+              314.06,
+              376.32,
+              340.04,
+              386.32
+            ],
+            "visualCenter": [
+              327.05048534524406,
+              381.32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "source": "rpm",
+      "cx": 1685,
+      "cy": 342,
+      "scaleRadius": 126.5,
+      "numberRadius": 104,
+      "start": 157,
+      "sweep": 226,
+      "max": 8000,
+      "step": 1000,
+      "minor": 200,
+      "divisor": 1000,
+      "ticks": [
+        {
+          "value": 0,
+          "angle": 157,
+          "tip": [
+            1565.611,
+            392.678
+          ],
+          "label": {
+            "text": "0",
+            "size": 18,
+            "bounds": [
+              1584.27,
+              376.64,
+              1594.27,
+              388.64
+            ],
+            "visualCenter": [
+              1589.2674952409461,
+              382.64
+            ]
+          }
+        },
+        {
+          "value": 200,
+          "angle": 162.65,
+          "tip": [
+            1561.201,
+            380.678
+          ]
+        },
+        {
+          "value": 400,
+          "angle": 168.3,
+          "tip": [
+            1557.995,
+            368.302
+          ]
+        },
+        {
+          "value": 600,
+          "angle": 173.95,
+          "tip": [
+            1556.022,
+            355.67
+          ]
+        },
+        {
+          "value": 800,
+          "angle": 179.6,
+          "tip": [
+            1555.303,
+            342.905
+          ]
+        },
+        {
+          "value": 1000,
+          "angle": 185.25,
+          "tip": [
+            1555.844,
+            330.132
+          ],
+          "label": {
+            "text": "1",
+            "size": 18,
+            "bounds": [
+              1576.94,
+              326.48,
+              1585.94,
+              338.48
+            ],
+            "visualCenter": [
+              1581.4362875322352,
+              332.48
+            ]
+          }
+        },
+        {
+          "value": 1200,
+          "angle": 190.9,
+          "tip": [
+            1557.64,
+            317.474
+          ]
+        },
+        {
+          "value": 1400,
+          "angle": 196.55,
+          "tip": [
+            1560.673,
+            305.055
+          ]
+        },
+        {
+          "value": 1600,
+          "angle": 202.2,
+          "tip": [
+            1564.915,
+            292.994
+          ]
+        },
+        {
+          "value": 1800,
+          "angle": 207.85,
+          "tip": [
+            1570.323,
+            281.41
+          ]
+        },
+        {
+          "value": 2000,
+          "angle": 213.5,
+          "tip": [
+            1576.845,
+            270.414
+          ],
+          "label": {
+            "text": "2",
+            "size": 18,
+            "bounds": [
+              1593.78,
+              277.6,
+              1602.78,
+              290.6
+            ],
+            "visualCenter": [
+              1598.2758745050146,
+              284.1
+            ]
+          }
+        },
+        {
+          "value": 2200,
+          "angle": 219.15,
+          "tip": [
+            1584.418,
+            260.114
+          ]
+        },
+        {
+          "value": 2400,
+          "angle": 224.8,
+          "tip": [
+            1592.969,
+            250.609
+          ]
+        },
+        {
+          "value": 2600,
+          "angle": 230.45,
+          "tip": [
+            1602.413,
+            241.992
+          ]
+        },
+        {
+          "value": 2800,
+          "angle": 236.1,
+          "tip": [
+            1612.66,
+            234.347
+          ]
+        },
+        {
+          "value": 3000,
+          "angle": 241.75,
+          "tip": [
+            1623.61,
+            227.748
+          ],
+          "label": {
+            "text": "3",
+            "size": 18,
+            "bounds": [
+              1631.27,
+              244.39,
+              1640.27,
+              256.39
+            ],
+            "visualCenter": [
+              1635.7747546127762,
+              250.39
+            ]
+          }
+        },
+        {
+          "value": 3200,
+          "angle": 247.4,
+          "tip": [
+            1635.157,
+            222.26
+          ]
+        },
+        {
+          "value": 3400,
+          "angle": 253.05,
+          "tip": [
+            1647.188,
+            217.934
+          ]
+        },
+        {
+          "value": 3600,
+          "angle": 258.7,
+          "tip": [
+            1659.586,
+            214.814
+          ]
+        },
+        {
+          "value": 3800,
+          "angle": 264.35,
+          "tip": [
+            1672.231,
+            212.93
+          ]
+        },
+        {
+          "value": 4000,
+          "angle": 270,
+          "tip": [
+            1685,
+            212.3
+          ],
+          "label": {
+            "text": "4",
+            "size": 18,
+            "bounds": [
+              1679.5,
+              232,
+              1690.5,
+              244
+            ],
+            "visualCenter": [
+              1685,
+              238
+            ]
+          }
+        },
+        {
+          "value": 4200,
+          "angle": 275.65,
+          "tip": [
+            1697.769,
+            212.93
+          ]
+        },
+        {
+          "value": 4400,
+          "angle": 281.3,
+          "tip": [
+            1710.414,
+            214.814
+          ]
+        },
+        {
+          "value": 4600,
+          "angle": 286.95,
+          "tip": [
+            1722.812,
+            217.934
+          ]
+        },
+        {
+          "value": 4800,
+          "angle": 292.6,
+          "tip": [
+            1734.843,
+            222.26
+          ]
+        },
+        {
+          "value": 5000,
+          "angle": 298.25,
+          "tip": [
+            1746.39,
+            227.748
+          ],
+          "label": {
+            "text": "5",
+            "size": 18,
+            "bounds": [
+              1729.73,
+              244.39,
+              1738.73,
+              256.39
+            ],
+            "visualCenter": [
+              1734.2252453872236,
+              250.39
+            ]
+          }
+        },
+        {
+          "value": 5200,
+          "angle": 303.9,
+          "tip": [
+            1757.34,
+            234.347
+          ]
+        },
+        {
+          "value": 5400,
+          "angle": 309.55,
+          "tip": [
+            1767.587,
+            241.992
+          ]
+        },
+        {
+          "value": 5600,
+          "angle": 315.2,
+          "tip": [
+            1777.031,
+            250.609
+          ]
+        },
+        {
+          "value": 5800,
+          "angle": 320.85,
+          "tip": [
+            1785.582,
+            260.114
+          ]
+        },
+        {
+          "value": 6000,
+          "angle": 326.5,
+          "tip": [
+            1793.155,
+            270.414
+          ],
+          "label": {
+            "text": "6",
+            "size": 18,
+            "bounds": [
+              1767.22,
+              277.6,
+              1776.22,
+              290.6
+            ],
+            "visualCenter": [
+              1771.7241254949856,
+              284.1
+            ]
+          }
+        },
+        {
+          "value": 6200,
+          "angle": 332.15,
+          "tip": [
+            1799.677,
+            281.41
+          ]
+        },
+        {
+          "value": 6400,
+          "angle": 337.8,
+          "tip": [
+            1805.085,
+            292.994
+          ]
+        },
+        {
+          "value": 6600,
+          "angle": 343.45,
+          "tip": [
+            1809.327,
+            305.055
+          ]
+        },
+        {
+          "value": 6800,
+          "angle": 349.1,
+          "tip": [
+            1812.36,
+            317.474
+          ]
+        },
+        {
+          "value": 7000,
+          "angle": 354.75,
+          "tip": [
+            1814.156,
+            330.132
+          ],
+          "label": {
+            "text": "7",
+            "size": 18,
+            "bounds": [
+              1784.06,
+              326.48,
+              1793.06,
+              338.48
+            ],
+            "visualCenter": [
+              1788.5637124677648,
+              332.48
+            ]
+          }
+        },
+        {
+          "value": 7200,
+          "angle": 360.4,
+          "tip": [
+            1814.697,
+            342.905
+          ]
+        },
+        {
+          "value": 7400,
+          "angle": 366.05,
+          "tip": [
+            1813.978,
+            355.67
+          ]
+        },
+        {
+          "value": 7600,
+          "angle": 371.7,
+          "tip": [
+            1812.005,
+            368.302
+          ]
+        },
+        {
+          "value": 7800,
+          "angle": 377.35,
+          "tip": [
+            1808.799,
+            380.678
+          ]
+        },
+        {
+          "value": 8000,
+          "angle": 383,
+          "tip": [
+            1804.389,
+            392.678
+          ],
+          "label": {
+            "text": "8",
+            "size": 18,
+            "bounds": [
+              1776.23,
+              375.64,
+              1785.23,
+              388.64
+            ],
+            "visualCenter": [
+              1780.7325047590539,
+              382.14
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "bars": [
+    {
+      "source": "fuelLiters",
+      "x1": 421,
+      "x2": 535,
+      "y": 259,
+      "min": 0,
+      "max": "fuelTankCapacityLiters",
+      "sampleMaximum": 80
+    },
+    {
+      "source": "coolantC",
+      "x1": 1385,
+      "x2": 1499,
+      "y": 259,
+      "min": 40,
+      "max": 130,
+      "sampleMaximum": 130
+    }
+  ],
+  "fields": [
+    {
+      "source": "speedKph",
+      "sample": "86",
+      "unit": "км/ч",
+      "format": "целое после общего SpeedDisplayMode, одна величина для шкалы и цифр",
+      "anchor": [
+        235,
+        353
+      ],
+      "bounds": [
+        158.5,
+        274,
+        311.5,
+        358
+      ],
+      "center": [
+        235,
+        316
+      ],
+      "baseline": 353,
+      "font": "PFDisplay",
+      "fontPx": 103,
+      "maxChars": 3,
+      "noData": "—",
+      "samples": [
+        "0",
+        "8",
+        "88",
+        "188",
+        "240",
+        "999"
+      ],
+      "metrics": {
+        "source": "speedKph",
+        "text": "86",
+        "size": 103,
+        "bounds": [
+          176.57,
+          280,
+          293.43,
+          354
+        ],
+        "visualCenter": [
+          235,
+          317
+        ]
+      }
+    },
+    {
+      "source": "rpm",
+      "sample": "2180",
+      "unit": "об/мин",
+      "format": "цифры RpmReadoutStabilizer, 160 мс, 10 об/мин, гистерезис 8. Дуга следует плавным оборотам",
+      "anchor": [
+        1685,
+        349
+      ],
+      "bounds": [
+        1607.5,
+        291,
+        1762.5,
+        354
+      ],
+      "center": [
+        1685,
+        322.5
+      ],
+      "baseline": 349,
+      "font": "PFDisplay",
+      "fontPx": 75,
+      "maxChars": 4,
+      "noData": "—",
+      "samples": [
+        "0",
+        "800",
+        "1500",
+        "8000"
+      ],
+      "metrics": {
+        "source": "rpm",
+        "text": "2180",
+        "size": 65,
+        "bounds": [
+          1608.05,
+          303,
+          1761.95,
+          350
+        ],
+        "visualCenter": [
+          1685,
+          326.5
+        ]
+      }
+    },
+    {
+      "source": "currentGear",
+      "sample": "6",
+      "unit": "",
+      "format": "только 1…8 при D и включённой настройке номера передачи",
+      "anchor": [
+        1000,
+        63
+      ],
+      "bounds": [
+        982,
+        28,
+        1018,
+        66
+      ],
+      "center": [
+        1000,
+        47
+      ],
+      "baseline": 63,
+      "font": "Rajdhani",
+      "fontPx": 44,
+      "maxChars": 1,
+      "noData": "",
+      "samples": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "metrics": {
+        "source": "currentGear",
+        "text": "6",
+        "size": 44,
+        "bounds": [
+          991,
+          34,
+          1009,
+          63
+        ],
+        "visualCenter": [
+          1000,
+          48.5
+        ]
+      }
+    },
+    {
+      "source": "DashboardClock.date",
+      "sample": "31.12.2026",
+      "unit": "",
+      "format": "dd.MM.yyyy",
+      "anchor": [
+        772,
+        53
+      ],
+      "bounds": [
+        690,
+        29,
+        854,
+        58
+      ],
+      "center": [
+        772,
+        43.5
+      ],
+      "baseline": 53,
+      "font": "PFData",
+      "fontPx": 26,
+      "maxChars": 10,
+      "noData": "—",
+      "samples": [
+        "01.01.2027",
+        "28.08.2088"
+      ],
+      "metrics": {
+        "source": "DashboardClock.date",
+        "text": "31.12.2026",
+        "size": 26,
+        "bounds": [
+          703.53,
+          35,
+          840.47,
+          53
+        ],
+        "visualCenter": [
+          772,
+          44
+        ]
+      }
+    },
+    {
+      "source": "DashboardClock.time",
+      "sample": "23:48",
+      "unit": "",
+      "format": "HH:mm",
+      "anchor": [
+        1126,
+        58
+      ],
+      "bounds": [
+        1055,
+        22,
+        1197,
+        63
+      ],
+      "center": [
+        1126,
+        42.5
+      ],
+      "baseline": 58,
+      "font": "PFDisplay",
+      "fontPx": 43,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "00:00",
+        "12:34",
+        "23:59"
+      ],
+      "metrics": {
+        "source": "DashboardClock.time",
+        "text": "23:48",
+        "size": 43,
+        "bounds": [
+          1069.09,
+          27,
+          1182.91,
+          59
+        ],
+        "visualCenter": [
+          1126,
+          43
+        ]
+      }
+    },
+    {
+      "source": "WifiIndicator",
+      "sample": "connected",
+      "unit": "",
+      "format": "общий Wi-Fi, зелёный при подключении, серый перечёркнутый без связи",
+      "anchor": [
+        882,
+        43
+      ],
+      "bounds": [
+        864,
+        27,
+        900,
+        59
+      ],
+      "center": [
+        882,
+        43
+      ],
+      "baseline": null,
+      "font": null,
+      "fontPx": 0,
+      "maxChars": 0,
+      "noData": "disconnected",
+      "samples": [
+        "disconnected"
+      ]
+    },
+    {
+      "source": "fuelLiters",
+      "sample": "52",
+      "unit": "л",
+      "format": "целые литры, настройка бака 20…200 л применяется только источником",
+      "anchor": [
+        465,
+        242
+      ],
+      "bounds": [
+        421,
+        204,
+        509,
+        247
+      ],
+      "center": [
+        465,
+        225.5
+      ],
+      "baseline": 242,
+      "font": "PFData",
+      "fontPx": 48,
+      "maxChars": 3,
+      "noData": "—",
+      "samples": [
+        "0",
+        "9",
+        "80",
+        "200"
+      ],
+      "metrics": {
+        "source": "fuelLiters",
+        "text": "52",
+        "size": 48,
+        "bounds": [
+          438.62,
+          209,
+          491.38,
+          243
+        ],
+        "visualCenter": [
+          465,
+          226
+        ]
+      }
+    },
+    {
+      "source": "rangeKm",
+      "sample": "486",
+      "unit": "км",
+      "format": "целое ≥ 0, независим от настройки бака",
+      "anchor": [
+        461,
+        326
+      ],
+      "bounds": [
+        418,
+        298,
+        504,
+        331
+      ],
+      "center": [
+        461,
+        314.5
+      ],
+      "baseline": 326,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 4,
+      "noData": "—",
+      "samples": [
+        "0",
+        "999",
+        "9999"
+      ],
+      "metrics": {
+        "source": "rangeKm",
+        "text": "486",
+        "size": 33,
+        "bounds": [
+          431.04,
+          302,
+          490.96,
+          326
+        ],
+        "visualCenter": [
+          461,
+          314
+        ]
+      }
+    },
+    {
+      "source": "coolantC",
+      "sample": "89",
+      "unit": "°C",
+      "format": "целое со знаком для отрицательных значений",
+      "anchor": [
+        1428,
+        242
+      ],
+      "bounds": [
+        1383,
+        204,
+        1473,
+        247
+      ],
+      "center": [
+        1428,
+        225.5
+      ],
+      "baseline": 242,
+      "font": "PFData",
+      "fontPx": 48,
+      "maxChars": 3,
+      "noData": "—",
+      "samples": [
+        "-40",
+        "99",
+        "130"
+      ],
+      "metrics": {
+        "source": "coolantC",
+        "text": "89",
+        "size": 48,
+        "bounds": [
+          1400.62,
+          208,
+          1455.38,
+          243
+        ],
+        "visualCenter": [
+          1428,
+          225.5
+        ]
+      }
+    },
+    {
+      "source": "transmissionTemperatureC",
+      "sample": "76",
+      "unit": "°C",
+      "format": "целое, действующая метка монотонного времени. Цвет от TransmissionTemperatureAlert",
+      "anchor": [
+        1428,
+        326
+      ],
+      "bounds": [
+        1388,
+        298,
+        1468,
+        331
+      ],
+      "center": [
+        1428,
+        314.5
+      ],
+      "baseline": 326,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 3,
+      "noData": "—",
+      "samples": [
+        "-40",
+        "140"
+      ],
+      "staleAfterMs": 15000,
+      "metrics": {
+        "source": "transmissionTemperatureC",
+        "text": "76",
+        "size": 33,
+        "bounds": [
+          1409.27,
+          302,
+          1446.73,
+          326
+        ],
+        "visualCenter": [
+          1428,
+          314
+        ]
+      }
+    },
+    {
+      "source": "outsideTemperatureC",
+      "sample": "-12.5",
+      "unit": "°C",
+      "format": "одна десятичная со знаком",
+      "anchor": [
+        1427,
+        462
+      ],
+      "bounds": [
+        1374,
+        431,
+        1480,
+        467
+      ],
+      "center": [
+        1427,
+        449
+      ],
+      "baseline": 462,
+      "font": "PFData",
+      "fontPx": 36,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "-50.0",
+        "+60.0",
+        "+0.0"
+      ],
+      "metrics": {
+        "source": "outsideTemperatureC",
+        "text": "-12.5",
+        "size": 36,
+        "bounds": [
+          1384.21,
+          437,
+          1469.79,
+          462
+        ],
+        "visualCenter": [
+          1427,
+          449.5
+        ]
+      }
+    },
+    {
+      "source": "instantFuelConsumption",
+      "sample": "8.4",
+      "unit": "л/100 км",
+      "format": "одна десятичная, л/ч при измеренных 0–1 км/ч, иначе л/100 км",
+      "anchor": [
+        122,
+        553
+      ],
+      "bounds": [
+        82,
+        524,
+        162,
+        558
+      ],
+      "center": [
+        122,
+        541
+      ],
+      "baseline": 553,
+      "font": "PFData",
+      "fontPx": 35,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "199.9"
+      ],
+      "alternativeUnit": "л/ч",
+      "metrics": {
+        "source": "instantFuelConsumption",
+        "text": "8.4",
+        "size": 35,
+        "bounds": [
+          97.66,
+          528,
+          146.34,
+          553
+        ],
+        "visualCenter": [
+          122,
+          540.5
+        ]
+      }
+    },
+    {
+      "source": "consumptionLitersPer100Km",
+      "sample": "11.6",
+      "unit": "л/100 км",
+      "format": "одна десятичная, расход из общего источника автомобиля",
+      "anchor": [
+        122,
+        621
+      ],
+      "bounds": [
+        82,
+        592,
+        162,
+        626
+      ],
+      "center": [
+        122,
+        609
+      ],
+      "baseline": 621,
+      "font": "PFData",
+      "fontPx": 35,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "199.9"
+      ],
+      "alternativeUnit": null,
+      "metrics": {
+        "source": "consumptionLitersPer100Km",
+        "text": "11.6",
+        "size": 35,
+        "bounds": [
+          87.19,
+          596,
+          156.81,
+          621
+        ],
+        "visualCenter": [
+          122,
+          608.5
+        ]
+      }
+    },
+    {
+      "source": "odometerKm",
+      "sample": "58 314",
+      "unit": "км",
+      "format": "целое, пробел между разрядами",
+      "anchor": [
+        101,
+        704
+      ],
+      "bounds": [
+        22,
+        675,
+        180,
+        709
+      ],
+      "center": [
+        101,
+        692
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 9,
+      "noData": "—",
+      "samples": [
+        "0",
+        "999 999",
+        "9 999 999"
+      ],
+      "metrics": {
+        "source": "odometerKm",
+        "text": "58 314",
+        "size": 33,
+        "bounds": [
+          47.45,
+          680,
+          154.55,
+          704
+        ],
+        "visualCenter": [
+          101,
+          692
+        ]
+      }
+    },
+    {
+      "source": "dayKm",
+      "sample": "42.8",
+      "unit": "км",
+      "format": "одна десятичная, пробел между разрядами",
+      "anchor": [
+        278,
+        704
+      ],
+      "bounds": [
+        199,
+        675,
+        357,
+        709
+      ],
+      "center": [
+        278,
+        692
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 9,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "9 999.9",
+        "99 999.9",
+        "999 999.9"
+      ],
+      "metrics": {
+        "source": "dayKm",
+        "text": "42.8",
+        "size": 33,
+        "bounds": [
+          244.16,
+          680,
+          311.84,
+          704
+        ],
+        "visualCenter": [
+          278,
+          692
+        ]
+      }
+    },
+    {
+      "source": "tripKm",
+      "sample": "1 286.4",
+      "unit": "км",
+      "format": "одна десятичная, пробел между разрядами",
+      "anchor": [
+        454,
+        704
+      ],
+      "bounds": [
+        375,
+        675,
+        533,
+        709
+      ],
+      "center": [
+        454,
+        692
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 9,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "9 999.9",
+        "99 999.9",
+        "999 999.9"
+      ],
+      "metrics": {
+        "source": "tripKm",
+        "text": "1 286.4",
+        "size": 33,
+        "bounds": [
+          396.69,
+          680,
+          511.31,
+          704
+        ],
+        "visualCenter": [
+          454,
+          692
+        ]
+      }
+    },
+    {
+      "source": "voltage",
+      "sample": "14.2",
+      "unit": "В",
+      "format": "одна десятичная ≥ 0",
+      "anchor": [
+        1394,
+        704
+      ],
+      "bounds": [
+        1364,
+        677,
+        1424,
+        709
+      ],
+      "center": [
+        1394,
+        693
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 31,
+      "maxChars": 4,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "12.7",
+        "99.9"
+      ],
+      "metrics": {
+        "source": "voltage",
+        "text": "14.2",
+        "size": 30,
+        "bounds": [
+          1364.38,
+          683,
+          1423.62,
+          704
+        ],
+        "visualCenter": [
+          1394,
+          693.5
+        ]
+      }
+    },
+    {
+      "source": "steeringAngleDeg",
+      "sample": "+4°",
+      "unit": "°",
+      "format": "целое со знаком, дуга с направлением поворота как в APEX SPORT",
+      "anchor": [
+        1610,
+        704
+      ],
+      "bounds": [
+        1551,
+        676,
+        1669,
+        709
+      ],
+      "center": [
+        1610,
+        692.5
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 32,
+      "maxChars": 6,
+      "noData": "—",
+      "samples": [
+        "0°",
+        "-720°",
+        "+1080°",
+        "-1080°"
+      ],
+      "metrics": {
+        "source": "steeringAngleDeg",
+        "text": "+4°",
+        "size": 32,
+        "bounds": [
+          1586.86,
+          682,
+          1633.14,
+          704
+        ],
+        "visualCenter": [
+          1610,
+          693
+        ]
+      }
+    },
+    {
+      "source": "engineFlywheelTorque",
+      "sample": "184",
+      "unit": "Н·м",
+      "format": "округлённое целое, знак сохраняется",
+      "anchor": [
+        1800,
+        704
+      ],
+      "bounds": [
+        1724,
+        675,
+        1876,
+        709
+      ],
+      "center": [
+        1800,
+        692
+      ],
+      "baseline": 704,
+      "font": "PFData",
+      "fontPx": 33,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0",
+        "-2000",
+        "2000"
+      ],
+      "metrics": {
+        "source": "engineFlywheelTorque",
+        "text": "184",
+        "size": 33,
+        "bounds": [
+          1770.54,
+          680,
+          1829.46,
+          704
+        ],
+        "visualCenter": [
+          1800,
+          692
+        ]
+      }
+    },
+    {
+      "source": "tyreFrontLeftBar",
+      "sample": "2.35",
+      "unit": "bar",
+      "format": "две десятичные ≥ 0",
+      "anchor": [
+        1502,
+        568
+      ],
+      "bounds": [
+        1462.5,
+        543,
+        1541.5,
+        573
+      ],
+      "center": [
+        1502,
+        558
+      ],
+      "baseline": 568,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.00",
+        "9.99",
+        "10.00"
+      ],
+      "corner": "FL",
+      "metrics": {
+        "source": "tyreFrontLeftBar",
+        "text": "2.35",
+        "size": 29,
+        "bounds": [
+          1473.61,
+          547,
+          1530.39,
+          568
+        ],
+        "visualCenter": [
+          1502,
+          557.5
+        ]
+      }
+    },
+    {
+      "source": "wheelFrontLeftKph",
+      "sample": "86.0",
+      "unit": "км/ч",
+      "format": "одна десятичная ≥ 0",
+      "anchor": [
+        1502,
+        613
+      ],
+      "bounds": [
+        1462.5,
+        588,
+        1541.5,
+        618
+      ],
+      "center": [
+        1502,
+        603
+      ],
+      "baseline": 613,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "350.0"
+      ],
+      "corner": "FL",
+      "metrics": {
+        "source": "wheelFrontLeftKph",
+        "text": "86.0",
+        "size": 29,
+        "bounds": [
+          1472.61,
+          592,
+          1531.39,
+          613
+        ],
+        "visualCenter": [
+          1502,
+          602.5
+        ]
+      }
+    },
+    {
+      "source": "tyreFrontRightBar",
+      "sample": "2.36",
+      "unit": "bar",
+      "format": "две десятичные ≥ 0",
+      "anchor": [
+        1592,
+        568
+      ],
+      "bounds": [
+        1552.5,
+        543,
+        1631.5,
+        573
+      ],
+      "center": [
+        1592,
+        558
+      ],
+      "baseline": 568,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.00",
+        "9.99",
+        "10.00"
+      ],
+      "corner": "FR",
+      "metrics": {
+        "source": "tyreFrontRightBar",
+        "text": "2.36",
+        "size": 29,
+        "bounds": [
+          1563.61,
+          547,
+          1620.39,
+          568
+        ],
+        "visualCenter": [
+          1592,
+          557.5
+        ]
+      }
+    },
+    {
+      "source": "wheelFrontRightKph",
+      "sample": "86.2",
+      "unit": "км/ч",
+      "format": "одна десятичная ≥ 0",
+      "anchor": [
+        1592,
+        613
+      ],
+      "bounds": [
+        1552.5,
+        588,
+        1631.5,
+        618
+      ],
+      "center": [
+        1592,
+        603
+      ],
+      "baseline": 613,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "350.0"
+      ],
+      "corner": "FR",
+      "metrics": {
+        "source": "wheelFrontRightKph",
+        "text": "86.2",
+        "size": 29,
+        "bounds": [
+          1563.11,
+          592,
+          1620.89,
+          613
+        ],
+        "visualCenter": [
+          1592,
+          602.5
+        ]
+      }
+    },
+    {
+      "source": "tyreRearLeftBar",
+      "sample": "2.32",
+      "unit": "bar",
+      "format": "две десятичные ≥ 0",
+      "anchor": [
+        1682,
+        568
+      ],
+      "bounds": [
+        1642.5,
+        543,
+        1721.5,
+        573
+      ],
+      "center": [
+        1682,
+        558
+      ],
+      "baseline": 568,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.00",
+        "9.99",
+        "10.00"
+      ],
+      "corner": "RL",
+      "metrics": {
+        "source": "tyreRearLeftBar",
+        "text": "2.32",
+        "size": 29,
+        "bounds": [
+          1653.61,
+          547,
+          1710.39,
+          568
+        ],
+        "visualCenter": [
+          1682,
+          557.5
+        ]
+      }
+    },
+    {
+      "source": "wheelRearLeftKph",
+      "sample": "85.9",
+      "unit": "км/ч",
+      "format": "одна десятичная ≥ 0",
+      "anchor": [
+        1682,
+        613
+      ],
+      "bounds": [
+        1642.5,
+        588,
+        1721.5,
+        618
+      ],
+      "center": [
+        1682,
+        603
+      ],
+      "baseline": 613,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "350.0"
+      ],
+      "corner": "RL",
+      "metrics": {
+        "source": "wheelRearLeftKph",
+        "text": "85.9",
+        "size": 29,
+        "bounds": [
+          1653.11,
+          592,
+          1710.89,
+          613
+        ],
+        "visualCenter": [
+          1682,
+          602.5
+        ]
+      }
+    },
+    {
+      "source": "tyreRearRightBar",
+      "sample": "2.34",
+      "unit": "bar",
+      "format": "две десятичные ≥ 0",
+      "anchor": [
+        1772,
+        568
+      ],
+      "bounds": [
+        1732.5,
+        543,
+        1811.5,
+        573
+      ],
+      "center": [
+        1772,
+        558
+      ],
+      "baseline": 568,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.00",
+        "9.99",
+        "10.00"
+      ],
+      "corner": "RR",
+      "metrics": {
+        "source": "tyreRearRightBar",
+        "text": "2.34",
+        "size": 29,
+        "bounds": [
+          1743.11,
+          547,
+          1800.89,
+          568
+        ],
+        "visualCenter": [
+          1772,
+          557.5
+        ]
+      }
+    },
+    {
+      "source": "wheelRearRightKph",
+      "sample": "86.1",
+      "unit": "км/ч",
+      "format": "одна десятичная ≥ 0",
+      "anchor": [
+        1772,
+        613
+      ],
+      "bounds": [
+        1732.5,
+        588,
+        1811.5,
+        618
+      ],
+      "center": [
+        1772,
+        603
+      ],
+      "baseline": 613,
+      "font": "PFData",
+      "fontPx": 29,
+      "maxChars": 5,
+      "noData": "—",
+      "samples": [
+        "0.0",
+        "99.9",
+        "350.0"
+      ],
+      "corner": "RR",
+      "metrics": {
+        "source": "wheelRearRightKph",
+        "text": "86.1",
+        "size": 29,
+        "bounds": [
+          1743.74,
+          592,
+          1800.26,
+          613
+        ],
+        "visualCenter": [
+          1772,
+          602.5
+        ]
+      }
+    }
+  ],
+  "captions": [
+    {
+      "text": "км/ч",
+      "x": 235,
+      "baseline": 380,
+      "px": 21,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "км/ч",
+        "size": 21,
+        "bounds": [
+          212.41,
+          364,
+          257.59,
+          380
+        ],
+        "visualCenter": [
+          235,
+          372
+        ]
+      }
+    },
+    {
+      "text": "об/мин",
+      "x": 1685,
+      "baseline": 378,
+      "px": 20,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "об/мин",
+        "size": 20,
+        "bounds": [
+          1650.24,
+          363,
+          1719.76,
+          378
+        ],
+        "visualCenter": [
+          1685,
+          370.5
+        ]
+      }
+    },
+    {
+      "text": "×1000",
+      "x": 1685,
+      "baseline": 280,
+      "px": 14,
+      "colour": "gold",
+      "role": "multiplier",
+      "metrics": {
+        "text": "×1000",
+        "size": 14,
+        "bounds": [
+          1664.98,
+          270,
+          1705.02,
+          280
+        ],
+        "visualCenter": [
+          1685,
+          275
+        ]
+      }
+    },
+    {
+      "text": "ТОПЛИВО",
+      "x": 478,
+      "baseline": 196,
+      "px": 16,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "ТОПЛИВО",
+        "size": 16,
+        "bounds": [
+          438.98,
+          184,
+          517.02,
+          197
+        ],
+        "visualCenter": [
+          478,
+          190.5
+        ]
+      }
+    },
+    {
+      "text": "л",
+      "x": 522,
+      "baseline": 241,
+      "px": 24,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "л",
+        "size": 24,
+        "bounds": [
+          515.5,
+          228,
+          528.5,
+          242
+        ],
+        "visualCenter": [
+          522,
+          235
+        ]
+      }
+    },
+    {
+      "text": "ЗАПАС ХОДА",
+      "x": 478,
+      "baseline": 291,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "ЗАПАС ХОДА",
+        "size": 15,
+        "bounds": [
+          430.29,
+          281,
+          525.71,
+          293
+        ],
+        "visualCenter": [
+          478,
+          287
+        ]
+      }
+    },
+    {
+      "text": "км",
+      "x": 521,
+      "baseline": 326,
+      "px": 18,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "км",
+        "size": 18,
+        "bounds": [
+          510.72,
+          316,
+          531.28,
+          326
+        ],
+        "visualCenter": [
+          521,
+          321
+        ]
+      }
+    },
+    {
+      "text": "ТЕМП. ОЖ",
+      "x": 1442,
+      "baseline": 196,
+      "px": 16,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "ТЕМП. ОЖ",
+        "size": 16,
+        "bounds": [
+          1402.91,
+          184,
+          1481.09,
+          196
+        ],
+        "visualCenter": [
+          1442,
+          190
+        ]
+      }
+    },
+    {
+      "text": "°C",
+      "x": 1489,
+      "baseline": 229,
+      "px": 19,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "°C",
+        "size": 19,
+        "bounds": [
+          1477.72,
+          215,
+          1500.28,
+          229
+        ],
+        "visualCenter": [
+          1489,
+          222
+        ]
+      }
+    },
+    {
+      "text": "МАСЛО АКПП",
+      "x": 1442,
+      "baseline": 291,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "МАСЛО АКПП",
+        "size": 15,
+        "bounds": [
+          1393.28,
+          281,
+          1490.72,
+          292
+        ],
+        "visualCenter": [
+          1442,
+          286.5
+        ]
+      }
+    },
+    {
+      "text": "°C",
+      "x": 1483,
+      "baseline": 318,
+      "px": 17,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "°C",
+        "size": 17,
+        "bounds": [
+          1473.17,
+          304,
+          1492.83,
+          318
+        ],
+        "visualCenter": [
+          1483,
+          311
+        ]
+      }
+    },
+    {
+      "text": "СНАРУЖИ",
+      "x": 1442,
+      "baseline": 424,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "СНАРУЖИ",
+        "size": 15,
+        "bounds": [
+          1404.95,
+          414,
+          1479.05,
+          424
+        ],
+        "visualCenter": [
+          1442,
+          419
+        ]
+      }
+    },
+    {
+      "text": "°C",
+      "x": 1496,
+      "baseline": 452,
+      "px": 18,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "°C",
+        "size": 18,
+        "bounds": [
+          1485.45,
+          438,
+          1506.55,
+          452
+        ],
+        "visualCenter": [
+          1496,
+          445
+        ]
+      }
+    },
+    {
+      "text": "МГНОВЕННЫЙ",
+      "x": 153,
+      "baseline": 518,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "МГНОВЕННЫЙ",
+        "size": 15,
+        "bounds": [
+          100.85,
+          504,
+          205.15,
+          518
+        ],
+        "visualCenter": [
+          153,
+          511
+        ]
+      }
+    },
+    {
+      "text": "л/100 км",
+      "x": 194,
+      "baseline": 551,
+      "px": 13,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "л/100 км",
+        "size": 13,
+        "bounds": [
+          166.83,
+          542,
+          221.17,
+          552
+        ],
+        "visualCenter": [
+          194,
+          547
+        ]
+      }
+    },
+    {
+      "text": "СРЕДНИЙ",
+      "x": 153,
+      "baseline": 586,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "СРЕДНИЙ",
+        "size": 15,
+        "bounds": [
+          117.04,
+          572,
+          188.96,
+          588
+        ],
+        "visualCenter": [
+          153,
+          580
+        ]
+      }
+    },
+    {
+      "text": "л/100 км",
+      "x": 194,
+      "baseline": 619,
+      "px": 13,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "л/100 км",
+        "size": 13,
+        "bounds": [
+          166.83,
+          610,
+          221.17,
+          620
+        ],
+        "visualCenter": [
+          194,
+          615
+        ]
+      }
+    },
+    {
+      "text": "ODO  ·  км",
+      "x": 101,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "ODO  ·  км",
+        "size": 15,
+        "bounds": [
+          78.16,
+          657,
+          123.84,
+          667
+        ],
+        "visualCenter": [
+          101,
+          662
+        ]
+      }
+    },
+    {
+      "text": "DAY  ·  км",
+      "x": 278,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "DAY  ·  км",
+        "size": 15,
+        "bounds": [
+          258.23,
+          657,
+          297.77,
+          667
+        ],
+        "visualCenter": [
+          278,
+          662
+        ]
+      }
+    },
+    {
+      "text": "TRIP  ·  км",
+      "x": 454,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "TRIP  ·  км",
+        "size": 15,
+        "bounds": [
+          431.31,
+          657,
+          476.69,
+          667
+        ],
+        "visualCenter": [
+          454,
+          662
+        ]
+      }
+    },
+    {
+      "text": "АКБ  ·  В",
+      "x": 1394,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "АКБ  ·  В",
+        "size": 15,
+        "bounds": [
+          1367.03,
+          657,
+          1420.97,
+          667
+        ],
+        "visualCenter": [
+          1394,
+          662
+        ]
+      }
+    },
+    {
+      "text": "РУЛЬ",
+      "x": 1610,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "РУЛЬ",
+        "size": 15,
+        "bounds": [
+          1591.13,
+          657,
+          1628.87,
+          668
+        ],
+        "visualCenter": [
+          1610,
+          662.5
+        ]
+      }
+    },
+    {
+      "text": "МОМЕНТ  ·  Н·м",
+      "x": 1800,
+      "baseline": 667,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "МОМЕНТ  ·  Н·м",
+        "size": 15,
+        "bounds": [
+          1747.8,
+          657,
+          1852.2,
+          667
+        ],
+        "visualCenter": [
+          1800,
+          662
+        ]
+      }
+    },
+    {
+      "text": "КОЛЁСА",
+      "x": 1411,
+      "baseline": 524,
+      "px": 15,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "КОЛЁСА",
+        "size": 15,
+        "bounds": [
+          1381.66,
+          511,
+          1440.34,
+          525
+        ],
+        "visualCenter": [
+          1411,
+          518
+        ]
+      }
+    },
+    {
+      "text": "bar",
+      "x": 1411,
+      "baseline": 566,
+      "px": 19,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "bar",
+        "size": 19,
+        "bounds": [
+          1396.74,
+          552,
+          1425.26,
+          566
+        ],
+        "visualCenter": [
+          1411,
+          559
+        ]
+      }
+    },
+    {
+      "text": "км/ч",
+      "x": 1411,
+      "baseline": 611,
+      "px": 18,
+      "colour": "ice",
+      "role": "unit",
+      "metrics": {
+        "text": "км/ч",
+        "size": 18,
+        "bounds": [
+          1391.42,
+          598,
+          1430.58,
+          611
+        ],
+        "visualCenter": [
+          1411,
+          604.5
+        ]
+      }
+    },
+    {
+      "text": "FL",
+      "x": 1502,
+      "baseline": 524,
+      "px": 17,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "FL",
+        "size": 17,
+        "bounds": [
+          1493.58,
+          511,
+          1510.42,
+          524
+        ],
+        "visualCenter": [
+          1502,
+          517.5
+        ]
+      }
+    },
+    {
+      "text": "FR",
+      "x": 1592,
+      "baseline": 524,
+      "px": 17,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "FR",
+        "size": 17,
+        "bounds": [
+          1582.58,
+          511,
+          1601.42,
+          524
+        ],
+        "visualCenter": [
+          1592,
+          517.5
+        ]
+      }
+    },
+    {
+      "text": "RL",
+      "x": 1682,
+      "baseline": 524,
+      "px": 17,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "RL",
+        "size": 17,
+        "bounds": [
+          1672.43,
+          511,
+          1691.57,
+          524
+        ],
+        "visualCenter": [
+          1682,
+          517.5
+        ]
+      }
+    },
+    {
+      "text": "RR",
+      "x": 1772,
+      "baseline": 524,
+      "px": 17,
+      "colour": "gold",
+      "role": "caption",
+      "metrics": {
+        "text": "RR",
+        "size": 17,
+        "bounds": [
+          1761.43,
+          511,
+          1782.57,
+          524
+        ],
+        "visualCenter": [
+          1772,
+          517.5
+        ]
+      }
+    }
+  ],
+  "fonts": {
+    "PFDisplay": "dashboard/skins/christmasnight/PFDisplay.ttf",
+    "PFData": "dashboard/skins/christmasnight/PFData.ttf",
+    "PFLabel": "dashboard/skins/christmasnight/PFLabel.ttf",
+    "Rajdhani": "fonts/Rajdhani-Medium.ttf",
+    "multiplier": "Typeface.DEFAULT"
+  }
+}

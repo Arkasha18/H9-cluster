@@ -1,14 +1,5 @@
 package net.adminrunet.h9cluster.skins.simple;
 
-import net.adminrunet.h9cluster.BuildConfig;
-import net.adminrunet.h9cluster.ClusterRenderer;
-import net.adminrunet.h9cluster.ClusterState;
-import net.adminrunet.h9cluster.GearSelector;
-import net.adminrunet.h9cluster.PredictiveMotionFilter;
-import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
-import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
-import net.adminrunet.h9cluster.skins.WifiIndicator;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -24,9 +15,24 @@ import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.View;
 
+import net.adminrunet.h9cluster.BuildConfig;
+import net.adminrunet.h9cluster.ClusterRenderer;
+import net.adminrunet.h9cluster.ClusterState;
+import net.adminrunet.h9cluster.GearSelector;
+import net.adminrunet.h9cluster.PredictiveMotionFilter;
+import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
+import net.adminrunet.h9cluster.skins.WifiIndicator;
+
+import java.util.EnumSet;
+
 /** Simple skin renderer that preserves the factory indicator zones. */
 public final class SimpleClusterView extends View
         implements ClusterRenderer {
+    private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
@@ -90,7 +96,13 @@ public final class SimpleClusterView extends View
             Context context,
             SimpleScaleColor scaleColor,
             SpeedDisplayMode speedDisplayMode) {
+        this(context, scaleColor, speedDisplayMode, SkinSettings.empty());
+    }
+
+    public SimpleClusterView(Context context, SimpleScaleColor scaleColor,
+            SpeedDisplayMode speedDisplayMode, SkinSettings settings) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.scaleColor = scaleColor == null
                 ? SimpleScaleColor.defaultColor()
                 : scaleColor;
@@ -432,13 +444,16 @@ public final class SimpleClusterView extends View
             drawScaleLabels(canvas);
         }
         drawCurrentGear(canvas, state);
-        drawTyrePressures(canvas, state);
-        wifiIndicator.draw(
-                canvas,
-                wifiPaint,
-                SimpleLayout.WIFI_X,
-                SimpleLayout.WIFI_Y,
-                frameAtMs);
+        if (visible.contains(Readout.PRESSURE)) drawTyrePressures(canvas, state);
+        if (visible.contains(Readout.STEERING)) drawSteeringIcon(canvas);
+        if (visible.contains(Readout.WIFI)) {
+            wifiIndicator.draw(
+                    canvas,
+                    wifiPaint,
+                    SimpleLayout.WIFI_X,
+                    SimpleLayout.WIFI_Y,
+                    frameAtMs);
+        }
         drawBottomValues(
                 canvas,
                 state,
@@ -569,7 +584,6 @@ public final class SimpleClusterView extends View
                 state.tyreRearRightBar,
                 SimpleLayout.TYRE_RIGHT_X,
                 SimpleLayout.TYRE_BOTTOM_Y);
-        drawSteeringIcon(canvas);
     }
 
     private void drawTyrePressure(
@@ -589,87 +603,97 @@ public final class SimpleClusterView extends View
             Canvas canvas,
             ClusterState state,
             long frameAtMs) {
-        configureText(
-                gaugeTypeface,
-                22.0f,
-                Paint.Align.LEFT,
-                SimpleLayout.consumptionColor(
-                        state.consumptionLitersPer100Km),
-                true);
-        canvas.drawText(
-                SimpleLayout.formatConsumption(
-                        state.consumptionLitersPer100Km),
-                SimpleLayout.CONSUMPTION_X,
-                SimpleLayout.CONSUMPTION_BASELINE,
-                textPaint);
-
-        configureText(
-                gaugeTypeface,
-                22.0f,
-                Paint.Align.RIGHT,
-                SimpleLayout.fuelColor(state.fuelLiters),
-                true);
-        canvas.drawText(
-                SimpleLayout.formatFuel(state.fuelLiters),
-                SimpleLayout.FUEL_LITERS_X,
-                SimpleLayout.FUEL_LITERS_BASELINE,
-                textPaint);
-
-        configureText(
-                gaugeTypeface,
-                22.0f,
-                Paint.Align.RIGHT,
-                SimpleLayout.temperatureColor(state.coolantC),
-                true);
-        canvas.drawText(
-                SimpleLayout.formatCoolant(state.coolantC),
-                SimpleLayout.COOLANT_X,
-                SimpleLayout.COOLANT_BASELINE,
-                textPaint);
-
-        int transmissionColor = SimpleLayout.temperatureColor(
-                state.transmissionTemperatureC);
-        String transmissionTemperature =
-                SimpleLayout.formatTransmissionTemperature(
-                        state.transmissionTemperatureC,
-                        state.transmissionTemperatureUpdatedAtMs,
-                        frameAtMs);
-        configureText(
-                gaugeTypeface,
-                22.0f,
-                Paint.Align.LEFT,
-                transmissionColor,
-                true);
-        canvas.drawText(
-                transmissionTemperature,
-                SimpleLayout.TRANSMISSION_X,
-                SimpleLayout.TRANSMISSION_BASELINE,
-                textPaint);
-        if (!transmissionTemperature.isEmpty()) {
+        if (visible.contains(Readout.AVERAGE)) {
             configureText(
-                    dataTypeface,
-                    9.0f,
-                    Paint.Align.RIGHT,
-                    transmissionColor,
+                    gaugeTypeface,
+                    22.0f,
+                    Paint.Align.LEFT,
+                    SimpleLayout.consumptionColor(
+                            state.consumptionLitersPer100Km),
                     true);
             canvas.drawText(
-                    "АКПП",
-                    SimpleLayout.TRANSMISSION_LABEL_X,
-                    SimpleLayout.TRANSMISSION_LABEL_Y,
+                    SimpleLayout.formatConsumption(
+                            state.consumptionLitersPer100Km),
+                    SimpleLayout.CONSUMPTION_X,
+                    SimpleLayout.CONSUMPTION_BASELINE,
                     textPaint);
         }
 
-        configureText(
-                gaugeTypeface,
-                24.0f,
-                Paint.Align.RIGHT,
-                SimpleLayout.voltageColor(state.voltage),
-                true);
-        canvas.drawText(
-                SimpleLayout.formatVoltage(state.voltage),
-                SimpleLayout.VOLTAGE_X,
-                SimpleLayout.VOLTAGE_BASELINE,
-                textPaint);
+        if (visible.contains(Readout.FUEL)) {
+            configureText(
+                    gaugeTypeface,
+                    22.0f,
+                    Paint.Align.RIGHT,
+                    SimpleLayout.fuelColor(state.fuelLiters),
+                    true);
+            canvas.drawText(
+                    SimpleLayout.formatFuel(state.fuelLiters),
+                    SimpleLayout.FUEL_LITERS_X,
+                    SimpleLayout.FUEL_LITERS_BASELINE,
+                    textPaint);
+        }
+
+        if (visible.contains(Readout.COOLANT)) {
+            configureText(
+                    gaugeTypeface,
+                    22.0f,
+                    Paint.Align.RIGHT,
+                    SimpleLayout.temperatureColor(state.coolantC),
+                    true);
+            canvas.drawText(
+                    SimpleLayout.formatCoolant(state.coolantC),
+                    SimpleLayout.COOLANT_X,
+                    SimpleLayout.COOLANT_BASELINE,
+                    textPaint);
+        }
+
+        if (visible.contains(Readout.ATF)) {
+            int transmissionColor = SimpleLayout.temperatureColor(
+                    state.transmissionTemperatureC);
+            String transmissionTemperature =
+                    SimpleLayout.formatTransmissionTemperature(
+                            state.transmissionTemperatureC,
+                            state.transmissionTemperatureUpdatedAtMs,
+                            frameAtMs);
+            configureText(
+                    gaugeTypeface,
+                    22.0f,
+                    Paint.Align.LEFT,
+                    transmissionColor,
+                    true);
+            canvas.drawText(
+                    transmissionTemperature,
+                    SimpleLayout.TRANSMISSION_X,
+                    SimpleLayout.TRANSMISSION_BASELINE,
+                    textPaint);
+            if (!transmissionTemperature.isEmpty()) {
+                configureText(
+                        dataTypeface,
+                        9.0f,
+                        Paint.Align.RIGHT,
+                        transmissionColor,
+                        true);
+                canvas.drawText(
+                        getContext().getString(R.string.label_transmission),
+                        SimpleLayout.TRANSMISSION_LABEL_X,
+                        SimpleLayout.TRANSMISSION_LABEL_Y,
+                        textPaint);
+            }
+        }
+
+        if (visible.contains(Readout.VOLTAGE)) {
+            configureText(
+                    gaugeTypeface,
+                    24.0f,
+                    Paint.Align.RIGHT,
+                    SimpleLayout.voltageColor(state.voltage),
+                    true);
+            canvas.drawText(
+                    SimpleLayout.formatVoltage(state.voltage),
+                    SimpleLayout.VOLTAGE_X,
+                    SimpleLayout.VOLTAGE_BASELINE,
+                    textPaint);
+        }
     }
 
     private void drawSteeringWheel(

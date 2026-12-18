@@ -8,6 +8,8 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 
+import java.util.EnumSet;
+
 /** Compact clock and system-adjacent Wi-Fi header in 1920x720 coordinates. */
 public final class ClusterHeader {
     public enum Style {
@@ -59,18 +61,24 @@ public final class ClusterHeader {
     }
 
     public void draw(Canvas canvas, long elapsedMs, long wallTimeMillis) {
+        draw(canvas, elapsedMs, wallTimeMillis, EnumSet.allOf(Readout.class));
+    }
+
+    public void draw(Canvas canvas, long elapsedMs, long wallTimeMillis, EnumSet<Readout> visible) {
         clock.update(wallTimeMillis);
         // Only an outline: the system's selector/manual caption remains untouched.
         canvas.drawRoundRect(gearOutline, cornerRadius, cornerRadius, framePaint);
         // A compact glyph leaves a visibly separate inner gutter without moving
         // neighboring cards or entering the factory selector reservation.
-        int wifiSave = canvas.save();
-        canvas.translate(907.0f, 48.0f);
-        canvas.scale(0.75f, 0.75f);
-        wifiIndicator.draw(canvas, wifiPaint, 0.0f, 0.0f, elapsedMs);
-        canvas.restoreToCount(wifiSave);
-        drawPanel(canvas, clockBounds, clockFill, clock.getTimeText(), 44.0f);
-        if (showDate) {
+        if (visible.contains(Readout.WIFI)) {
+            int wifiSave = canvas.save();
+            canvas.translate(907.0f, 48.0f);
+            canvas.scale(0.75f, 0.75f);
+            wifiIndicator.draw(canvas, wifiPaint, 0.0f, 0.0f, elapsedMs);
+            canvas.restoreToCount(wifiSave);
+        }
+        if (visible.contains(Readout.CLOCK)) drawPanel(canvas, clockBounds, clockFill, clock.getTimeText(), 44.0f);
+        if (showDate && visible.contains(Readout.DATE)) {
             drawPanel(canvas, dateBounds, dateFill, clock.getDateText(), 38.0f);
         }
     }

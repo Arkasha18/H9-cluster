@@ -1,10 +1,10 @@
 package net.adminrunet.h9cluster.skins.horizon;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SkinSettingsProvider;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.view.View;
 import android.widget.Switch;
 
@@ -37,14 +37,11 @@ public final class HorizonSettingsProvider implements SkinSettingsProvider {
         SkinSettings normalized = normalize(initialSettings);
         Switch swapGauges = createSwitch(
                 context,
-                "Поменять местами спидометр и тахометр",
+                context.getString(R.string.horizon_swap_gauges),
                 shouldSwapPrimaryGauges(normalized));
-        int padding = dp(context, 20);
+        swapGauges.setTag(SWAP_PRIMARY_GAUGES);
         swapGauges.setPadding(
-                padding,
-                dp(context, 18),
-                padding,
-                dp(context, 18));
+                0, dp(context, 12), 0, dp(context, 12));
         swapGauges.setOnCheckedChangeListener((buttonView, isChecked) ->
                 listener.onSettingsChanged(createSettings(isChecked)));
         return swapGauges;
@@ -68,7 +65,6 @@ public final class HorizonSettingsProvider implements SkinSettingsProvider {
             boolean checked) {
         Switch control = new Switch(context);
         control.setText(text);
-        control.setTextColor(Color.BLACK);
         control.setTextSize(16.0f);
         control.setChecked(checked);
         control.setPadding(0, dp(context, 10), 0, dp(context, 10));

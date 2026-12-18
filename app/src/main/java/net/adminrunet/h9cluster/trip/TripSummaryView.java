@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.trip;
 
+import net.adminrunet.h9cluster.R;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -197,7 +198,7 @@ public final class TripSummaryView extends View {
                 valueTypeface,
                 Paint.Align.CENTER);
         canvas.drawText(
-                "ПОЕЗДКА ЗАВЕРШЕНА",
+                getContext().getString(R.string.label_trip_complete),
                 plan.title.centerX(),
                 centeredBaseline(plan.title),
                 paint);
@@ -220,7 +221,7 @@ public final class TripSummaryView extends View {
         drawMetric(
                 canvas,
                 plan.metricRows[0],
-                "РАССТОЯНИЕ",
+                getContext().getString(R.string.label_trip_distance),
                 new ValueDrawer() {
                     @Override
                     public void draw(
@@ -231,7 +232,7 @@ public final class TripSummaryView extends View {
                         drawValueWithUnit(
                                 target,
                                 TripSummaryFormatter.distance(summary),
-                                "км",
+                                getContext().getString(R.string.unit_km),
                                 summary.distanceValid,
                                 centerX,
                                 baseline,
@@ -242,7 +243,7 @@ public final class TripSummaryView extends View {
         drawMetric(
                 canvas,
                 plan.metricRows[1],
-                "ВРЕМЯ",
+                getContext().getString(R.string.label_trip_time),
                 new ValueDrawer() {
                     @Override
                     public void draw(
@@ -262,7 +263,7 @@ public final class TripSummaryView extends View {
         drawMetric(
                 canvas,
                 plan.metricRows[2],
-                "СРЕДНИЙ РАСХОД",
+                getContext().getString(R.string.label_trip_average_consumption),
                 new ValueDrawer() {
                     @Override
                     public void draw(
@@ -273,7 +274,7 @@ public final class TripSummaryView extends View {
                         drawValueWithUnit(
                                 target,
                                 TripSummaryFormatter.consumption(summary),
-                                "л/100 км",
+                                getContext().getString(R.string.unit_l_per_100km),
                                 summary.consumptionValid,
                                 centerX,
                                 baseline,
@@ -284,7 +285,7 @@ public final class TripSummaryView extends View {
         drawMetric(
                 canvas,
                 plan.metricRows[3],
-                "ИЗРАСХОДОВАНО",
+                getContext().getString(R.string.label_trip_fuel_used),
                 new ValueDrawer() {
                     @Override
                     public void draw(
@@ -295,7 +296,7 @@ public final class TripSummaryView extends View {
                         drawValueWithUnit(
                                 target,
                                 TripSummaryFormatter.fuelUsed(summary),
-                                "л",
+                                getContext().getString(R.string.unit_litre),
                                 summary.fuelUsedValid,
                                 centerX,
                                 baseline,
@@ -395,12 +396,12 @@ public final class TripSummaryView extends View {
                 ? measureText(hours, VALUE_SIZE, valueTypeface, plan)
                 : 0.0f;
         float hourUnitWidth = duration.hours > 0L
-                ? measureText("ч", UNIT_SIZE, labelTypeface, plan)
+                ? measureText(getContext().getString(R.string.unit_hour), UNIT_SIZE, labelTypeface, plan)
                 : 0.0f;
         float minutesWidth =
                 measureText(minutes, VALUE_SIZE, valueTypeface, plan);
         float minuteUnitWidth =
-                measureText("мин", UNIT_SIZE, labelTypeface, plan);
+                measureText(getContext().getString(R.string.unit_minute), UNIT_SIZE, labelTypeface, plan);
         float totalWidth =
                 minutesWidth + valueUnitGap + minuteUnitWidth;
         if (duration.hours > 0L) {
@@ -420,7 +421,7 @@ public final class TripSummaryView extends View {
                     plan,
                     Paint.Align.LEFT);
             cursor += hoursWidth + valueUnitGap;
-            drawUnit(canvas, "ч", cursor, baseline, plan);
+            drawUnit(canvas, getContext().getString(R.string.unit_hour), cursor, baseline, plan);
             cursor += hourUnitWidth + groupGap;
         }
         drawValue(
@@ -431,7 +432,7 @@ public final class TripSummaryView extends View {
                 plan,
                 Paint.Align.LEFT);
         cursor += minutesWidth + valueUnitGap;
-        drawUnit(canvas, "мин", cursor, baseline, plan);
+        drawUnit(canvas, getContext().getString(R.string.unit_minute), cursor, baseline, plan);
     }
 
     private float centeredBaseline(TripSummaryDrawPlan.Box box) {

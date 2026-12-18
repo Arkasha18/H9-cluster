@@ -103,7 +103,6 @@ public final class FuelTankSkinRenderingTest {
                 verticallyCentered = true;
                 break;
             case SkinRegistry.SIMPLE:
-            case SkinRegistry.MINIMAL:
                 expected = liters + " L";
                 expectedY = 668;
                 minimumX = 162; maximumX = 174;
@@ -134,6 +133,11 @@ public final class FuelTankSkinRenderingTest {
                 expectedY = 543;
                 minimumX = 1389; maximumX = 1401;
                 break;
+            case SkinRegistry.CHRISTMAS_NIGHT:
+                expected = Integer.toString(liters);
+                expectedY = 242;
+                minimumX = 459; maximumX = 471;
+                break;
             default:
                 throw new AssertionError("Fuel readout needs coverage for " + skinId);
         }
@@ -153,6 +157,9 @@ public final class FuelTankSkinRenderingTest {
     private static void assertSameFuelGauge(String skinId, Frame standard, Frame small)
             throws Exception {
         switch (skinId) {
+            case SkinRegistry.CHRISTMAS_NIGHT:
+                assertSameRegion(skinId, standard.bitmap, small.bitmap, 414, 252, 542, 266);
+                break;
             case SkinRegistry.PORCELAIN_FLUID:
                 // Waves vary with time. The per-skin native test also compares
                 // actual liquid pixels for different capacities at an equal phase.
@@ -196,7 +203,7 @@ public final class FuelTankSkinRenderingTest {
                 }
                 break;
             default:
-                // Simple, Minimal and Sculpted Titanium expose fuel only as a numeric value.
+                // Simple and Sculpted Titanium expose fuel only as a numeric value.
                 break;
         }
     }

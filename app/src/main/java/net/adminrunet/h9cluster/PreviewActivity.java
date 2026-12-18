@@ -15,7 +15,9 @@ import net.adminrunet.h9cluster.trip.TripTelemetryDiagnostics;
 
 import android.app.Activity;
 import android.app.ActivityOptions;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -95,9 +97,41 @@ public final class PreviewActivity extends Activity
         }
     };
 
+    private String languageAtCreate = AppLanguage.FOLLOW_SYSTEM;
+    private final SharedPreferences.OnSharedPreferenceChangeListener languageListener =
+            new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(
+                        SharedPreferences preferences,
+                        String key) {
+                    if (!AppLanguage.KEY_LANGUAGE.equals(key) || isFinishing()) {
+                        return;
+                    }
+                    String chosen = AppLanguage.get(PreviewActivity.this);
+                    if (chosen.equals(languageAtCreate)) {
+                        return;
+                    }
+                    DiagnosticLog.info(
+                            "cluster_activity",
+                            "language_changed",
+                            "language", chosen);
+                    // Rebuild with the new language; the latest intent, and so
+                    // the skin or preview draft on screen, is kept.
+                    recreate();
+                }
+            };
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        languageAtCreate = AppLanguage.get(this);
+        AppLanguage.preferences(this)
+                .registerOnSharedPreferenceChangeListener(languageListener);
         DiagnosticLog.info(
                 "cluster_activity",
                 "create",
@@ -575,6 +609,8 @@ public final class PreviewActivity extends Activity
     @Override
     protected void onDestroy() {
         DiagnosticLog.info("cluster_activity", "destroy");
+        AppLanguage.preferences(this)
+                .unregisterOnSharedPreferenceChangeListener(languageListener);
         ClusterWindowRegistry.unregister(this);
         stopClusterWork();
         super.onDestroy();
@@ -630,8 +666,8 @@ public final class PreviewActivity extends Activity
                 "wrong_display",
                 "actual_display", String.valueOf(actualDisplayId));
         String message = ClusterLauncher.isClusterDisplayAvailable(this)
-                ? "Переносим панель на приборный дисплей"
-                : "Приборный дисплей ещё не готов. Ожидаем подключение";
+                ? getString(R.string.cluster_moving)
+                : getString(R.string.cluster_waiting);
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         boolean userRequested = getIntent() != null
                 && getIntent().getBooleanExtra(EXTRA_USER_REQUESTED, false);
@@ -650,6 +686,12 @@ public final class PreviewActivity extends Activity
     @SuppressWarnings("deprecation")
     private void returnToSettings() {
         int currentDisplayId = getWindowManager().getDefaultDisplay().getDisplayId();
+        // A demo tap can come from the dashboard or the trip summary. On a
+        // second screen, launching singleTask settings here would move them off Display 0.
+        if (currentDisplayId == ClusterDisplayPolicy.CLUSTER_DISPLAY_ID
+                || !shouldReturnToSettingsOnInteraction()) {
+            return;
+        }
         Intent settingsIntent = new Intent(this, SettingsActivity.class);
         settingsIntent.addFlags(
                 Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
