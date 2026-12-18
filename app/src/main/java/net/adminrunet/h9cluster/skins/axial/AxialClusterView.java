@@ -46,6 +46,10 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     private final LongSupplier wallTime, elapsed;
     private boolean gearNumberVisible = true;
 
+    public AxialClusterView(Context context) {
+        this(context, SpeedDisplayMode.REAL);
+    }
+
     public AxialClusterView(Context context, SpeedDisplayMode mode) {
         this(context, mode, true, System::currentTimeMillis, SystemClock::elapsedRealtime);
     }
