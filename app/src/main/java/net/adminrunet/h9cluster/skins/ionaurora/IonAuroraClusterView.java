@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.skins.ionaurora;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.BuildConfig;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
@@ -108,7 +109,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     private String wheelRearRightText = "—";
     private String torqueText = "—";
     private String instantValueText = "—";
-    private String instantUnitText = "л/100 км";
+    private String instantUnitText = getResources().getString(R.string.unit_l_per_100km);
     private String averageValueText = "—";
     private String voltageText = "—";
     private String currentGearText = "";
@@ -502,33 +503,33 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     }
 
     private void drawStaticLabels(Canvas canvas) {
-        label(canvas, "ДАВЛЕНИЕ ШИН", 527, 174, Paint.Align.RIGHT, COLOR_CYAN, 21, 1);
+        label(canvas, getContext().getString(R.string.label_tyre_pressure), 527, 174, Paint.Align.RIGHT, COLOR_CYAN, 21, 1);
         label(canvas, "bar", 527, 201, Paint.Align.RIGHT, COLOR_MUTED, 18, 1);
         label(canvas, "FL", 249, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "FR", 404, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RL", 249, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RR", 404, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "СКОРОСТЬ КОЛЁС", 1388, 174, Paint.Align.LEFT, COLOR_CYAN, 21, 1);
-        label(canvas, "км/ч", 1388, 201, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
+        label(canvas, getContext().getString(R.string.label_wheel_speeds), 1388, 174, Paint.Align.LEFT, COLOR_CYAN, 21, 1);
+        label(canvas, getContext().getString(R.string.unit_kmh), 1388, 201, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "FL", 1382, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "FR", 1537, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RL", 1382, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RR", 1537, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, "км/ч", 320, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
-        label(canvas, "об/мин", 1600, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
+        label(canvas, getContext().getString(R.string.unit_kmh), 320, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
+        label(canvas, getContext().getString(R.string.unit_rpm), 1600, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
 
-        label(canvas, "МГНОВЕННЫЙ", 158, 418, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
-        label(canvas, "СРЕДНИЙ", 310, 418, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
-        label(canvas, "л/100 км", 310, 482, Paint.Align.CENTER, COLOR_MUTED, 18, 1);
-        label(canvas, "ЗАПАС ХОДА", 153, 519, Paint.Align.CENTER, COLOR_CYAN, 15, 1);
-        label(canvas, "км", 200, 548, Paint.Align.CENTER, COLOR_MUTED, 17, 1);
-        label(canvas, "ТОПЛИВО", 153, 578, Paint.Align.CENTER, COLOR_CYAN, 16, 1);
-        label(canvas, "л", 192, 609, Paint.Align.CENTER, COLOR_MUTED, 20, 1);
+        label(canvas, getContext().getString(R.string.label_instant), 158, 418, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
+        label(canvas, getContext().getString(R.string.label_average), 310, 418, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
+        label(canvas, getContext().getString(R.string.unit_l_per_100km), 310, 482, Paint.Align.CENTER, COLOR_MUTED, 18, 1);
+        label(canvas, getContext().getString(R.string.label_range), 153, 519, Paint.Align.CENTER, COLOR_CYAN, 15, 1);
+        label(canvas, getContext().getString(R.string.unit_km), 200, 548, Paint.Align.CENTER, COLOR_MUTED, 17, 1);
+        label(canvas, getContext().getString(R.string.label_fuel), 153, 578, Paint.Align.CENTER, COLOR_CYAN, 16, 1);
+        label(canvas, getContext().getString(R.string.unit_litre), 192, 609, Paint.Align.CENTER, COLOR_MUTED, 20, 1);
 
-        label(canvas, "ОЖ", 1457, 447, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
-        label(canvas, "СНАРУЖИ", 1457, 513, Paint.Align.LEFT, COLOR_CYAN, 19, 1);
+        label(canvas, getContext().getString(R.string.label_coolant_short), 1457, 447, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
+        label(canvas, getContext().getString(R.string.label_outside), 1457, 513, Paint.Align.LEFT, COLOR_CYAN, 19, 1);
         label(canvas, "ATF", 1457, 581, Paint.Align.LEFT, COLOR_CYAN, 23, 1);
-        label(canvas, "РУЛЬ", 1610, 657, Paint.Align.LEFT, COLOR_CYAN, 22, 1);
+        label(canvas, getContext().getString(R.string.label_steering), 1610, 657, Paint.Align.LEFT, COLOR_CYAN, 22, 1);
         label(canvas, "TRQ", 158, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
         label(canvas, "VOLT · V", 310, 665, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
         label(canvas, "ODO", 565, 663, Paint.Align.CENTER, COLOR_CYAN, 18, 1);
@@ -558,7 +559,8 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         wheelRearRightText = formatWheelSpeed(state.wheelRearRightKph);
         torqueText = formatTorque(state.engineFlywheelTorque);
         instantValueText = formatOneDecimal(state.instantFuelConsumption);
-        instantUnitText = state.speedKph <= 1 ? "л/ч" : "л/100 км";
+        instantUnitText = getContext().getString(state.speedKph <= 1
+                ? R.string.unit_l_per_hour : R.string.unit_l_per_100km);
         averageValueText = formatOneDecimal(state.consumptionLitersPer100Km);
         voltageText = formatOneDecimal(state.voltage);
     }

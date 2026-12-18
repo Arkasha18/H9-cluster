@@ -2,7 +2,10 @@ package net.adminrunet.h9cluster;
 
 import net.adminrunet.h9cluster.skins.SkinSettings;
 
+import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
+
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Window;
@@ -11,12 +14,25 @@ import java.util.Map;
 
 /** Main-display settings window. Boot startup never opens this activity. */
 public final class SettingsActivity extends Activity {
+    private static final String STATE_HAS_DRAFT = "draft_present";
+    private static final String STATE_DRAFT_SKIN = "draft_skin";
+    private static final String STATE_DRAFT_SETTINGS = "draft_settings";
+    private static final String STATE_DRAFT_SPEED_MODE = "draft_speed_mode";
+    private static final String STATE_DRAFT_FUEL_CAPACITY = "draft_fuel_capacity";
+    private static final String STATE_DRAFT_GEAR_VISIBLE = "draft_gear_visible";
+    private static final String STATE_UNSAVED_PREVIEW = "unsaved_preview";
+
     private SkinSettingsSession session;
     private SettingsView settingsView;
     private boolean unsavedPreviewActive;
     private UpdateManager updateManager;
     private LogUploadManager logUploadManager;
     private VehicleIdentityReader identityReader;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +57,7 @@ public final class SettingsActivity extends Activity {
         session.selectFuelTankCapacity(
                 SkinPreferences.getFuelTankCapacityLiters(this));
         session.setGearNumberVisible(SkinPreferences.isGearNumberVisible(this));
+        restoreDraft(savedInstanceState);
         settingsView = new SettingsView(
                 this,
                 session,
@@ -82,6 +99,15 @@ public final class SettingsActivity extends Activity {
                                 ClusterLauncher.applyOnClusterDisplay(
                                         SettingsActivity.this);
                         settingsView.showSaveResult(launched);
+                    }
+
+                    @Override
+                    public void onLanguageRequested(String languageTag) {
+                        // Stored at once; a running cluster window hears the
+                        // change itself, and this screen is rebuilt in the new
+                        // language with the unsaved draft carried over.
+                        AppLanguage.set(SettingsActivity.this, languageTag);
+                        recreate();
                     }
 
                     @Override
@@ -136,6 +162,45 @@ public final class SettingsActivity extends Activity {
                 BuildConfig.VERSION_NAME,
                 updatesEnabled);
         updateManager.checkForUpdates();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (session == null) {
+            return;
+        }
+        SkinSettingsSession.Snapshot draft = session.snapshot();
+        outState.putBoolean(STATE_HAS_DRAFT, true);
+        outState.putString(STATE_DRAFT_SKIN, draft.skinId);
+        outState.putBundle(
+                STATE_DRAFT_SETTINGS,
+                SkinSettingsTransport.toBundle(draft.settings));
+        outState.putString(STATE_DRAFT_SPEED_MODE, draft.speedDisplayMode.key());
+        outState.putInt(STATE_DRAFT_FUEL_CAPACITY, draft.fuelTankCapacityLiters);
+        outState.putBoolean(STATE_DRAFT_GEAR_VISIBLE, draft.gearNumberVisible);
+        outState.putBoolean(STATE_UNSAVED_PREVIEW, unsavedPreviewActive);
+    }
+
+    /** Brings unsaved edits back after the screen was rebuilt, e.g. by a language change. */
+    private void restoreDraft(Bundle state) {
+        if (state == null || !state.getBoolean(STATE_HAS_DRAFT, false)) {
+            return;
+        }
+        session.selectSkin(state.getString(STATE_DRAFT_SKIN));
+        Bundle settings = state.getBundle(STATE_DRAFT_SETTINGS);
+        if (settings != null) {
+            session.updateSettings(SkinSettingsTransport.fromBundle(settings));
+        }
+        session.selectSpeedDisplayMode(
+                SpeedDisplayMode.fromKey(state.getString(STATE_DRAFT_SPEED_MODE)));
+        session.selectFuelTankCapacity(state.getInt(
+                STATE_DRAFT_FUEL_CAPACITY,
+                SkinPreferences.getFuelTankCapacityLiters(this)));
+        session.setGearNumberVisible(state.getBoolean(
+                STATE_DRAFT_GEAR_VISIBLE,
+                SkinPreferences.isGearNumberVisible(this)));
+        unsavedPreviewActive = state.getBoolean(STATE_UNSAVED_PREVIEW, false);
     }
 
     @Override

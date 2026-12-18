@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Settings screen -->
+    <string name="speed_mode_actual">Actual</string>
+    <string name="speed_mode_factory_percent" formatted="false">As in car +4.5%</string>
+    <string name="speed_mode_factory_kmh">As in car +5 km/h</string>
+    <string name="settings_developer">Developer: admin.ru.net</string>
+    <string name="settings_machine_code">Car code: %1$s · VIN</string>
+    <string name="settings_install_code">Car code: %1$s · install code</string>
+    <string name="settings_choose_theme_demo">Choose a theme for the standalone Demo</string>
+    <string name="settings_choose_theme_hint">Choose a theme; quote this code after sending logs</string>
+    <string name="settings_demo_data_only">Demo uses test data only</string>
+    <string name="settings_autostart_hint">On autostart the main screen stays free</string>
+    <string name="settings_support_project">Support the project</string>
+    <string name="settings_save_stock">Save and show factory cluster</string>
+    <string name="settings_save_demo">Save and launch</string>
+    <string name="settings_save_cluster">Save and launch on display 2</string>
+    <string name="settings_exit_app">Exit app</string>
+    <string name="settings_check_update">Check for update</string>
+    <string name="settings_send_logs">Send logs</string>
+    <string name="settings_theme_settings">Theme settings</string>
+    <string name="settings_cluster_theme">Cluster theme</string>
+    <string name="settings_speedometer">Speedometer</string>
+    <string name="settings_tank_size">Tank size</string>
+    <string name="settings_tank_change">%1$d L · change</string>
+    <string name="settings_gear_number">Gear number</string>
+    <string name="settings_gear_in_theme">in theme</string>
+    <string name="settings_gear_on">Theme gear number on</string>
+    <string name="settings_gear_off">Theme gear number hidden</string>
+    <string name="exit_dialog_title">Exit the app?</string>
+    <string name="exit_dialog_message">The cluster panel will close and reading vehicle data will stop. The selected theme and its settings will be saved.</string>
+    <string name="action_exit">Exit</string>
+    <string name="tank_dialog_title">Fuel tank capacity, L</string>
+    <string name="tank_dialog_message">Enter a whole number from %1$d to %2$d litres.</string>
+    <string name="action_apply">Apply</string>
+    <string name="tank_invalid">Enter a tank size from %1$d to %2$d L</string>
+    <string name="tank_preview">Tank size preview: %1$d L</string>
+    <string name="theme_picker_title">Choose a theme</string>
+    <string name="preview_theme_changed">Theme preview changed</string>
+    <string name="preview_speed_changed">Speedometer mode preview changed</string>
+    <string name="preview_settings_changed">Settings preview changed</string>
+    <string name="theme_settings_title">Settings: %1$s</string>
+    <string name="action_done">Done</string>
+    <string name="saved_stock">Settings saved. Factory cluster shown</string>
+    <string name="saved_launched_demo">Settings saved and launched</string>
+    <string name="saved_launched">Settings saved and launched on display 2</string>
+    <string name="saved_demo_failed">Settings saved. Could not launch Demo</string>
+    <string name="saved_waiting">Settings saved. Will launch when display 2 is ready</string>
+    <string name="logs_sending">Sending last 24 h of logs · %1$s</string>
+    <string name="logs_sent">Logs sent. Quote car code: %1$s</string>
+    <string name="logs_failed">%1$s · code %2$s</string>
+
+    <!-- App updates -->
+    <string name="action_cancel">Cancel</string>
+    <string name="update_no_internet">No internet connection</string>
+    <string name="update_already_checking">Update check already running</string>
+    <string name="update_checking">Checking for updates</string>
+    <string name="update_check_failed">Could not check for updates</string>
+    <string name="update_latest">You have the latest version</string>
+    <string name="update_apk_missing">Update APK not found</string>
+    <string name="update_no_notes">No release notes.</string>
+    <string name="update_check_error">Update check error</string>
+    <string name="update_permission_denied">Install permission not granted</string>
+    <string name="update_action">Update</string>
+    <string name="update_internet_lost">Internet disconnected</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading update...</string>
+    <string name="update_download_error">Error downloading file</string>
+    <string name="update_file_missing">Update file not found</string>
+    <string name="update_permission_title">Permission required</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_settings_unavailable">Permission settings unavailable</string>
+    <string name="update_installer_unavailable">APK installer unavailable</string>
+    <string name="update_prompt">Install the new version?\n\nWhat\'s new:\n</string>
+    <string name="update_available">Update available: %1$s</string>
+    <string name="update_permission_message">To update the app, allow installs from this source in system settings.</string>
+    <string name="update_progress">Downloading: %1$d%%</string>
+    <string name="apk_unreadable">Could not verify the update APK</string>
+    <string name="apk_wrong_package">APK is for a different app</string>
+    <string name="apk_not_newer">APK version is not newer than installed</string>
+    <string name="apk_signature_mismatch">APK signature does not match the installed app</string>
+    <string name="update_progress_initial" formatted="false">Downloading: 0%</string>
+
+    <!-- Log upload -->
+    <string name="upload_too_large">Log file was too large</string>
+    <string name="upload_daily_limit">Daily upload limit reached</string>
+    <string name="upload_server_error">Server returned error %1$d</string>
+    <string name="upload_failed">Failed to send: %1$s</string>
+    <string name="upload_unknown_host">server domain not available yet</string>
+    <string name="upload_timeout">server did not respond in time</string>
+    <string name="upload_ssl">could not verify server certificate</string>
+    <string name="upload_no_connection">no connection to server</string>
+
+    <!-- Cluster window messages -->
+    <string name="cluster_moving">Moving panel to instrument display</string>
+    <string name="cluster_waiting">Instrument display not ready yet. Waiting for connection</string>
+    <string name="cluster_unavailable">Instrument display unavailable. Open H9 Cluster and launch again</string>
+
+    <!-- Theme names and descriptions -->
+    <string name="skin_ion_aurora_description">Space cockpit with vertical speed and RPM drums</string>
+    <string name="skin_classic_title">Classic — approved design</string>
+    <string name="skin_classic_description">Final demo v8 design with live vehicle readings</string>
+    <string name="skin_sport_title">Sport — sports theme</string>
+    <string name="skin_sport_description">Red asymmetric scales, white speed and rpm pointers</string>
+    <string name="skin_simple_title">Simple — simple theme</string>
+    <string name="skin_simple_description">Compact gauges in eight colours, factory indicator areas clear</string>
+    <string name="skin_horizon_title">Horizon — base skin</string>
+    <string name="skin_horizon_description">Original project design using GWM Adapter Service</string>
+    <string name="skin_sculpted_titanium_title">Sculpted Titanium — titanium cluster</string>
+    <string name="skin_sculpted_titanium_description">Sculpted titanium, amber backlight and horizontal gauges</string>
+    <string name="skin_apex_sport_title">APEX SPORT — round gauges</string>
+    <string name="skin_apex_sport_description">Sporty round dials, fuel and coolant arcs, wide map</string>
+    <string name="skin_porcelain_fluid_title">Porcelain Fluid — white ceramic</string>
+    <string name="skin_porcelain_fluid_description">Pearl shimmer, liquid gauges and large readouts</string>
+    <string name="skin_stock_title">Factory cluster — no overlay</string>
+    <string name="skin_stock_description">App draws nothing: display 2 keeps the factory cluster</string>
+
+    <!-- Simple theme colours -->
+    <string name="scale_color_red">Red</string>
+    <string name="scale_color_white">White</string>
+    <string name="scale_color_moon">Moonlight</string>
+    <string name="scale_color_yellow">Yellow</string>
+    <string name="scale_color_light_green">Light green</string>
+    <string name="scale_color_green">Green</string>
+    <string name="scale_color_cyan">Cyan</string>
+    <string name="scale_color_blue">Blue</string>
+    <string name="scale_color_none">No scales</string>
+
+    <!-- Horizon theme -->
+    <string name="horizon_swap_gauges">Swap speedometer and tachometer</string>
+
+    <!-- Instrument and trip summary labels -->
+    <string name="unit_l_per_hour">L/h</string>
+    <string name="unit_l_per_100km">L/100 km</string>
+    <string name="value_litres">%1$s L</string>
+    <string name="value_km">%1$s km</string>
+    <string name="value_volts">%1$s V</string>
+    <string name="label_rpm">RPM</string>
+    <string name="label_speed">SPEED</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="label_fuel">FUEL</string>
+    <string name="label_engine">ENGINE</string>
+    <string name="unit_litre">L</string>
+    <string name="label_range">RANGE</string>
+    <string name="unit_km">km</string>
+    <string name="label_outside_slash_celsius">OUTSIDE / °C</string>
+    <string name="label_torque_slash_nm">TORQUE / N·m</string>
+    <string name="label_instant_consumption">INST. FUEL USE</string>
+    <string name="label_average">AVERAGE</string>
+    <string name="label_battery_volts">BATTERY / V</string>
+    <string name="label_odo_km">ODO / km</string>
+    <string name="label_steering">STEERING</string>
+    <string name="label_wheel">WHEEL</string>
+    <string name="label_porcelain_content_description">Porcelain Fluid instrument cluster</string>
+    <string name="label_wheel_kmh">WHEEL · km/h</string>
+    <string name="label_torque">TORQUE</string>
+    <string name="unit_newton_metre">N·m</string>
+    <string name="label_outside_celsius">OUTSIDE · °C</string>
+    <string name="label_tyre_pressure_bar">TYRE PRESSURE · bar</string>
+    <string name="label_coolant_celsius">COOLANT · °C</string>
+    <string name="label_battery_short">BATT</string>
+    <string name="label_consumption">FUEL USE</string>
+    <string name="label_instant_short">INST</string>
+    <string name="label_average_short">AVG</string>
+    <string name="label_outside">OUTSIDE</string>
+    <string name="label_tyre_pressure">TYRE PRESSURE</string>
+    <string name="label_wheel_speeds">WHEEL SPEEDS</string>
+    <string name="label_instant">INSTANT</string>
+    <string name="label_odometer_km">ODOMETER · km</string>
+    <string name="label_day_km">DAY · km</string>
+    <string name="label_trip_km">TRIP · km</string>
+    <string name="label_coolant">COOLANT</string>
+    <string name="label_transmission_atf">TRANS / ATF</string>
+    <string name="label_voltage">VOLTAGE</string>
+    <string name="label_torque_dot_nm">TORQUE · N·m</string>
+    <string name="label_coolant_short">COOLANT</string>
+    <string name="label_transmission">TRANS</string>
+    <string name="label_trip_complete">TRIP COMPLETE</string>
+    <string name="label_trip_distance">DISTANCE</string>
+    <string name="label_trip_time">TIME</string>
+    <string name="label_trip_average_consumption">AVG FUEL USE</string>
+    <string name="label_trip_fuel_used">FUEL USED</string>
+    <string name="unit_hour">h</string>
+    <string name="unit_minute">min</string>
+
+    <!-- Language selector -->
+    <string name="language_follow_system">Follow system</string>
+
+    <!-- Demo build only -->
+    <string name="demo_mockup_label">MOCK-UP • ALL VALUES ARE DEMO DATA</string>
+</resources>

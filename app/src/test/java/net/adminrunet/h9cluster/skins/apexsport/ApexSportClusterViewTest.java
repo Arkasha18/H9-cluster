@@ -256,7 +256,7 @@ public final class ApexSportClusterViewTest {
             }
             index++;
         }
-        assertEquals("—", ApexSportClusterView.instantUnit(-1));
+        assertEquals("—", ApexSportClusterView.instantUnit(RuntimeEnvironment.getApplication().getResources(), -1));
     }
 
     @Test

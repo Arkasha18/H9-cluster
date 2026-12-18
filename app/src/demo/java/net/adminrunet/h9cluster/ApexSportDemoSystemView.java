@@ -9,8 +9,7 @@ import android.widget.FrameLayout;
 
 /** Factory-layer simulation and mockup label, entirely outside the production skin. */
 final class ApexSportDemoSystemView extends FrameLayout implements ClusterRenderer {
-    private static final String MOCKUP_LABEL =
-            "МАКЕТ • ВСЕ ЗНАЧЕНИЯ ДЕМОНСТРАЦИОННЫЕ";
+    private final String mockupLabel;
     private final TitaniumDemoSystemView factoryLayer;
     private final Paint labelPaint =
             new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -26,12 +25,13 @@ final class ApexSportDemoSystemView extends FrameLayout implements ClusterRender
         factoryLayer = new TitaniumDemoSystemView(context);
         addView(factoryLayer, new LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        mockupLabel = context.getString(R.string.demo_mockup_label);
         labelPaint.setTypeface(Typeface.createFromAsset(context.getAssets(),
                 "dashboard/skins/apexsport/NotoSans.ttf"));
         labelPaint.setColor(0xFF9BA8B3);
         labelPaint.setTextSize(12);
         labelPaint.setTextAlign(Paint.Align.LEFT);
-        labelPaint.getTextBounds(MOCKUP_LABEL, 0, MOCKUP_LABEL.length(), labelBounds);
+        labelPaint.getTextBounds(mockupLabel, 0, mockupLabel.length(), labelBounds);
     }
 
     @Override
@@ -55,7 +55,7 @@ final class ApexSportDemoSystemView extends FrameLayout implements ClusterRender
                 (getHeight() - 720 * scale) / 2);
         canvas.scale(scale, scale);
         float origin = 1677 - (labelBounds.left + labelBounds.right) / 2.0f;
-        canvas.drawText(MOCKUP_LABEL, origin, 42, labelPaint);
+        canvas.drawText(mockupLabel, origin, 42, labelPaint);
         canvas.restoreToCount(save);
     }
 }

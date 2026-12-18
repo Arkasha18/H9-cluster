@@ -1,5 +1,6 @@
 package net.adminrunet.h9cluster.skins.simple;
 
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.BuildConfig;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
@@ -653,7 +654,7 @@ public final class SimpleClusterView extends View
                     transmissionColor,
                     true);
             canvas.drawText(
-                    "АКПП",
+                    getContext().getString(R.string.label_transmission),
                     SimpleLayout.TRANSMISSION_LABEL_X,
                     SimpleLayout.TRANSMISSION_LABEL_Y,
                     textPaint);
