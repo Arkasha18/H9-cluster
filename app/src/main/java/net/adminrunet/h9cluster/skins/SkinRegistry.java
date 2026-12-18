@@ -3,6 +3,7 @@ package net.adminrunet.h9cluster.skins;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.skins.apexsport.ApexSportClusterView;
+import net.adminrunet.h9cluster.skins.christmasnight.ChristmasNightClusterView;
 import net.adminrunet.h9cluster.skins.porcelainfluid.PorcelainFluidClusterView;
 import net.adminrunet.h9cluster.skins.classic.ClassicClusterView;
 import net.adminrunet.h9cluster.skins.horizon.HorizonClusterView;
@@ -33,6 +34,7 @@ public final class SkinRegistry {
     public static final String SCULPTED_TITANIUM = "sculptedtitanium";
     public static final String APEX_SPORT = "apexsport";
     public static final String PORCELAIN_FLUID = "porcelainfluid";
+    public static final String CHRISTMAS_NIGHT = "christmasnight";
 
     private interface RendererFactory {
         View create(
@@ -239,6 +241,12 @@ public final class SkinRegistry {
                         return new PorcelainFluidClusterView(context, speedDisplayMode);
                     }
                 },
+                null),
+        new Definition(
+                CHRISTMAS_NIGHT,
+                R.string.skin_christmas_night_title,
+                R.string.skin_christmas_night_description,
+                (context, settings, mode) -> new ChristmasNightClusterView(context, mode),
                 null),
         new Definition(
                 STOCK,

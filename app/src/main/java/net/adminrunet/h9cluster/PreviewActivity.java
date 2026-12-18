@@ -686,6 +686,12 @@ public final class PreviewActivity extends Activity
     @SuppressWarnings("deprecation")
     private void returnToSettings() {
         int currentDisplayId = getWindowManager().getDefaultDisplay().getDisplayId();
+        // A demo tap can come from the dashboard or the trip summary. On a
+        // second screen, launching singleTask settings here would move them off Display 0.
+        if (currentDisplayId == ClusterDisplayPolicy.CLUSTER_DISPLAY_ID
+                || !shouldReturnToSettingsOnInteraction()) {
+            return;
+        }
         Intent settingsIntent = new Intent(this, SettingsActivity.class);
         settingsIntent.addFlags(
                 Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);

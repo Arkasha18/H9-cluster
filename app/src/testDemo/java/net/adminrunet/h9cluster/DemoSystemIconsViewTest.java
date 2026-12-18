@@ -34,10 +34,11 @@ import org.robolectric.shadows.ShadowSystemClock;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public final class DemoSystemIconsViewTest {
     @Test
-    public void factoryProvidesSystemIconsForTheTwoDesignedDemoSkins() {
+    public void factoryProvidesSystemIconsForDesignedDemoSkins() {
         Context context = RuntimeEnvironment.getApplication();
         assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.ION_AURORA));
         assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.SCULPTED_TITANIUM));
+        assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.CHRISTMAS_NIGHT));
         assertNull(PreviewSystemIcons.create(context, SkinRegistry.CLASSIC));
     }
 
