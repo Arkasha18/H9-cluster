@@ -115,6 +115,16 @@
     <string name="skin_apex_sport_description">Спортивные круглые шкалы, дуговые указатели топлива и ОЖ, широкая карта</string>
     <string name="skin_porcelain_fluid_title">Porcelain Fluid — белая керамика</string>
     <string name="skin_porcelain_fluid_description">Перламутровые переливы, жидкостные приборы и крупные показания</string>
+    <string name="skin_christmas_night_title">Рождественская ночь</string>
+    <string name="skin_christmas_night_description">Стеклянные шары, зимняя деревня и золотые шкалы по краям карты</string>
+    <string name="label_christmas_content_description">Приборная панель «Рождественская ночь»</string>
+    <string name="label_coolant_temp">ТЕМП. ОЖ</string>
+    <string name="label_atf_temp">МАСЛО АКПП</string>
+    <string name="label_wheels">КОЛЁСА</string>
+    <string name="label_odo_short_km">"ODO  ·  км"</string>
+    <string name="label_day_short_km">"DAY  ·  км"</string>
+    <string name="label_trip_short_km">"TRIP  ·  км"</string>
+    <string name="label_battery_short_volts">"АКБ  ·  В"</string>
     <string name="skin_stock_title">Штатная панель — без наложения</string>
     <string name="skin_stock_description">Приложение ничего не рисует: на дисплее 2 остаётся заводская панель</string>
 

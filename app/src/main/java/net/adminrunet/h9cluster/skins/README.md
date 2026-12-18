@@ -12,6 +12,7 @@ Each skin owns its complete rendering code and design assets:
 | Sculpted Titanium | `sculptedtitanium/SculptedTitaniumClusterView.java` | `assets/dashboard/skins/sculptedtitanium/` |
 | APEX SPORT | `apexsport/ApexSportClusterView.java` | `assets/dashboard/skins/apexsport/` |
 | Porcelain Fluid | `porcelainfluid/PorcelainFluidClusterView.java` | `assets/dashboard/skins/porcelainfluid/` |
+| Рождественская ночь | `christmasnight/ChristmasNightClusterView.java` | `assets/dashboard/skins/christmasnight/` |
 | Stock | none, the factory is `null` | Nothing is drawn |
 
 All renderers receive the same immutable `ClusterState` through the shared
@@ -26,6 +27,13 @@ separates strict lower-left reservations from factory fields that permit a
 decorative underlay. This does not relax any existing skin's stricter tests.
 Keep the original calibrated PNG intact; document and test any derived edge
 treatment. Validate foreground alpha separately from the full composition.
+
+## Christmas Night
+
+The [calibrated layout and artwork](../../../../../../../../tools/assets/christmas_night/README_RU.md)
+use the original 04 backdrop and a text-free ornament layer. Canvas draws all
+measurements, captions, ticks, needles and level bars. The 800 px map corridor
+below the header retains the original alpha. Demo adds its own system layer.
 
 ## Porcelain Fluid
 

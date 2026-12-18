@@ -113,6 +113,16 @@
     <string name="skin_apex_sport_description">Sporty round dials, fuel and coolant arcs, wide map</string>
     <string name="skin_porcelain_fluid_title">Porcelain Fluid — white ceramic</string>
     <string name="skin_porcelain_fluid_description">Pearl shimmer, liquid gauges and large readouts</string>
+    <string name="skin_christmas_night_title">Christmas Night</string>
+    <string name="skin_christmas_night_description">Glass baubles, a snowy village and gold dials framing the map</string>
+    <string name="label_christmas_content_description">Christmas Night instrument cluster</string>
+    <string name="label_coolant_temp">COOLANT</string>
+    <string name="label_atf_temp">ATF TEMP</string>
+    <string name="label_wheels">WHEELS</string>
+    <string name="label_odo_short_km">"ODO  ·  km"</string>
+    <string name="label_day_short_km">"DAY  ·  km"</string>
+    <string name="label_trip_short_km">"TRIP  ·  km"</string>
+    <string name="label_battery_short_volts">"BATT  ·  V"</string>
     <string name="skin_stock_title">Factory cluster — no overlay</string>
     <string name="skin_stock_description">App draws nothing: display 2 keeps the factory cluster</string>
 
