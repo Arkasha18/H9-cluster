@@ -13,17 +13,24 @@ const env={create:createCanvas,Path:Path2D};
 const eng=machine(env,2),layers=createCanvas(1920,720).getContext('2d');
 const ctx=(w,h)=>createCanvas(w,h).getContext('2d');
 function save(file,c){fs.writeFileSync(path.join(out,file+'.png'),c.canvas.toBuffer('image/png'))}
-function render(phase,lit,full=false,drums=0){
+function render(phase,lit,full=false,drums=0,withBanks=true){
  eng.clear(0,0);layers.clearRect(0,0,1920,720);
  if(full){
   bed(layers,panelKit(layers,Path2D));
   mountFrame(eng,{phase:drums});
-  boreBanks(eng,{phase:drums});
+  if(withBanks)boreBanks(eng,{phase:drums});
  }
  for(const s of [0,1])buildPod(eng,s,phase,lit);
  layers.imageSmoothingEnabled=true;layers.imageSmoothingQuality='high';
  layers.drawImage(eng.finish(1),0,0,1920,720);
 }
+// Castings exposed when a complete bank of mechanical readouts is disabled.
+// Only pack the two bottom corners. The map and the upper cross member stay untouched.
+render(0,false,true,0,false);
+const empty=ctx(1120,240);
+for(const side of [0,1])empty.drawImage(layers.canvas,1360*side,480,560,240,560*side,0,560,240);
+save('supports',empty);
+if(process.argv.includes('--supports'))process.exit(0);
 render(0,false,true);
 save('housing',layers);
 require('./mechanics.cjs')(n=>{

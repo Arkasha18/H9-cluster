@@ -1,115 +1,114 @@
 package net.adminrunet.h9cluster.skins.simple;
 
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.Switch;
+import android.widget.TextView;
+
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SkinSettingsProvider;
 
-import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
-import android.view.View;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ScrollView;
-
-/** Settings owned by the Simple skin: the colour its scale is drawn in. */
+/** The switch preserves the chosen colour, including across saved previews. */
 public final class SimpleSettingsProvider implements SkinSettingsProvider {
     public static final String KEY_SCALE_COLOR = "scale_color";
+    public static final String KEY_SHOW_SCALES = "show_scales";
 
-    private static final int SWATCH_DP = 20;
-    private static final int PADDING_DP = 16;
-    private static final int ROW_SPACING_DP = 6;
-
-    /**
-     * Reads the choice out of settings that may be absent, stale or hand
-     * edited, so it always answers with a colour the skin can draw.
-     */
     public static SimpleScaleColor scaleColor(SkinSettings settings) {
-        if (settings == null) {
-            return SimpleScaleColor.defaultColor();
-        }
-        return SimpleScaleColor.byId(
-                settings.getString(KEY_SCALE_COLOR, null));
+        if (settings == null) return SimpleScaleColor.defaultColor();
+        if (!settings.getBoolean(KEY_SHOW_SCALES, true)) return SimpleScaleColor.NONE;
+        return SimpleScaleColor.byId(settings.getString(KEY_SCALE_COLOR, null));
     }
 
-    private static SkinSettings settingsFor(SimpleScaleColor color) {
+    private static SkinSettings settingsFor(SimpleScaleColor color, boolean enabled) {
         return SkinSettings.builder()
                 .putString(KEY_SCALE_COLOR, color.id)
+                .putBoolean(KEY_SHOW_SCALES, enabled)
                 .build();
     }
 
-    @Override
-    public SkinSettings getDefaultSettings() {
-        return settingsFor(SimpleScaleColor.defaultColor());
+    @Override public SkinSettings getDefaultSettings() {
+        return settingsFor(SimpleScaleColor.defaultColor(), true);
     }
 
-    @Override
-    public SkinSettings normalize(SkinSettings settings) {
-        return settingsFor(scaleColor(settings));
+    @Override public SkinSettings normalize(SkinSettings settings) {
+        if (settings == null) return getDefaultSettings();
+        SimpleScaleColor color = SimpleScaleColor.byId(settings.getString(KEY_SCALE_COLOR, null));
+        // Older versions encoded both the switch and the colour in one radio group.
+        if (color == SimpleScaleColor.NONE) return settingsFor(SimpleScaleColor.defaultColor(), false);
+        return settingsFor(color, settings.getBoolean(KEY_SHOW_SCALES, true));
     }
 
-    @Override
-    public View createEditor(
-            Context context,
-            SkinSettings initialSettings,
-            final Listener listener) {
-        SimpleScaleColor selected = scaleColor(initialSettings);
-        final RadioGroup group = new RadioGroup(context);
-        group.setOrientation(RadioGroup.VERTICAL);
-        int padding = dip(context, PADDING_DP);
-        group.setPadding(padding, padding, padding, padding);
+    @Override public View createEditor(Context context, SkinSettings initial, Listener listener) {
+        SkinSettings settings = normalize(initial);
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        Switch scales = new Switch(context);
+        scales.setTag(KEY_SHOW_SCALES);
+        scales.setText(R.string.readout_scales);
+        scales.setTextSize(16);
+        scales.setMinHeight(Math.round(48 * context.getResources().getDisplayMetrics().density));
+        scales.setChecked(settings.getBoolean(KEY_SHOW_SCALES, true));
+        layout.addView(scales);
 
+        Spinner palette = new Spinner(context);
+        palette.setTag(KEY_SCALE_COLOR);
+        palette.setContentDescription(context.getString(R.string.readout_color));
+        ArrayAdapter<SimpleScaleColor> choices = new ArrayAdapter<SimpleScaleColor>(
+                context, android.R.layout.simple_spinner_item) {
+            private View swatch(View row, int position) {
+                TextView text = (TextView) row;
+                SimpleScaleColor color = getItem(position);
+                text.setText(color.titleRes);
+                GradientDrawable dot = new GradientDrawable();
+                dot.setShape(GradientDrawable.OVAL);
+                dot.setColor(color.accent);
+                int size = Math.round(20 * context.getResources().getDisplayMetrics().density);
+                dot.setSize(size, size);
+                text.setCompoundDrawablePadding(size / 2);
+                text.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null);
+                return text;
+            }
+
+            @Override public View getView(int position, View recycled, ViewGroup parent) {
+                return swatch(super.getView(position, recycled, parent), position);
+            }
+
+            @Override public View getDropDownView(int position, View recycled, ViewGroup parent) {
+                return swatch(super.getDropDownView(position, recycled, parent), position);
+            }
+        };
+        choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         for (SimpleScaleColor color : SimpleScaleColor.values()) {
-            group.addView(createRow(context, color, color == selected));
+            if (color.drawsScales()) choices.add(color);
         }
-        group.setOnCheckedChangeListener(
-                new RadioGroup.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(RadioGroup parent, int id) {
-                        View checked = parent.findViewById(id);
-                        if (checked == null || listener == null) {
-                            return;
-                        }
-                        listener.onSettingsChanged(settingsFor(
-                                (SimpleScaleColor) checked.getTag()));
-                    }
-                });
+        palette.setAdapter(choices);
+        SimpleScaleColor selected = SimpleScaleColor.byId(settings.getString(KEY_SCALE_COLOR, null));
+        palette.setSelection(choices.getPosition(selected), false);
+        palette.setVisibility(scales.isChecked() ? View.VISIBLE : View.GONE);
+        layout.addView(palette);
+        scales.setOnCheckedChangeListener((button, checked) -> {
+            palette.setVisibility(checked ? View.VISIBLE : View.GONE);
+            listener.onSettingsChanged(settingsFor((SimpleScaleColor) palette.getSelectedItem(), checked));
+        });
+        palette.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            private SimpleScaleColor last = selected;
 
-        ScrollView scroll = new ScrollView(context);
-        scroll.addView(group);
-        return scroll;
-    }
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                SimpleScaleColor color = choices.getItem(position);
+                if (color == last) return;
+                last = color;
+                listener.onSettingsChanged(settingsFor(color, scales.isChecked()));
+            }
 
-    /**
-     * A named row with a swatch of the colour itself, because eight colour
-     * names are far harder to choose between than eight colours.
-     */
-    private static RadioButton createRow(
-            Context context,
-            SimpleScaleColor color,
-            boolean checked) {
-        RadioButton button = new RadioButton(context);
-        button.setId(View.generateViewId());
-        button.setText(color.titleRes);
-        button.setTag(color);
-        button.setChecked(checked);
-
-        int size = dip(context, SWATCH_DP);
-        GradientDrawable swatch = new GradientDrawable();
-        swatch.setShape(GradientDrawable.OVAL);
-        swatch.setColor(color.accent);
-        swatch.setBounds(0, 0, size, size);
-        button.setCompoundDrawablePadding(dip(context, PADDING_DP));
-        button.setCompoundDrawables(null, null, swatch, null);
-
-        int spacing = dip(context, ROW_SPACING_DP);
-        button.setPadding(0, spacing, 0, spacing);
-        return button;
-    }
-
-    private static int dip(Context context, int value) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                value,
-                context.getResources().getDisplayMetrics()));
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        });
+        return layout;
     }
 }

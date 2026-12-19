@@ -1,0 +1,122 @@
+package net.adminrunet.h9cluster;
+
+import static org.junit.Assert.*;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.Switch;
+
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.SkinRegistry;
+import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.horizon.HorizonSettingsProvider;
+import net.adminrunet.h9cluster.skins.simple.SimpleScaleColor;
+import net.adminrunet.h9cluster.skins.simple.SimpleSettingsProvider;
+
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28)
+public final class ReadoutSettingsTest {
+    @Test
+    public void axialUsesTheFullEditorAndRestoresEverySupportedReadout() {
+        SkinRegistry.Definition skin = SkinRegistry.getDefinition(SkinRegistry.AXIAL);
+        SkinSettings defaults = skin.getDefaultSettings();
+        AtomicReference<SkinSettings> preview = new AtomicReference<>(defaults);
+        View editor = skin.createSettingsEditor(RuntimeEnvironment.getApplication(),
+                defaults, preview::set);
+        for (Readout item : Readout.values()) {
+            if (item == Readout.GEAR_CARD) {
+                assertFalse(defaults.contains(item.key));
+                continue;
+            }
+            assertTrue(item.key, defaults.getBoolean(item.key, false));
+            editor.findViewWithTag(item).performClick();
+            assertFalse(item.key, preview.get().getBoolean(item.key, true));
+        }
+        editor.findViewWithTag(R.string.readout_restore).performClick();
+        assertEquals(defaults, preview.get());
+    }
+
+    @Test
+    public void editorAndPreviewRoundTripEachSupportedSettingIndependently() {
+        Context context = RuntimeEnvironment.getApplication();
+        for (SkinRegistry.Definition skin : SkinRegistry.getDefinitions()) {
+            assertEquals(skin.id, skin.hasRenderer(), skin.hasSettings());
+            if (!skin.hasSettings()) continue;
+            SkinSettings defaults = skin.getDefaultSettings();
+            AtomicReference<SkinSettings> preview = new AtomicReference<>(defaults);
+            View editor = skin.createSettingsEditor(context, defaults, preview::set);
+            for (Readout item : Readout.values()) {
+                Switch control = editor.findViewWithTag(item);
+                String id = skin.id + "/" + item.key;
+                assertEquals(id, defaults.contains(item.key), control != null);
+                if (control == null) continue;
+                assertTrue(id, control.isChecked());
+                control.performClick();
+                SkinSettings transported = SkinSettingsTransport.fromBundle(
+                        SkinSettingsTransport.toBundle(preview.get()));
+                assertEquals(id, defaults.buildUpon().putBoolean(item.key, false).build(),
+                        skin.normalizeSettings(transported));
+                control.performClick();
+                assertEquals(id, defaults, preview.get());
+            }
+        }
+    }
+
+    @Test
+    public void horizonVisibilitySurvivesSwapAndDoesNotLeakIntoOtherSkins() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition horizon = SkinRegistry.getDefinition(SkinRegistry.HORIZON);
+        AtomicReference<SkinSettings> draft = new AtomicReference<>(horizon.getDefaultSettings());
+        View editor = horizon.createSettingsEditor(context, draft.get(), draft::set);
+        editor.findViewWithTag(Readout.CLOCK).performClick();
+        editor.findViewWithTag(HorizonSettingsProvider.SWAP_PRIMARY_GAUGES).performClick();
+        editor.findViewWithTag(Readout.GEAR_CARD).performClick();
+        assertTrue(SkinSettingsStore.load(context, horizon.id).getBoolean(Readout.CLOCK.key, false));
+        SkinSettingsStore.save(context, horizon.id, draft.get());
+        SkinSettings saved = SkinSettingsStore.load(context, horizon.id);
+        assertFalse(saved.getBoolean(Readout.CLOCK.key, true));
+        assertFalse(saved.getBoolean(Readout.GEAR_CARD.key, true));
+        assertTrue(HorizonSettingsProvider.shouldSwapPrimaryGauges(saved));
+        assertTrue(SkinSettingsStore.load(context, SkinRegistry.CLASSIC)
+                .getBoolean(Readout.CLOCK.key, false));
+        assertFalse(SkinSettingsStore.load(context, SkinRegistry.CLASSIC)
+                .contains(Readout.GEAR_CARD.key));
+
+        editor.findViewWithTag(R.string.readout_restore).performClick();
+        assertEquals(horizon.getDefaultSettings().buildUpon()
+                .putBoolean(HorizonSettingsProvider.SWAP_PRIMARY_GAUGES, true).build(), draft.get());
+        assertEquals(saved, SkinSettingsStore.load(context, horizon.id));
+    }
+
+    @Test
+    public void simpleKeepsItsColourAndMigratesLegacyHiddenScales() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition simple = SkinRegistry.getDefinition(SkinRegistry.SIMPLE);
+        SkinSettings legacy = SkinSettings.builder()
+                .putString(SimpleSettingsProvider.KEY_SCALE_COLOR, "none").build();
+        assertEquals(SimpleScaleColor.NONE, SimpleSettingsProvider.scaleColor(simple.normalizeSettings(legacy)));
+        SkinSettings blue = simple.normalizeSettings(legacy.buildUpon()
+                .putString(SimpleSettingsProvider.KEY_SCALE_COLOR, "blue").build());
+        AtomicReference<SkinSettings> draft = new AtomicReference<>(blue);
+        View editor = simple.createSettingsEditor(context, blue, draft::set);
+        editor.findViewWithTag(Readout.FUEL).performClick();
+        editor.findViewWithTag(SimpleSettingsProvider.KEY_SHOW_SCALES).performClick();
+        SkinSettingsStore.save(context, simple.id, draft.get());
+        SkinSettings saved = SkinSettingsStore.load(context, simple.id);
+        assertEquals(SimpleScaleColor.NONE, SimpleSettingsProvider.scaleColor(saved));
+        assertEquals("blue", saved.getString(SimpleSettingsProvider.KEY_SCALE_COLOR, null));
+        assertFalse(saved.getBoolean(Readout.FUEL.key, true));
+        View reopened = simple.createSettingsEditor(context, saved, draft::set);
+        reopened.findViewWithTag(SimpleSettingsProvider.KEY_SHOW_SCALES).performClick();
+        assertEquals(SimpleScaleColor.BLUE, SimpleSettingsProvider.scaleColor(draft.get()));
+        assertFalse(draft.get().getBoolean(Readout.FUEL.key, true));
+    }
+}

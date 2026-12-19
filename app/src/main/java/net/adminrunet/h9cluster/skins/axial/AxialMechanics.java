@@ -9,6 +9,7 @@ import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.Shader;
 
+import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.axial.AxialDrive.Axis;
 
 import org.json.JSONArray;
@@ -19,6 +20,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumSet;
 
 /**
  * Fixed viewpoint. Each gearbox samples its own depth-tested mesh pose,
@@ -29,6 +32,8 @@ final class AxialMechanics {
     private static final float RAD = (float) (2 * Math.PI / AxialDrive.CYCLE);
     private final Bitmap sheet;
     private final Part[] parts;
+    private final EnumSet<Readout> visible;
+    private final boolean wheelBank;
     private final int frames, columns, width, height;
     private final Rect src = new Rect();
     private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -58,7 +63,9 @@ final class AxialMechanics {
         }
     }
 
-    AxialMechanics(AssetManager assets) {
+    AxialMechanics(AssetManager assets, EnumSet<Readout> visible) {
+        this.visible = visible;
+        wheelBank = visible.contains(Readout.PRESSURE) || visible.contains(Readout.WHEELS);
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 assets.open(AxialClusterView.ART + "mechanics.json"), StandardCharsets.UTF_8))) {
             JSONObject layout = new JSONObject(reader.readLine());
@@ -67,13 +74,41 @@ final class AxialMechanics {
             width = layout.getInt("cellWidth");
             height = layout.getInt("cellHeight");
             JSONArray list = layout.getJSONArray("parts");
-            parts = new Part[list.length()];
-            for (int i = 0; i < parts.length; i++) parts[i] = new Part(list.getJSONArray(i));
+            ArrayList<Part> enabled = new ArrayList<>();
+            for (int i = 0; i < list.length(); i++) {
+                Part part = new Part(list.getJSONArray(i));
+                if (shows(part.axis, part.dst.left)) enabled.add(part);
+            }
+            parts = enabled.toArray(new Part[0]);
         } catch (IOException | JSONException e) {
             throw new IllegalStateException("Invalid Axial mechanical layout", e);
         }
         sheet = AxialClusterView.load(assets, "mechanics.png",
                 columns * width, height * (frames / columns));
+    }
+
+    // Both clock pinions share a shaft, but the left one belongs to the date/Wi-Fi sleeve.
+    private boolean shows(Axis axis, int x) {
+        switch (axis) {
+            case FUEL:
+            case RANGE: return visible.contains(Readout.FUEL);
+            case COOLANT: return visible.contains(Readout.COOLANT);
+            case OIL: return visible.contains(Readout.ATF);
+            case AMBIENT: return visible.contains(Readout.OUTSIDE);
+            case CLOCK: return x < 960
+                    ? visible.contains(Readout.DATE) || visible.contains(Readout.WIFI)
+                    : visible.contains(Readout.CLOCK);
+            case GEAR: return true;
+            case INSTANT: return visible.contains(Readout.INSTANT);
+            case AVERAGE: return visible.contains(Readout.AVERAGE);
+            case ODO:
+            case DAY:
+            case TRIP: return visible.contains(Readout.ODOMETER);
+            case VOLTAGE: return visible.contains(Readout.VOLTAGE);
+            case STEERING: return visible.contains(Readout.STEERING);
+            case TORQUE: return visible.contains(Readout.TORQUE);
+            default: return wheelBank;
+        }
     }
 
     void draw(Canvas c, AxialDrive drive) {
@@ -103,17 +138,19 @@ final class AxialMechanics {
         drum(c, drive, Axis.STEERING, 1553, 1689, 682, 37, 1544, -.073f);
         drum(c, drive, Axis.TORQUE, 1705, 1905, 682, 37, 1697, -.073f);
 
+        if (!wheelBank) return;
         drum(c, drive, Axis.THRUST, 1398, 1441, 565, 77, 1390, -.125f);
         for (int i = 0; i < 4; i++) {
             int x = 1497 + i * 91;
             drum(c, drive, AxialDrive.WHEELS[i], x - 39, x + 39, 565, 77, x + 45, -.125f);
             float bar = drive.shoe(i);
-            if (Float.isFinite(bar)) shoe(c, x, bar);
+            if (visible.contains(Readout.PRESSURE) && Float.isFinite(bar)) shoe(c, x, bar);
         }
     }
 
     private void drum(Canvas c, AxialDrive d, Axis axis, int l, int r, int y, int radius,
             int bearing, float slope) {
+        if (!shows(axis, l)) return;
         // A pair of opposite polished facets. Only the one in front of the
         // barrel is visible. Its height contracts towards the silhouette.
         float theta = d.phase(axis) * RAD + axis.ordinal() * 1.42f;

@@ -11,6 +11,8 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+
 /** Scale geometry in the 1920 × 720 coordinate system, independent of the ornaments. */
 final class ChristmasGauges {
     private static final float START = 157f, SWEEP = 226f, RADIUS = 129.7f;
@@ -46,7 +48,7 @@ final class ChristmasGauges {
             x2 = dx * inner;
             y2 = dy * inner;
             width = major ? 2.45f : middle ? 1.65f : 1.04f;
-            label = major ? Integer.toString(rpm ? value / 1000 : value) : null;
+            label = major ? Integer.toString(value) : null;
             labelX = dx * (rpm ? 104 : 100);
             labelY = dy * (rpm ? 104 : 100) + (rpm ? 6 : 5.25f);
         }
@@ -102,7 +104,7 @@ final class ChristmasGauges {
         c.drawArc(-radius, -radius, radius, radius, start, sweep, false, paint);
     }
 
-    void dial(Canvas c, boolean rpm, float value) {
+    void dial(Canvas c, boolean rpm, float value, RpmDisplayMode mode) {
         int save = c.save();
         c.translate(rpm ? 1685 : 235, 342);
         arc(c, RADIUS, START, SWEEP, 0xFF0B1824, 7);
@@ -122,8 +124,11 @@ final class ChristmasGauges {
             stroke(color, mark.width);
             c.drawLine(mark.x1, mark.y1, mark.x2, mark.y2, paint);
             if (mark.label != null) {
-                type.text(c, mark.label, mark.labelX, mark.labelY, rpm ? 18 : 14.5f,
-                        32, mark.red ? RED : IVORY, type.data);
+                boolean full = rpm && mode == RpmDisplayMode.FULL;
+                float radiusScale = full ? .935f : 1f;
+                type.text(c, rpm ? mode.scaleLabel(mark.value) : mark.label,
+                        mark.labelX * radiusScale, mark.labelY * radiusScale,
+                        full ? 13 : rpm ? 18 : 14.5f, 32, mark.red ? RED : IVORY, type.data);
             }
         }
         if (Float.isFinite(value)) {

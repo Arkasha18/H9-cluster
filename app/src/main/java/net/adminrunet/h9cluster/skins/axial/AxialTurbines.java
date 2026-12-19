@@ -11,13 +11,14 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+
 /** The cap, blade ring and guide vanes all share the same centre and uniform scale. */
 final class AxialTurbines {
     static final int Y = 337;
     static final float START = 139.09091f;
     static final float SWEEP = 360f * 24f / 33f;
     private static final String[] KM = {"0", "40", "80", "120", "160", "200", "240"};
-    private static final String[] RPM = {"0", "1", "2", "3", "4", "5", "6", "7", "8"};
     private final AxialType type;
     private final Bitmap[] fans = new Bitmap[2], shafts = new Bitmap[2];
     private final Bitmap lit;
@@ -71,7 +72,8 @@ final class AxialTurbines {
         canvas.drawBitmap(sheet, src, dst, image);
     }
 
-    void draw(Canvas c, int side, float value, String digits, String units, float phase) {
+    void draw(Canvas c, int side, float value, String digits, String units, float phase,
+            RpmDisplayMode rpmMode) {
         int x = center(side);
         boolean tach = side == 1;
         bladeFrame(c, shafts[side], tach ? 1480 : 240, 124, phase * .5f);
@@ -91,11 +93,14 @@ final class AxialTurbines {
             c.restoreToCount(saved);
             drawHand(c, x, START + angle);
         }
-        String[] numerals = tach ? RPM : KM;
-        for (int i = 0; i < numerals.length; i++) {
+        boolean full = tach && rpmMode == RpmDisplayMode.FULL;
+        for (int i = 0; i < tickX[side].length; i++) {
             int color = tach && i >= 6 ? 0xffff946e : AxialType.PAPER;
-            type.text(c, numerals[i], tickX[side][i], tickY[side][i],
-                    tach ? 14.5f : 13f, tach ? 14 : i >= 5 ? 21 : 24, color, true);
+            String mark = tach ? rpmMode.scaleLabel(i * 1000) : KM[i];
+            float size = tach ? (full ? 11 : 14.5f) : 13;
+            float width = tach ? (full ? 23 : 14) : (i >= 5 ? 21 : 24);
+            type.text(c, mark, tickX[side][i], tickY[side][i] - (full ? 2 : 0),
+                    size, width, color, true);
         }
         type.value(c, digits, x, tach ? 350 : 353, tach ? 34 : 40, tach ? 97 : 100);
         type.label(c, units, x, 368, 12, tach ? 86 : 72);

@@ -1,6 +1,5 @@
 package net.adminrunet.h9cluster.skins.apexsport;
 
-import net.adminrunet.h9cluster.R;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -19,15 +18,19 @@ import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.FuelTankCapacity;
 import net.adminrunet.h9cluster.GearSelector;
+import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -35,6 +38,7 @@ import java.util.function.LongSupplier;
 
 /** Live APEX SPORT instruments at the anchors in tools/assets/apex_sport/layout.json. */
 public final class ApexSportClusterView extends View implements ClusterRenderer {
+    private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
     private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final String ASSETS = "dashboard/skins/apexsport/";
@@ -91,9 +95,20 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         this(context, speedDisplayMode, includeBackdrop, includeChrome, System::currentTimeMillis);
     }
 
+    public ApexSportClusterView(Context context, SkinSettings settings, SpeedDisplayMode mode) {
+        this(context, mode, true, true, System::currentTimeMillis, settings);
+    }
+
     ApexSportClusterView(Context context, SpeedDisplayMode speedDisplayMode,
             boolean includeBackdrop, boolean includeChrome, LongSupplier wallClock) {
+        this(context, speedDisplayMode, includeBackdrop, includeChrome, wallClock, SkinSettings.empty());
+    }
+
+    private ApexSportClusterView(Context context, SpeedDisplayMode speedDisplayMode,
+            boolean includeBackdrop, boolean includeChrome, LongSupplier wallClock,
+            SkinSettings settings) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.speedDisplayMode = speedDisplayMode == null ? SpeedDisplayMode.REAL : speedDisplayMode;
         this.wallClock = wallClock;
         numeric = Typeface.createFromAsset(context.getAssets(), "fonts/Rajdhani-Medium.ttf");
@@ -141,8 +156,8 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         drawHeader(canvas, now);
         drawMainDial(canvas, false);
         drawMainDial(canvas, true);
-        drawSmallDial(canvas, true);
-        drawSmallDial(canvas, false);
+        if (visible.contains(Readout.FUEL)) drawSmallDial(canvas, true);
+        if (visible.contains(Readout.COOLANT)) drawSmallDial(canvas, false);
         drawReadouts(canvas, now);
         canvas.restoreToCount(saved);
         // Clock, Wi-Fi and ATF expiry must refresh even without new bus packets.
@@ -152,9 +167,9 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
 
     private void drawHeader(Canvas canvas, long now) {
         clock.update(wallClock.getAsLong());
-        text(canvas, clock.getTimeText(), 1148, 56, 35, 132, WHITE, numeric);
-        text(canvas, clock.getDateText(), 788, 54, 25, 165, WHITE, numeric);
-        wifi.draw(canvas, wifiPaint, 881, 42, now);
+        if (visible.contains(Readout.CLOCK)) text(canvas, clock.getTimeText(), 1148, 56, 35, 132, WHITE, numeric);
+        if (visible.contains(Readout.DATE)) text(canvas, clock.getDateText(), 788, 54, 25, 165, WHITE, numeric);
+        if (visible.contains(Readout.WIFI)) wifi.draw(canvas, wifiPaint, 881, 42, now);
         if (gearNumberVisible) {
             text(canvas, values.get("currentGear"), 1000, 63, 44, 36, WHITE, numeric);
         }
@@ -175,9 +190,9 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             int color = tachometer && value >= 6000 ? RED : major ? 0xFFE1E8EB : 0xFF7B8894;
             radialLine(canvas, cx, 330, major ? 109 : 115, 121, angle, color, major ? 2 : 1);
             if (major) {
-                float[] at = scalePoint(cx, 330, 97, angle);
-                text(canvas, Integer.toString(tachometer ? value / 1000 : value),
-                        at[0], at[1] + 7, 22, 48,
+                float[] at = scalePoint(cx, 330, tachometer ? 91 : 97, angle);
+                text(canvas, tachometer ? rpmMode.scaleLabel(value) : Integer.toString(value),
+                        at[0], at[1] + (tachometer ? 5 : 7), tachometer ? 16 : 22, tachometer ? 33 : 48,
                         tachometer && value >= 6000 ? RED : WHITE, numeric);
             }
         }
@@ -203,7 +218,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         label(canvas, tachometer ? getContext().getString(R.string.label_rpm) : getContext().getString(R.string.label_speed), cx, 285, 14, 120);
         label(canvas, getContext().getString(tachometer ? rpmMode.unitRes : R.string.unit_kmh),
                 cx, 377, 16, 132);
-        if (tachometer) value(canvas, "rpm", cx, 346, 73, 214, WHITE);
+        if (tachometer) value(canvas, "rpm", cx, 346, 73, 126, WHITE);
         else value(canvas, "speedKph", cx, 349, 93, 208, WHITE);
     }
 
@@ -240,45 +255,66 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
 
     private void drawReadouts(Canvas canvas, long now) {
         values.put("transmissionTemperatureC", formatAtf(state, now));
-        label(canvas, getContext().getString(R.string.label_range), 466, 316, 14, 152);
-        value(canvas, "rangeKm", 466, 343, 35, 152, WHITE);
-        label(canvas, getContext().getString(R.string.unit_km), 466, 365, 16, 70);
-        label(canvas, "ATF / °C", 1454, 316, 14, 135);
-        TransmissionTemperatureAlert.Level level = atfAlert.update(
-                state == null ? Float.NaN : state.transmissionTemperatureC, isAtfFresh(state, now));
-        value(canvas, "transmissionTemperatureC", 1454, 343, 35, 135, atfColor(level));
-        label(canvas, getContext().getString(R.string.label_outside_slash_celsius), 1454, 381, 14, 156);
-        value(canvas, "outsideTemperatureC", 1454, 412, 31, 156, WHITE);
-        label(canvas, getContext().getString(R.string.label_torque_slash_nm), 1454, 444, 14, 154);
-        value(canvas, "engineFlywheelTorque", 1454, 475, 33, 154, WHITE);
-        label(canvas, getContext().getString(R.string.label_instant_consumption), 145, 517, 14, 142);
-        value(canvas, "instantFuelConsumption", 145, 555, 39, 142, WHITE);
-        label(canvas, values.get("instantUnit"), 145, 576, 16, 142);
-        label(canvas, getContext().getString(R.string.label_average), 145, 593, 14, 142);
-        value(canvas, "consumptionLitersPer100Km", 145, 625, 39, 142, WHITE);
-        label(canvas, getContext().getString(R.string.unit_l_per_100km), 145, 646, 16, 142);
-        label(canvas, getContext().getString(R.string.label_battery_volts), 145, 667, 14, 126);
-        value(canvas, "voltage", 145, 696, 31, 126,
-                state != null && validNonnegative(state.voltage) && state.voltage < 12 ? WARNING : WHITE);
-        label(canvas, getContext().getString(R.string.label_odo_km), 321, 666, 14, 153);
-        value(canvas, "odometerKm", 321, 694, 28, 153, WHITE);
-        label(canvas, "DAY", 416, 674, 12, 42);
-        value(canvas, "dayKm", 490, 675, 26, 88, WHITE);
-        text(canvas, getContext().getString(R.string.unit_km), 548, 674, 12, 20, WHITE, caption);
-        label(canvas, "TRIP", 416, 706, 12, 42);
-        value(canvas, "tripKm", 490, 707, 26, 88, WHITE);
-        text(canvas, getContext().getString(R.string.unit_km), 548, 706, 12, 20, WHITE, caption);
-        label(canvas, getContext().getString(R.string.label_steering), 1755, 504, 14, 70);
-        value(canvas, "steeringAngleDeg", 1640, 506, 33, 150, WHITE);
-        drawSteeringDirection(canvas);
-        label(canvas, getContext().getString(R.string.label_wheel), 1454, 544, 13, 100);
-        label(canvas, "bar", 1620, 544, 15, 80);
-        label(canvas, getContext().getString(R.string.unit_kmh), 1764, 544, 15, 80);
-        for (int i = 0; i < 4; i++) {
-            float baseline = 571 + i * 31;
-            label(canvas, POSITIONS[i], 1454, baseline, 20, 80);
-            value(canvas, PRESSURE_FIELDS[i], 1620, baseline, 29, 110, WHITE);
-            value(canvas, WHEEL_FIELDS[i], 1764, baseline, 29, 112, WHITE);
+        if (visible.contains(Readout.FUEL)) {
+            label(canvas, getContext().getString(R.string.label_range), 466, 316, 14, 152);
+            value(canvas, "rangeKm", 466, 343, 35, 152, WHITE);
+            label(canvas, getContext().getString(R.string.unit_km), 466, 365, 16, 70);
+        }
+        if (visible.contains(Readout.ATF)) {
+            label(canvas, "ATF / °C", 1454, 316, 14, 135);
+            TransmissionTemperatureAlert.Level level = atfAlert.update(
+                    state == null ? Float.NaN : state.transmissionTemperatureC, isAtfFresh(state, now));
+            value(canvas, "transmissionTemperatureC", 1454, 343, 35, 135, atfColor(level));
+        }
+        if (visible.contains(Readout.OUTSIDE)) {
+            label(canvas, getContext().getString(R.string.label_outside_slash_celsius), 1454, 381, 14, 156);
+            value(canvas, "outsideTemperatureC", 1454, 412, 31, 156, WHITE);
+        }
+        if (visible.contains(Readout.TORQUE)) {
+            label(canvas, getContext().getString(R.string.label_torque_slash_nm), 1454, 444, 14, 154);
+            value(canvas, "engineFlywheelTorque", 1454, 475, 33, 154, WHITE);
+        }
+        if (visible.contains(Readout.INSTANT)) {
+            label(canvas, getContext().getString(R.string.label_instant_consumption), 145, 517, 14, 142);
+            value(canvas, "instantFuelConsumption", 145, 555, 39, 142, WHITE);
+            label(canvas, values.get("instantUnit"), 145, 576, 16, 142);
+        }
+        if (visible.contains(Readout.AVERAGE)) {
+            label(canvas, getContext().getString(R.string.label_average), 145, 593, 14, 142);
+            value(canvas, "consumptionLitersPer100Km", 145, 625, 39, 142, WHITE);
+            label(canvas, getContext().getString(R.string.unit_l_per_100km), 145, 646, 16, 142);
+        }
+        if (visible.contains(Readout.VOLTAGE)) {
+            label(canvas, getContext().getString(R.string.label_battery_volts), 145, 667, 14, 126);
+            value(canvas, "voltage", 145, 696, 31, 126,
+                    state != null && validNonnegative(state.voltage) && state.voltage < 12 ? WARNING : WHITE);
+        }
+        if (visible.contains(Readout.ODOMETER)) {
+            label(canvas, getContext().getString(R.string.label_odo_km), 321, 666, 14, 153);
+            value(canvas, "odometerKm", 321, 694, 28, 153, WHITE);
+            label(canvas, "DAY", 416, 674, 12, 42);
+            value(canvas, "dayKm", 490, 675, 26, 88, WHITE);
+            text(canvas, getContext().getString(R.string.unit_km), 548, 674, 12, 20, WHITE, caption);
+            label(canvas, "TRIP", 416, 706, 12, 42);
+            value(canvas, "tripKm", 490, 707, 26, 88, WHITE);
+            text(canvas, getContext().getString(R.string.unit_km), 548, 706, 12, 20, WHITE, caption);
+        }
+        if (visible.contains(Readout.STEERING)) {
+            label(canvas, getContext().getString(R.string.label_steering), 1755, 504, 14, 70);
+            value(canvas, "steeringAngleDeg", 1640, 506, 33, 150, WHITE);
+            drawSteeringDirection(canvas);
+        }
+        if (visible.contains(Readout.PRESSURE) || visible.contains(Readout.WHEELS)) {
+            float speedColumn = visible.contains(Readout.PRESSURE) ? 1764 : 1620;
+            label(canvas, getContext().getString(R.string.label_wheel), 1454, 544, 13, 100);
+            if (visible.contains(Readout.PRESSURE)) label(canvas, "bar", 1620, 544, 15, 80);
+            if (visible.contains(Readout.WHEELS)) label(canvas, getContext().getString(R.string.unit_kmh), speedColumn, 544, 15, 80);
+            for (int i = 0; i < 4; i++) {
+                float baseline = 571 + i * 31;
+                label(canvas, POSITIONS[i], 1454, baseline, 20, 80);
+                if (visible.contains(Readout.PRESSURE)) value(canvas, PRESSURE_FIELDS[i], 1620, baseline, 29, 110, WHITE);
+                if (visible.contains(Readout.WHEELS)) value(canvas, WHEEL_FIELDS[i], speedColumn, baseline, 29, 112, WHITE);
+            }
         }
         text(canvas, "H9  /  1920 × 720", 1692, 702, 12, 180, 0xFF55616A, caption);
     }
@@ -493,7 +529,17 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         original.recycle();
         if (includeChrome) {
             Bitmap chrome = loadBitmap(context, "chrome.png");
-            new Canvas(base).drawBitmap(chrome, 0, 0, bitmapPaint);
+            // Trim only the decorative layer, never the calibrated map underneath.
+            Canvas layer = new Canvas(base);
+            if (!visible.contains(Readout.FUEL)) layer.clipOutRect(397, 169, 535, 307);
+            if (!visible.contains(Readout.COOLANT)) layer.clipOutRect(1385, 169, 1523, 307);
+            if (!visible.contains(Readout.ODOMETER)) layer.clipOutRect(238, 644, 540, 711);
+            boolean pressures = visible.contains(Readout.PRESSURE);
+            boolean speeds = visible.contains(Readout.WHEELS);
+            if (!pressures || !speeds) {
+                layer.clipOutRect(pressures || speeds ? 1690 : 1375, 520, 1815, 674);
+            }
+            layer.drawBitmap(chrome, 0, 0, bitmapPaint);
             chrome.recycle();
         }
         return base;

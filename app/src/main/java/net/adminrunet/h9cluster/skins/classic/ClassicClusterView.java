@@ -1,16 +1,5 @@
 package net.adminrunet.h9cluster.skins.classic;
 
-import net.adminrunet.h9cluster.ClusterRenderer;
-import net.adminrunet.h9cluster.ClusterState;
-import net.adminrunet.h9cluster.GearSelector;
-import net.adminrunet.h9cluster.PredictiveMotionFilter;
-import net.adminrunet.h9cluster.RpmDisplaySmoother;
-import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
-import net.adminrunet.h9cluster.skins.ClusterHeader;
-import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
-import net.adminrunet.h9cluster.skins.RpmDisplayMode;
-import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -24,8 +13,22 @@ import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.view.View;
 
+import net.adminrunet.h9cluster.ClusterRenderer;
+import net.adminrunet.h9cluster.ClusterState;
+import net.adminrunet.h9cluster.GearSelector;
+import net.adminrunet.h9cluster.PredictiveMotionFilter;
+import net.adminrunet.h9cluster.RpmDisplaySmoother;
+import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.ClusterHeader;
+import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 import java.util.Locale;
 
 /**
@@ -33,6 +36,7 @@ import java.util.Locale;
  * every changing needle, number, status and indicator is drawn in this class.
  */
 public final class ClassicClusterView extends View implements ClusterRenderer {
+    private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
     private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
@@ -114,7 +118,12 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
     public ClassicClusterView(
             Context context,
             SpeedDisplayMode speedDisplayMode) {
+        this(context, SkinSettings.empty(), speedDisplayMode);
+    }
+
+    public ClassicClusterView(Context context, SkinSettings settings, SpeedDisplayMode speedDisplayMode) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.speedDisplayMode = speedDisplayMode == null
                 ? SpeedDisplayMode.REAL
                 : speedDisplayMode;
@@ -195,31 +204,39 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
             Canvas canvas,
             TransmissionTemperatureAlert.Level transmissionTemperatureLevel) {
         canvas.drawBitmap(calibratedEdgeBackground, (Rect) null, logicalBounds, bitmapPaint);
+        int art = canvas.save();
+        // The small car between the four pressures is part of the original artwork.
+        if (!visible.contains(Readout.PRESSURE)) canvas.clipOutRect(1382, 515, 1413, 575);
         int beforeCaption = canvas.save();
         canvas.clipOutRect(rpmCaption);
         canvas.drawBitmap(staticBackground, (Rect) null, logicalBounds, bitmapPaint);
         canvas.restoreToCount(beforeCaption);
         canvas.drawBitmap(staticBackground, dialTexture, rpmCaption, bitmapPaint);
         canvas.drawBitmap(staticOverlay, (Rect) null, logicalBounds, bitmapPaint);
+        canvas.restoreToCount(art);
 
         // The factory turn arrows own 578..696 and 1196..1320. No application
         // card, border or text is drawn in those protected zones.
-        drawTopCard(canvas, 12.0f, 276.0f);
-        drawTopCard(canvas, 286.0f, 394.0f);
-        drawTopCard(canvas, 706.0f, 882.0f);
-        drawTopCard(
-                canvas,
-                OUTSIDE_TEMPERATURE_CARD_LEFT,
-                OUTSIDE_TEMPERATURE_CARD_RIGHT);
-        drawTopCard(
-                canvas,
-                ATF_CARD_LEFT,
-                ATF_CARD_TOP,
-                ATF_CARD_RIGHT,
-                ATF_CARD_BOTTOM,
-                transmissionTemperatureColor(
-                        transmissionTemperatureLevel,
-                        COLOR_CARD_BORDER));
+        if (visible.contains(Readout.WHEELS)) drawTopCard(canvas, 12.0f, 276.0f);
+        if (visible.contains(Readout.TORQUE)) drawTopCard(canvas, 286.0f, 394.0f);
+        if (visible.contains(Readout.STEERING)) drawTopCard(canvas, 706.0f, 882.0f);
+        if (visible.contains(Readout.OUTSIDE)) {
+            drawTopCard(
+                    canvas,
+                    OUTSIDE_TEMPERATURE_CARD_LEFT,
+                    OUTSIDE_TEMPERATURE_CARD_RIGHT);
+        }
+        if (visible.contains(Readout.ATF)) {
+            drawTopCard(
+                    canvas,
+                    ATF_CARD_LEFT,
+                    ATF_CARD_TOP,
+                    ATF_CARD_RIGHT,
+                    ATF_CARD_BOTTOM,
+                    transmissionTemperatureColor(
+                            transmissionTemperatureLevel,
+                            COLOR_CARD_BORDER));
+        }
     }
 
     private void drawNeedleLayer(Canvas canvas) {
@@ -315,7 +332,7 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
         ClusterState state = targetState;
 
         drawLiveTelemetryCards(canvas, state);
-        header.draw(canvas, frameAtMs, System.currentTimeMillis());
+        header.draw(canvas, frameAtMs, System.currentTimeMillis(), visible);
         drawCurrentGear(canvas, state);
 
         // Main values occupy fixed inner safe zones. Their size is reduced only when
@@ -342,157 +359,177 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
         canvas.drawText("km/h", MAIN_SPEED_CENTER_X, 496.0f, textPaint);
         canvas.drawText(getContext().getString(rpmMode.unitRes), 1581.0f, 496.0f, textPaint);
 
-        // Keep the fuel values inside the grey insert and clear of the full needle
-        // sweep. Range and fuel fraction are nudged about 1 mm farther right.
-        configureText(gaugeTypeface, 29.0f, Paint.Align.CENTER, 0xFFE7E8E8, true, -0.08f);
-        drawFittedText(
-                canvas,
-                state.rangeKm + " km",
-                602.0f,
-                260.0f,
-                72.0f,
-                29.0f,
-                22.0f);
-        drawFittedText(
-                canvas,
-                Math.round(displayedFuel) + " L",
-                596.0f,
-                298.0f,
-                72.0f,
-                29.0f,
-                22.0f);
-        configureText(gaugeTypeface, 27.0f, Paint.Align.CENTER, 0xFFCFD2D4, true, -0.08f);
-        drawFittedText(
-                canvas,
-                String.format(Locale.US, "%.1f", displayedFuel / state.fuelTankCapacityLiters),
-                564.0f,
-                370.0f,
-                34.0f,
-                27.0f,
-                20.0f);
+        if (visible.contains(Readout.FUEL)) {
+            // Keep the fuel values inside the grey insert and clear of the full needle
+            // sweep. Range and fuel fraction are nudged about 1 mm farther right.
+            configureText(gaugeTypeface, 29.0f, Paint.Align.CENTER, 0xFFE7E8E8, true, -0.08f);
+            drawFittedText(
+                    canvas,
+                    state.rangeKm + " km",
+                    602.0f,
+                    260.0f,
+                    72.0f,
+                    29.0f,
+                    22.0f);
+            drawFittedText(
+                    canvas,
+                    Math.round(displayedFuel) + " L",
+                    596.0f,
+                    298.0f,
+                    72.0f,
+                    29.0f,
+                    22.0f);
+            configureText(gaugeTypeface, 27.0f, Paint.Align.CENTER, 0xFFCFD2D4, true, -0.08f);
+            drawFittedText(
+                    canvas,
+                    String.format(Locale.US, "%.1f", displayedFuel / state.fuelTankCapacityLiters),
+                    564.0f,
+                    370.0f,
+                    34.0f,
+                    27.0f,
+                    20.0f);
+        }
 
-        // Shift the coolant value about 5 mm left at 160 dpi. Its narrower fitted
-        // box still clears the complete 40-to-130 needle sweep.
-        configureText(gaugeTypeface, 31.0f, Paint.Align.CENTER, 0xFFF4F4F2, true, -0.08f);
-        drawFittedText(
-                canvas,
-                Integer.toString(Math.round(displayedCoolant)),
-                1300.0f,
-                270.0f,
-                40.0f,
-                31.0f,
-                23.0f);
+        if (visible.contains(Readout.COOLANT)) {
+            // Shift the coolant value about 5 mm left at 160 dpi. Its narrower fitted
+            // box still clears the complete 40-to-130 needle sweep.
+            configureText(gaugeTypeface, 31.0f, Paint.Align.CENTER, 0xFFF4F4F2, true, -0.08f);
+            drawFittedText(
+                    canvas,
+                    Integer.toString(Math.round(displayedCoolant)),
+                    1300.0f,
+                    270.0f,
+                    40.0f,
+                    31.0f,
+                    23.0f);
+        }
 
-        // Three odometer values from the reference layout.
-        configureText(dataTypeface, 22.0f, Paint.Align.LEFT, 0xFFF0F0EE, false, 0.0f);
-        canvas.drawText("ODO:", ODOMETER_LABEL_X, ODOMETER_BASELINE, textPaint);
-        canvas.drawText("Day:", ODOMETER_LABEL_X, DAY_ODOMETER_BASELINE, textPaint);
-        canvas.drawText("Trip:", ODOMETER_LABEL_X, TRIP_ODOMETER_BASELINE, textPaint);
-        configureText(gaugeTypeface, 29.0f, Paint.Align.LEFT, 0xFFF8F8F7, false, -0.05f);
-        canvas.drawText(String.format(Locale.US, "%.0f  km", state.odometerKm),
-                ODOMETER_VALUE_X, ODOMETER_BASELINE, textPaint);
-        canvas.drawText(String.format(Locale.US, "%.1f  km", state.dayKm),
-                ODOMETER_VALUE_X, DAY_ODOMETER_BASELINE, textPaint);
-        canvas.drawText(String.format(Locale.US, "%.1f  km", state.tripKm),
-                ODOMETER_VALUE_X, TRIP_ODOMETER_BASELINE, textPaint);
+        if (visible.contains(Readout.ODOMETER)) {
+            // Three odometer values from the reference layout.
+            configureText(dataTypeface, 22.0f, Paint.Align.LEFT, 0xFFF0F0EE, false, 0.0f);
+            canvas.drawText("ODO:", ODOMETER_LABEL_X, ODOMETER_BASELINE, textPaint);
+            canvas.drawText("Day:", ODOMETER_LABEL_X, DAY_ODOMETER_BASELINE, textPaint);
+            canvas.drawText("Trip:", ODOMETER_LABEL_X, TRIP_ODOMETER_BASELINE, textPaint);
+            configureText(gaugeTypeface, 29.0f, Paint.Align.LEFT, 0xFFF8F8F7, false, -0.05f);
+            canvas.drawText(String.format(Locale.US, "%.0f  km", state.odometerKm),
+                    ODOMETER_VALUE_X, ODOMETER_BASELINE, textPaint);
+            canvas.drawText(String.format(Locale.US, "%.1f  km", state.dayKm),
+                    ODOMETER_VALUE_X, DAY_ODOMETER_BASELINE, textPaint);
+            canvas.drawText(String.format(Locale.US, "%.1f  km", state.tripKm),
+                    ODOMETER_VALUE_X, TRIP_ODOMETER_BASELINE, textPaint);
+        }
 
-        // The baked car is centered at (1397, 544). Columns and row centers are
-        // perfectly mirrored around that point, including their measured text boxes.
-        configureText(gaugeTypeface, 28.0f, Paint.Align.CENTER, 0xFFF4F4F2, false, -0.06f);
-        drawFittedText(
-                canvas,
-                formatPressure(state.tyreFrontLeftBar),
-                1335.0f,
-                529.0f,
-                74.0f,
-                28.0f,
-                23.0f);
-        drawFittedText(
-                canvas,
-                formatPressure(state.tyreFrontRightBar),
-                1459.0f,
-                529.0f,
-                74.0f,
-                28.0f,
-                23.0f);
-        drawFittedText(
-                canvas,
-                formatPressure(state.tyreRearLeftBar),
-                1335.0f,
-                559.0f,
-                74.0f,
-                28.0f,
-                23.0f);
-        drawFittedText(
-                canvas,
-                formatPressure(state.tyreRearRightBar),
-                1459.0f,
-                559.0f,
-                74.0f,
-                28.0f,
-                23.0f);
+        if (visible.contains(Readout.PRESSURE)) {
+            // The baked car is centered at (1397, 544). Columns and row centers are
+            // perfectly mirrored around that point, including their measured text boxes.
+            configureText(gaugeTypeface, 28.0f, Paint.Align.CENTER, 0xFFF4F4F2, false, -0.06f);
+            drawFittedText(
+                    canvas,
+                    formatPressure(state.tyreFrontLeftBar),
+                    1335.0f,
+                    529.0f,
+                    74.0f,
+                    28.0f,
+                    23.0f);
+            drawFittedText(
+                    canvas,
+                    formatPressure(state.tyreFrontRightBar),
+                    1459.0f,
+                    529.0f,
+                    74.0f,
+                    28.0f,
+                    23.0f);
+            drawFittedText(
+                    canvas,
+                    formatPressure(state.tyreRearLeftBar),
+                    1335.0f,
+                    559.0f,
+                    74.0f,
+                    28.0f,
+                    23.0f);
+            drawFittedText(
+                    canvas,
+                    formatPressure(state.tyreRearRightBar),
+                    1459.0f,
+                    559.0f,
+                    74.0f,
+                    28.0f,
+                    23.0f);
+        }
 
-        // Live outside temperature and steering angle remain at the top.
-        drawSteeringWheel(canvas, 762.0f, 44.0f, 13.0f, 0xFFD9DEE2);
-        configureText(dataTypeface, 28.0f, Paint.Align.LEFT, 0xFFF7F7F5, false, 0.0f);
-        canvas.drawText(formatSteering(displayedSteering), 784.0f, 53.0f, textPaint);
-        configureText(dataTypeface, 27.0f, Paint.Align.CENTER, 0xFFF9F9F7, true, 0.0f);
-        canvas.drawText(
-                formatOutside(state.outsideTemperatureC),
-                OUTSIDE_TEMPERATURE_X,
-                55.0f,
-                textPaint);
-        configureText(dataTypeface, 11.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
-        canvas.drawText("ATF", ATF_CENTER_X, ATF_LABEL_BASELINE, textPaint);
-        configureText(
-                gaugeTypeface,
-                26.0f,
-                Paint.Align.CENTER,
-                transmissionTemperatureColor(
-                        transmissionTemperatureLevel,
-                        COLOR_ATF_NORMAL),
-                true,
-                -0.04f);
-        canvas.drawText(
-                formatTransmissionTemperature(state, frameAtMs),
-                ATF_CENTER_X,
-                ATF_VALUE_BASELINE,
-                textPaint);
+        if (visible.contains(Readout.STEERING)) {
+            // Live outside temperature and steering angle remain at the top.
+            drawSteeringWheel(canvas, 762.0f, 44.0f, 13.0f, 0xFFD9DEE2);
+            configureText(dataTypeface, 28.0f, Paint.Align.LEFT, 0xFFF7F7F5, false, 0.0f);
+            canvas.drawText(formatSteering(displayedSteering), 784.0f, 53.0f, textPaint);
+        }
+        if (visible.contains(Readout.OUTSIDE)) {
+            configureText(dataTypeface, 27.0f, Paint.Align.CENTER, 0xFFF9F9F7, true, 0.0f);
+            canvas.drawText(
+                    formatOutside(state.outsideTemperatureC),
+                    OUTSIDE_TEMPERATURE_X,
+                    55.0f,
+                    textPaint);
+        }
+        if (visible.contains(Readout.ATF)) {
+            configureText(dataTypeface, 11.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
+            canvas.drawText("ATF", ATF_CENTER_X, ATF_LABEL_BASELINE, textPaint);
+            configureText(
+                    gaugeTypeface,
+                    26.0f,
+                    Paint.Align.CENTER,
+                    transmissionTemperatureColor(
+                            transmissionTemperatureLevel,
+                            COLOR_ATF_NORMAL),
+                    true,
+                    -0.04f);
+            canvas.drawText(
+                    formatTransmissionTemperature(state, frameAtMs),
+                    ATF_CENTER_X,
+                    ATF_VALUE_BASELINE,
+                    textPaint);
+        }
 
-        // Instant consumption is above the existing average-consumption row.
-        configureText(dataTypeface, 12.0f, Paint.Align.LEFT, 0xFFA7AFB5, true, 0.0f);
-        canvas.drawText("INST", 18.0f, 653.0f, textPaint);
-        configureText(gaugeTypeface, 25.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.06f);
-        drawFittedText(
-                canvas,
-                FuelConsumptionFormatter.instant(state),
-                108.0f,
-                647.0f,
-                126.0f,
-                25.0f,
-                19.0f);
-        configureText(dataTypeface, 12.0f, Paint.Align.LEFT, 0xFFA7AFB5, true, 0.0f);
-        canvas.drawText("AVG", 18.0f, 683.0f, textPaint);
-        configureText(gaugeTypeface, 27.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.06f);
-        drawFittedText(
-                canvas,
-                FuelConsumptionFormatter.average(
-                        state.consumptionLitersPer100Km),
-                108.0f,
-                677.0f,
-                126.0f,
-                27.0f,
-                20.0f);
+        if (visible.contains(Readout.INSTANT)) {
+            // Instant consumption is above the existing average-consumption row.
+            configureText(dataTypeface, 12.0f, Paint.Align.LEFT, 0xFFA7AFB5, true, 0.0f);
+            canvas.drawText("INST", 18.0f, 653.0f, textPaint);
+            configureText(gaugeTypeface, 25.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.06f);
+            drawFittedText(
+                    canvas,
+                    FuelConsumptionFormatter.instant(state),
+                    108.0f,
+                    647.0f,
+                    126.0f,
+                    25.0f,
+                    19.0f);
+        }
+        if (visible.contains(Readout.AVERAGE)) {
+            configureText(dataTypeface, 12.0f, Paint.Align.LEFT, 0xFFA7AFB5, true, 0.0f);
+            canvas.drawText("AVG", 18.0f, 683.0f, textPaint);
+            configureText(gaugeTypeface, 27.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.06f);
+            drawFittedText(
+                    canvas,
+                    FuelConsumptionFormatter.average(
+                            state.consumptionLitersPer100Km),
+                    108.0f,
+                    677.0f,
+                    126.0f,
+                    27.0f,
+                    20.0f);
+        }
 
-        configureText(gaugeTypeface, 32.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.08f);
-        drawFittedText(
-                canvas,
-                String.format(Locale.US, "%.1fV", state.voltage),
-                1830.0f,
-                678.0f,
-                112.0f,
-                32.0f,
-                24.0f);
+        if (visible.contains(Readout.VOLTAGE)) {
+            configureText(gaugeTypeface, 32.0f, Paint.Align.CENTER, 0xFFF5F5F3, true, -0.08f);
+            drawFittedText(
+                    canvas,
+                    String.format(Locale.US, "%.1fV", state.voltage),
+                    1830.0f,
+                    678.0f,
+                    112.0f,
+                    32.0f,
+                    24.0f);
+        }
     }
 
     private void drawFittedText(
@@ -603,30 +640,34 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
     }
 
     private void drawLiveTelemetryCards(Canvas canvas, ClusterState state) {
-        configureText(dataTypeface, 10.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
-        canvas.drawText("WHEEL SPEED  km/h", 144.0f, 25.0f, textPaint);
+        if (visible.contains(Readout.WHEELS)) {
+            configureText(dataTypeface, 10.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
+            canvas.drawText("WHEEL SPEED  km/h", 144.0f, 25.0f, textPaint);
 
-        shapePaint.setStyle(Paint.Style.STROKE);
-        shapePaint.setStrokeWidth(1.0f);
-        shapePaint.setColor(0xFF30363B);
-        canvas.drawLine(144.0f, 30.0f, 144.0f, 70.0f, shapePaint);
-        canvas.drawLine(22.0f, 54.0f, 266.0f, 54.0f, shapePaint);
-        shapePaint.setStyle(Paint.Style.FILL);
+            shapePaint.setStyle(Paint.Style.STROKE);
+            shapePaint.setStrokeWidth(1.0f);
+            shapePaint.setColor(0xFF30363B);
+            canvas.drawLine(144.0f, 30.0f, 144.0f, 70.0f, shapePaint);
+            canvas.drawLine(22.0f, 54.0f, 266.0f, 54.0f, shapePaint);
+            shapePaint.setStyle(Paint.Style.FILL);
 
-        drawWheelValue(canvas, state, "FL", state.wheelFrontLeftKph,
-                30.0f, 88.0f, 47.0f, 43.0f);
-        drawWheelValue(canvas, state, "FR", state.wheelFrontRightKph,
-                162.0f, 220.0f, 47.0f, 43.0f);
-        drawWheelValue(canvas, state, "RL", state.wheelRearLeftKph,
-                30.0f, 88.0f, 70.0f, 66.0f);
-        drawWheelValue(canvas, state, "RR", state.wheelRearRightKph,
-                162.0f, 220.0f, 70.0f, 66.0f);
+            drawWheelValue(canvas, state, "FL", state.wheelFrontLeftKph,
+                    30.0f, 88.0f, 47.0f, 43.0f);
+            drawWheelValue(canvas, state, "FR", state.wheelFrontRightKph,
+                    162.0f, 220.0f, 47.0f, 43.0f);
+            drawWheelValue(canvas, state, "RL", state.wheelRearLeftKph,
+                    30.0f, 88.0f, 70.0f, 66.0f);
+            drawWheelValue(canvas, state, "RR", state.wheelRearRightKph,
+                    162.0f, 220.0f, 70.0f, 66.0f);
+        }
 
-        configureText(dataTypeface, 11.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
-        canvas.drawText("TRQ", 340.0f, 32.0f, textPaint);
-        configureText(gaugeTypeface, 26.0f, Paint.Align.CENTER, 0xFFF7F7F5, true, -0.04f);
-        drawFittedText(canvas, formatTorque(state.engineFlywheelTorque),
-                340.0f, 57.0f, 94.0f, 26.0f, 19.0f);
+        if (visible.contains(Readout.TORQUE)) {
+            configureText(dataTypeface, 11.0f, Paint.Align.CENTER, 0xFFA7AFB5, true, 0.0f);
+            canvas.drawText("TRQ", 340.0f, 32.0f, textPaint);
+            configureText(gaugeTypeface, 26.0f, Paint.Align.CENTER, 0xFFF7F7F5, true, -0.04f);
+            drawFittedText(canvas, formatTorque(state.engineFlywheelTorque),
+                    340.0f, 57.0f, 94.0f, 26.0f, 19.0f);
+        }
     }
 
     private void drawCurrentGear(Canvas canvas, ClusterState state) {

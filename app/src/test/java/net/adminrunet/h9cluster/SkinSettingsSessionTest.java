@@ -76,7 +76,7 @@ public final class SkinSettingsSessionTest {
     }
 
     @Test
-    public void horizonDraftSurvivesSwitchToSkinWithoutSettings() {
+    public void horizonDraftSurvivesSwitchToAnotherCustomizableSkin() {
         SkinSettingsSession session = new SkinSettingsSession(
                 SkinRegistry.HORIZON,
                 emptyLoader(),
@@ -93,7 +93,9 @@ public final class SkinSettingsSessionTest {
                 .putBoolean("swap_primary_gauges", true)
                 .build());
         session.selectSkin(SkinRegistry.CLASSIC);
-        assertTrue(session.snapshot().settings.isEmpty());
+        assertFalse(session.snapshot().settings.contains("swap_primary_gauges"));
+        assertEquals(SkinRegistry.getDefinition(SkinRegistry.CLASSIC).getDefaultSettings(),
+                session.snapshot().settings);
 
         session.selectSkin(SkinRegistry.HORIZON);
         assertTrue(session.snapshot().settings.getBoolean(

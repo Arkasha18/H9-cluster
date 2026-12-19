@@ -210,4 +210,28 @@
 
     <!-- Demo build only -->
     <string name="demo_mockup_label">МАКЕТ • ВСЕ ЗНАЧЕНИЯ ДЕМОНСТРАЦИОННЫЕ</string>
+
+    <string name="readout_clock">Часы</string>
+    <string name="readout_date">Дата</string>
+    <string name="readout_gear_card">Карточка передачи</string>
+    <string name="readout_wifi">Индикатор Wi-Fi</string>
+    <string name="readout_pressure">Давление в шинах</string>
+    <string name="readout_wheels">Скорость колёс</string>
+    <string name="readout_steering">Положение руля</string>
+    <string name="readout_torque">Крутящий момент</string>
+    <string name="readout_fuel">Остаток топлива</string>
+    <string name="readout_coolant">Температура двигателя</string>
+    <string name="readout_transmission">Температура АКПП</string>
+    <string name="readout_outside">Температура за бортом</string>
+    <string name="readout_instant">Мгновенный расход</string>
+    <string name="readout_consumption">Средний расход</string>
+    <string name="readout_voltage">Напряжение АКБ</string>
+    <string name="readout_odometer">Пробег ODO / Day / Trip</string>
+    <string name="readout_heading">Показания на панели</string>
+    <string name="readout_scales">Шкалы скорости и оборотов</string>
+    <string name="readout_color">Цвет шкал</string>
+    <string name="readout_fuel_dial">Топливо и запас хода</string>
+    <string name="readout_fuel_digits">Топливо и запас хода в цифрах</string>
+    <string name="readout_coolant_digits">Температура двигателя в цифрах</string>
+    <string name="readout_restore">Показать всё</string>
 </resources>

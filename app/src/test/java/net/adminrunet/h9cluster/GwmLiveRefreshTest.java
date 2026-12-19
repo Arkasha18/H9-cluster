@@ -28,6 +28,51 @@ import static org.robolectric.Shadows.shadowOf;
 @Config(sdk = 28)
 public final class GwmLiveRefreshTest {
     @Test
+    public void confirmedIdleShowsOnlyFreshHourlyFlowWithoutFabricatingSpeed() throws Exception {
+        Fixture f = new Fixture(true);
+        try {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(20));
+            long now = android.os.SystemClock.elapsedRealtime();
+            set(f.source, "fdbusFuelFlowLitersPerHour", 1.25f);
+            set(f.source, "fdbusFuelFlowUpdatedAtMs", now - 2_000L);
+            set(f.source, "tboxEngineState", ClusterState.ENGINE_STATE_RUNNING);
+            set(f.source, "tboxEngineStateUpdatedAtMs", now);
+            set(f.source, "tboxParkStateValid", true);
+            set(f.source, "tboxParkStateUpdatedAtMs", now);
+            f.source.onDataChanged("car.basic.instant_fuel_consumption", "28");
+            f.source.onDataChanged("car.basic.vehicle_speed", "-1");
+            assertTrue(Float.isNaN(f.latest().instantFuelConsumption));
+
+            set(f.source, "tboxInPark", true);
+            f.source.onDataChanged("car.basic.vehicle_speed", "-1");
+            assertEquals(-1, f.latest().speedKph);
+            assertEquals(1.25f, f.latest().instantFuelConsumption, 0.001f);
+            assertEquals(0, StationarySpeedDisplayFallback.resolveSpeedKph(f.latest(), now));
+            assertEquals("1.3 L/h", net.adminrunet.h9cluster.skins.FuelConsumptionFormatter
+                    .instant(f.latest().withStationaryDisplaySpeed()));
+
+            set(f.source, "fdbusFuelFlowUpdatedAtMs", now - 2_001L);
+            f.source.onDataChanged("car.basic.vehicle_speed", "-1");
+            assertTrue(Float.isNaN(f.latest().instantFuelConsumption));
+            set(f.source, "fdbusFuelFlowUpdatedAtMs", now);
+            set(f.source, "tboxParkStateUpdatedAtMs", now - 15_001L);
+            f.source.onDataChanged("car.basic.vehicle_speed", "-1");
+            assertTrue(Float.isNaN(f.latest().instantFuelConsumption));
+            set(f.source, "tboxParkStateUpdatedAtMs", now);
+            set(f.source, "tboxEngineState", ClusterState.ENGINE_STATE_STOPPED);
+            f.source.onDataChanged("car.basic.vehicle_speed", "-1");
+            assertTrue(Float.isNaN(f.latest().instantFuelConsumption));
+
+            set(f.source, "tboxEngineState", ClusterState.ENGINE_STATE_RUNNING);
+            f.source.onDataChanged("car.basic.vehicle_speed", "50");
+            assertEquals(50, f.latest().speedKph);
+            assertEquals(2.5f, f.latest().instantFuelConsumption, 0.001f);
+        } finally {
+            f.source.stop();
+        }
+    }
+
+    @Test
     public void transportGapRequiresNewAbs3BeforeOtherFramesCanRenewSpeed() throws Exception {
         Fixture f = new Fixture(true);
         FdbusRpmReader reader = (FdbusRpmReader) get(f.source, "fdbusRpmReader");

@@ -17,6 +17,7 @@ public final class SettingsActivity extends Activity {
     private static final String STATE_HAS_DRAFT = "draft_present";
     private static final String STATE_DRAFT_SKIN = "draft_skin";
     private static final String STATE_DRAFT_SETTINGS = "draft_settings";
+    private static final String STATE_OTHER_DRAFTS = "other_skin_drafts";
     private static final String STATE_DRAFT_SPEED_MODE = "draft_speed_mode";
     private static final String STATE_DRAFT_FUEL_CAPACITY = "draft_fuel_capacity";
     private static final String STATE_DRAFT_GEAR_VISIBLE = "draft_gear_visible";
@@ -181,6 +182,13 @@ public final class SettingsActivity extends Activity {
         outState.putBundle(
                 STATE_DRAFT_SETTINGS,
                 SkinSettingsTransport.toBundle(draft.settings));
+        Bundle others = new Bundle();
+        for (Map.Entry<String, SkinSettings> entry : session.drafts().entrySet()) {
+            if (!entry.getKey().equals(draft.skinId)) {
+                others.putBundle(entry.getKey(), SkinSettingsTransport.toBundle(entry.getValue()));
+            }
+        }
+        outState.putBundle(STATE_OTHER_DRAFTS, others);
         outState.putString(STATE_DRAFT_SPEED_MODE, draft.speedDisplayMode.key());
         outState.putInt(STATE_DRAFT_FUEL_CAPACITY, draft.fuelTankCapacityLiters);
         outState.putBoolean(STATE_DRAFT_GEAR_VISIBLE, draft.gearNumberVisible);
@@ -192,6 +200,13 @@ public final class SettingsActivity extends Activity {
     private void restoreDraft(Bundle state) {
         if (state == null || !state.getBoolean(STATE_HAS_DRAFT, false)) {
             return;
+        }
+        Bundle others = state.getBundle(STATE_OTHER_DRAFTS);
+        if (others != null) {
+            for (String id : others.keySet()) {
+                session.selectSkin(id);
+                session.updateSettings(SkinSettingsTransport.fromBundle(others.getBundle(id)));
+            }
         }
         session.selectSkin(state.getString(STATE_DRAFT_SKIN));
         Bundle settings = state.getBundle(STATE_DRAFT_SETTINGS);

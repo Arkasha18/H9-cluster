@@ -12,6 +12,8 @@ import android.graphics.Color;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import org.junit.Test;
@@ -150,6 +152,24 @@ public class AxialClusterViewTest {
             assertTrue(changes(rolling, next, x - 35, 571, 70, 12) > 75);
             assertTrue(changes(rolling, next, x - 35, 615, 70, 20) > 60);
         }
+    }
+
+    @Test public void hiddenReadoutsStopTheirOwnDrumsButKeepTheTurbinesMoving() {
+        SkinSettings.Builder settings = SkinSettings.builder();
+        for (Readout item : Readout.values()) settings.putBoolean(item.key, false);
+        AxialClusterView v = new AxialClusterView(RuntimeEnvironment.getApplication(),
+                SpeedDisplayMode.REAL, false, () -> 1_798_000_000_000L, elapsed::get, settings.build());
+        v.layout(0, 0, W, H);
+        v.setClusterState(sample(92, 2500));
+        int[] first = draw(v);
+        elapsed.addAndGet(98);
+        int[] next = draw(v);
+        assertEquals(0, changes(first, next, 0, 0, 620, 92));
+        assertEquals(0, changes(first, next, 1290, 0, 630, 92));
+        assertEquals(0, changes(first, next, 0, 493, 554, 227));
+        assertEquals(0, changes(first, next, 1360, 493, 560, 227));
+        assertTrue(changes(first, next, 110, 211, 256, 256) > 100);
+        assertTrue(changes(first, next, 1554, 211, 256, 256) > 100);
     }
 
     @Test public void drumAtlasAnimatesEveryBankAndKeepsTheDigitsFixed() {

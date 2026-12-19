@@ -13,6 +13,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.os.SystemClock;
 import android.util.SparseArray;
 import android.view.View;
@@ -21,12 +22,15 @@ import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumSet;
 import java.util.function.LongSupplier;
 
 /** 1920 x 720. The real map and factory layer remain outside this renderer. */
@@ -42,6 +46,7 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     private final AxialTurbines turbines;
     private final AxialMechanics mechanics;
     private final AxialInstruments data;
+    private final EnumSet<Readout> visible;
     private final DashboardClock clock = new DashboardClock();
     private final WifiIndicator wifi;
     private final LongSupplier wallTime, elapsed;
@@ -52,20 +57,31 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     }
 
     public AxialClusterView(Context context, SpeedDisplayMode mode) {
-        this(context, mode, true, System::currentTimeMillis, SystemClock::elapsedRealtime);
+        this(context, SkinSettings.empty(), mode);
+    }
+
+    public AxialClusterView(Context context, SkinSettings settings, SpeedDisplayMode mode) {
+        this(context, mode, true, System::currentTimeMillis, SystemClock::elapsedRealtime, settings);
     }
 
     AxialClusterView(Context context, SpeedDisplayMode mode, boolean includeMapGradient,
             LongSupplier wallTime, LongSupplier elapsed) {
+        this(context, mode, includeMapGradient, wallTime, elapsed, SkinSettings.empty());
+    }
+
+    AxialClusterView(Context context, SpeedDisplayMode mode, boolean includeMapGradient,
+            LongSupplier wallTime, LongSupplier elapsed, SkinSettings settings) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.wallTime = wallTime;
         this.elapsed = elapsed;
         AssetManager assets = context.getAssets();
         backdrop = includeMapGradient ? load(assets, "map_black_gradient.png", 1920, 720) : null;
         housing = load(assets, "housing.png", 1920, 720);
+        prepareHousing(assets);
         type = new AxialType(assets);
         turbines = new AxialTurbines(assets, type);
-        mechanics = new AxialMechanics(assets);
+        mechanics = new AxialMechanics(assets, visible);
         wifi = new WifiIndicator(context);
         data = new AxialInstruments(mode);
         setBackgroundColor(Color.TRANSPARENT);
@@ -75,7 +91,9 @@ public final class AxialClusterView extends View implements ClusterRenderer {
 
     static Bitmap load(AssetManager assets, String name, int w, int h) {
         try (InputStream stream = assets.open(ART + name)) {
-            Bitmap bitmap = BitmapFactory.decodeStream(stream);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inMutable = "housing.png".equals(name);
+            Bitmap bitmap = BitmapFactory.decodeStream(stream, null, options);
             if (bitmap == null || bitmap.getWidth() != w || bitmap.getHeight() != h) {
                 throw new IllegalStateException("Incorrect Axial artwork " + name);
             }
@@ -84,6 +102,33 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         } catch (IOException e) {
             throw new IllegalStateException("Missing Axial artwork " + name, e);
         }
+    }
+
+    /** Expose the frame behind unused drums once, without masking the map on every frame. */
+    private void prepareHousing(AssetManager assets) {
+        boolean noWheels = !visible.contains(Readout.PRESSURE) && !visible.contains(Readout.WHEELS);
+        boolean noDrive = !visible.contains(Readout.VOLTAGE) && !visible.contains(Readout.STEERING)
+                && !visible.contains(Readout.TORQUE);
+        if (!noWheels && !noDrive && visible.contains(Readout.INSTANT)
+                && visible.contains(Readout.AVERAGE) && visible.contains(Readout.ODOMETER)) return;
+
+        Bitmap supports = load(assets, "supports.png", 1120, 240);
+        Canvas canvas = new Canvas(housing);
+        Paint replace = new Paint();
+        replace.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
+        if (!visible.contains(Readout.INSTANT)) expose(canvas, supports, replace, 0, 480, 563);
+        if (!visible.contains(Readout.AVERAGE)) expose(canvas, supports, replace, 0, 563, 643);
+        if (!visible.contains(Readout.ODOMETER)) expose(canvas, supports, replace, 0, 643, 720);
+        if (noWheels) expose(canvas, supports, replace, 1360, 480, 643);
+        if (noDrive) expose(canvas, supports, replace, 1360, 643, 720);
+        supports.recycle();
+    }
+
+    private static void expose(Canvas canvas, Bitmap supports, Paint paint, int x, int top, int bottom) {
+        int save = canvas.save();
+        canvas.clipRect(x, top, x + 560, bottom);
+        canvas.drawBitmap(supports, x == 0 ? 0 : 800, 480, paint);
+        canvas.restoreToCount(save);
     }
 
     private String label(int id) {
@@ -145,12 +190,12 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         clock.update(wall);
         data.drive.clock(wall);
         mechanics.draw(c, data.drive);
-        type.value(c, clock.getDateText(), 760, 51, 21, 166);
-        type.value(c, clock.getTimeText(), 1144, 56, 31, 139);
-        wifi.draw(c, signal, 871, 41, now);
+        if (visible.contains(Readout.DATE)) type.value(c, clock.getDateText(), 760, 51, 21, 166);
+        if (visible.contains(Readout.CLOCK)) type.value(c, clock.getTimeText(), 1144, 56, 31, 139);
+        if (visible.contains(Readout.WIFI)) wifi.draw(c, signal, 871, 41, now);
         if (gearNumberVisible) type.gear(c, data.gear);
-        turbines.draw(c, 0, data.kph, data.speed, label(R.string.unit_kmh), data.leftPhase);
-        turbines.draw(c, 1, data.revs, data.rpm, label(data.rpmMode.unitRes), data.rightPhase);
+        turbines.draw(c, 0, data.kph, data.speed, label(R.string.unit_kmh), data.leftPhase, data.rpmMode);
+        turbines.draw(c, 1, data.revs, data.rpm, label(data.rpmMode.unitRes), data.rightPhase, data.rpmMode);
         drawHeader(c);
         drawConsumption(c);
         drawWheels(c);
@@ -160,18 +205,30 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     }
 
     private void drawHeader(Canvas c) {
-        type.label(c, label(R.string.label_fuel), 89, 26, 12, 118);
-        type.text(c, data.fuel, 78, 63, 29, 75, data.reserve ? ALERT : PAPER, true);
-        type.unit(c, label(R.string.unit_litre), 134, 60, 14, 21);
-        bar(c, 45, 93, 18, data.tank, data.reserve);
-        type.label(c, label(R.string.label_range), 258, 26, 12, 139);
-        type.value(c, data.range, 243, 63, 28, 99);
-        type.unit(c, label(R.string.unit_km), 315, 60, 13, 30);
+        if (visible.contains(Readout.FUEL)) {
+            type.label(c, label(R.string.label_fuel), 89, 26, 12, 118);
+            type.text(c, data.fuel, 78, 63, 29, 75, data.reserve ? ALERT : PAPER, true);
+            type.unit(c, label(R.string.unit_litre), 134, 60, 14, 21);
+            bar(c, 45, 93, 18, data.tank, data.reserve);
+            type.label(c, label(R.string.label_range), 258, 26, 12, 139);
+            type.value(c, data.range, 243, 63, 28, 99);
+            type.unit(c, label(R.string.unit_km), 315, 60, 13, 30);
+        }
+        if (visible.contains(Readout.COOLANT)) {
+            type.label(c, label(R.string.label_coolant_short), 1636, 26, 11.5f, 76);
+            type.text(c, data.water, 1623, 62, 26, 60, data.hotCoolant ? ALERT : PAPER, true);
+            type.unit(c, "°C", 1663, 45, 11, 16);
+            bar(c, 1598, 61, 13, data.cooling, data.hotCoolant);
+        }
+        if (visible.contains(Readout.ATF)) drawOil(c);
+        if (visible.contains(Readout.OUTSIDE)) {
+            type.label(c, label(R.string.label_outside), 1858, 26, 11.5f, 87);
+            type.value(c, data.outside, 1851, 62, 25, 78);
+            type.unit(c, "°C", 1901, 45, 11, 16);
+        }
+    }
 
-        type.label(c, label(R.string.label_coolant_short), 1636, 26, 11.5f, 76);
-        type.text(c, data.water, 1623, 62, 26, 60, data.hotCoolant ? ALERT : PAPER, true);
-        type.unit(c, "°C", 1663, 45, 11, 16);
-        bar(c, 1598, 61, 13, data.cooling, data.hotCoolant);
+    private void drawOil(Canvas c) {
         type.label(c, label(R.string.label_atf_temp), 1741, 26, 11.5f, 87);
         int oilColor;
         switch (data.oilAlert) {
@@ -182,9 +239,6 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         }
         type.text(c, data.oil, 1733, 62, 26, 65, oilColor, true);
         type.unit(c, "°C", 1776, 45, 11, 16);
-        type.label(c, label(R.string.label_outside), 1858, 26, 11.5f, 87);
-        type.value(c, data.outside, 1851, 62, 25, 78);
-        type.unit(c, "°C", 1901, 45, 11, 16);
     }
 
     private void bar(Canvas c, float left, float width, int count, float fraction, boolean alert) {
@@ -201,32 +255,49 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     }
 
     private void drawConsumption(Canvas c) {
-        type.label(c, label(R.string.label_instant), 143, 517, 11, 110);
-        type.value(c, data.instant, 117, 548, 22, 65);
-        type.unit(c, label(data.consumptionUnit), 176, 546, 10.5f, 48);
-        type.label(c, label(R.string.label_average), 143, 589, 11, 110);
-        type.value(c, data.average, 117, 620, 22, 65);
-        type.unit(c, label(R.string.unit_l_per_100km), 176, 618, 10.5f, 48);
+        if (visible.contains(Readout.INSTANT)) {
+            type.label(c, label(R.string.label_instant), 143, 517, 11, 110);
+            type.value(c, data.instant, 117, 548, 22, 65);
+            type.unit(c, label(data.consumptionUnit), 176, 546, 10.5f, 48);
+        }
+        if (visible.contains(Readout.AVERAGE)) {
+            type.label(c, label(R.string.label_average), 143, 589, 11, 110);
+            type.value(c, data.average, 117, 620, 22, 65);
+            type.unit(c, label(R.string.unit_l_per_100km), 176, 618, 10.5f, 48);
+        }
     }
 
     private void drawWheels(Canvas c) {
+        boolean pressure = visible.contains(Readout.PRESSURE);
+        boolean speed = visible.contains(Readout.WHEELS);
+        if (!pressure && !speed) return;
         type.label(c, label(R.string.label_wheels), 1415, 524, 11, 45);
-        type.unit(c, "bar", 1416, 561, 15, 44);
-        type.unit(c, label(R.string.unit_kmh), 1416, 605, 13, 44);
+        if (pressure) type.unit(c, "bar", 1416, 561, 15, 44);
+        if (speed) type.unit(c, label(R.string.unit_kmh), 1416, pressure ? 605 : 561, 13, 44);
         for (int i = 0; i < 4; i++) {
             int x = 1497 + i * 91;
             type.label(c, CORNERS[i], x, 524, 13, 50);
-            type.value(c, data.pressures[i], x, 562, 21, 67);
-            type.text(c, data.wheels[i], x, 603, 18, 67, STEEL, true);
+            if (pressure) type.value(c, data.pressures[i], x, 562, 21, 67);
+            if (speed) type.text(c, data.wheels[i], x, pressure ? 603 : 562,
+                    pressure ? 18 : 21, 67, pressure ? STEEL : PAPER, true);
         }
     }
 
     private void drawSills(Canvas c) {
-        counter(c, 88, R.string.label_odo_short_km, data.odometer);
-        counter(c, 256, R.string.label_day_short_km, data.day);
-        counter(c, 432, R.string.label_trip_short_km, data.trip);
-        type.label(c, label(R.string.label_battery_short_volts), 1403, 668, 10, 39);
-        type.text(c, data.volts, 1403, 702, 22, 42, data.lowVoltage ? ALERT : PAPER, true);
+        if (visible.contains(Readout.ODOMETER)) {
+            counter(c, 88, R.string.label_odo_short_km, data.odometer);
+            counter(c, 256, R.string.label_day_short_km, data.day);
+            counter(c, 432, R.string.label_trip_short_km, data.trip);
+        }
+        if (visible.contains(Readout.VOLTAGE)) {
+            type.label(c, label(R.string.label_battery_short_volts), 1403, 668, 10, 39);
+            type.text(c, data.volts, 1403, 702, 22, 42, data.lowVoltage ? ALERT : PAPER, true);
+        }
+        if (visible.contains(Readout.STEERING)) drawSteering(c);
+        if (visible.contains(Readout.TORQUE)) drawTorque(c);
+    }
+
+    private void drawSteering(Canvas c) {
         type.label(c, label(R.string.label_steering), 1610, 670, 10.5f, 67);
         if (data.angle != 0) {
             int save = c.save();
@@ -242,6 +313,9 @@ public final class AxialClusterView extends View implements ClusterRenderer {
             c.restoreToCount(save);
         }
         type.value(c, data.steering, 1620, 702, 23, 112);
+    }
+
+    private void drawTorque(Canvas c) {
         type.label(c, label(R.string.label_torque_slash_nm), 1802, 670, 10.5f, 127);
         type.value(c, data.torque, 1802, 702, 24, 126);
         metal.setStrokeWidth(1.1f);

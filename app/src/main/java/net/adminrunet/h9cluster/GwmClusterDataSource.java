@@ -726,12 +726,17 @@ public final class GwmClusterDataSource
             speedSource = vehicleSpeed.source();
             Log.i(TAG, "Vehicle speed source=" + speedSource);
         }
+        // A confirmed idle with silent speed publishers can still show fresh ECM2
+        // flow in L/h. Never reinterpret a cached Binder L/100 km value as L/h.
+        boolean stationaryDisplay = speedKph < 0 && StationarySpeedDisplayFallback.runningInPark(
+                now, tboxEngineState, tboxEngineStateUpdatedAtMs,
+                tboxParkStateValid, tboxInPark, tboxParkStateUpdatedAtMs);
         float instantConsumption = selectInstantFuelConsumption(
                 now,
-                speedKph,
+                stationaryDisplay ? 0 : speedKph,
                 fdbusFuelFlowLitersPerHour,
                 fdbusFuelFlowUpdatedAtMs,
-                values[INDEX_INSTANT_FUEL_CONSUMPTION]);
+                stationaryDisplay ? null : values[INDEX_INSTANT_FUEL_CONSUMPTION]);
         RpmSample rpmSample = selectRpmSample(
                 now,
                 fdbusRpm,

@@ -102,9 +102,10 @@ function festive(c,g,rng) {
     dot(x,y,2.1*k,'#ffd763');dot(x,y,1.56*k,'#fffde4');
     if(k>1.17)star(x,y,6*k,'#fff5b07a',4,.13,-13);
   }
-  function garland(right){
+  function garland(right, clean){
     c.save();if(right){c.translate(1920,0);c.scale(-1,1);}
-    hanger(235,163,1.55);hanger(478,127,1);
+    hanger(235,163,1.55);
+    if(!clean)hanger(478,127,1);
     bauble(73,134,30,right?1:0,true);
     bauble(139,100,16,right?0:1);
     bauble(366,72,19,right?1:0,true);

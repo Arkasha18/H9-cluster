@@ -64,6 +64,12 @@ public final class RpmDisplayTest {
                     compact.contains(view.getContext().getString(R.string.unit_rpm_thousands)));
             assertFalse(skin.id, compact.contains(view.getContext().getString(R.string.unit_rpm)));
             assertFalse(skin.id, compact.contains(simple ? "6000" : "2400"));
+            if (!SkinRegistry.CLASSIC.equals(skin.id) && !SkinRegistry.SPORT.equals(skin.id)
+                    && !SkinRegistry.ION_AURORA.equals(skin.id)) {
+                assertTrue(skin.id, full.contains("6000"));
+                assertFalse(skin.id, compact.contains("6000"));
+                assertTrue(skin.id, compact.contains("6"));
+            }
             if (SkinRegistry.ION_AURORA.equals(skin.id)) {
                 assertEquals(2, Collections.frequency(full, "2400"));
                 assertEquals(2, Collections.frequency(compact, "2.4"));

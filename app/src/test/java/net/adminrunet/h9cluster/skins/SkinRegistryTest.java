@@ -103,8 +103,8 @@ public final class SkinRegistryTest {
         assertEquals(SkinRegistry.APEX_SPORT,
                 SkinRegistry.normalize(SkinRegistry.APEX_SPORT));
         assertTrue(definition.hasRenderer());
-        assertFalse(definition.hasSettings());
-        assertTrue(definition.getDefaultSettings().isEmpty());
+        assertTrue(definition.hasSettings());
+        assertTrue(definition.getDefaultSettings().getBoolean(Readout.CLOCK.key, false));
         assertEquals(SkinRegistry.CLASSIC, SkinRegistry.getDefaultId());
     }
 }
