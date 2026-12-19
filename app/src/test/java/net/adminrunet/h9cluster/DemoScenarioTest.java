@@ -161,6 +161,22 @@ public final class DemoScenarioTest {
     }
 
     @Test
+    public void parkedSteeringCannotSpinWheelsOrAdvanceCountersAcrossLoops() {
+        DemoScenario demo = new DemoScenario();
+        ClusterState atRest = demo.snapshot(16_500, 60_000);
+        for (long t = 16_500; t <= 19_500; t += 125) {
+            ClusterState s = demo.snapshot(t, t + 60_000);
+            assertEquals(0f, s.wheelFrontLeftKph, 0f);
+            assertEquals(0f, s.wheelFrontRightKph, 0f);
+            assertEquals(0f, s.wheelRearLeftKph, 0f);
+            assertEquals(0f, s.wheelRearRightKph, 0f);
+            assertEquals(atRest.odometerKm, s.odometerKm, 1e-8);
+            assertEquals(atRest.dayKm, s.dayKm, 0f);
+            assertEquals(atRest.tripKm, s.tripKm, 0f);
+        }
+    }
+
+    @Test
     public void wheelDifferencesStaySmallAndDistanceAdvances() {
         DemoScenario scenario = new DemoScenario();
         ClusterState earlier = scenario.snapshot(5_000L, 6_000L);

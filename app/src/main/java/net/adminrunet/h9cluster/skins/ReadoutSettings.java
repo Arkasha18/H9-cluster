@@ -22,23 +22,32 @@ final class ReadoutSettings implements SkinSettingsProvider {
     private final EnumSet<Readout> items;
     private final int fuelTitle;
     private final int coolantTitle;
+    private final EnumSet<Readout> hiddenByDefault;
 
     private ReadoutSettings(SkinSettingsProvider appearance, EnumSet<Readout> items,
-            int fuelTitle, int coolantTitle) {
+            int fuelTitle, int coolantTitle, Readout... hidden) {
+        this.hiddenByDefault = EnumSet.noneOf(Readout.class);
+        java.util.Collections.addAll(hiddenByDefault, hidden);
         this.appearance = appearance;
         this.items = items;
         this.fuelTitle = fuelTitle;
         this.coolantTitle = coolantTitle;
     }
 
-    static ReadoutSettings full() {
+    static ReadoutSettings graphite() {
         return new ReadoutSettings(null, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD)),
+                R.string.readout_fuel_dial, R.string.readout_coolant,
+                Readout.WHEELS, Readout.AVERAGE, Readout.STEERING, Readout.TORQUE, Readout.DAY);
+    }
+
+    static ReadoutSettings full() {
+        return new ReadoutSettings(null, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD, Readout.DAY)),
                 R.string.readout_fuel_dial, R.string.readout_coolant);
     }
 
     static ReadoutSettings analogue() {
         return new ReadoutSettings(null,
-                EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD, Readout.DATE)),
+                EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD, Readout.DATE, Readout.DAY)),
                 R.string.readout_fuel_digits, R.string.readout_coolant_digits);
     }
 
@@ -51,7 +60,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
 
     static ReadoutSettings horizon(SkinSettingsProvider gauges) {
         return new ReadoutSettings(gauges,
-                EnumSet.complementOf(EnumSet.of(Readout.DATE, Readout.STEERING)),
+                EnumSet.complementOf(EnumSet.of(Readout.DATE, Readout.STEERING, Readout.DAY)),
                 R.string.readout_fuel_dial, R.string.readout_coolant);
     }
 
@@ -64,7 +73,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
         SkinSettings base = appearance == null ? SkinSettings.empty() : appearance.normalize(source);
         SkinSettings.Builder result = base.buildUpon();
         for (Readout item : items) {
-            result.putBoolean(item.key, source.getBoolean(item.key, true));
+            result.putBoolean(item.key, source.getBoolean(item.key, !hiddenByDefault.contains(item)));
         }
         return result.build();
     }
@@ -72,6 +81,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
     private int title(Readout item) {
         if (item == Readout.FUEL) return fuelTitle;
         if (item == Readout.COOLANT) return coolantTitle;
+        if (item == Readout.ODOMETER && items.contains(Readout.DAY)) return R.string.readout_odo_trip;
         return item.title;
     }
 

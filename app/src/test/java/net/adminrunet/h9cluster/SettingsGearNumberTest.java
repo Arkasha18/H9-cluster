@@ -37,7 +37,7 @@ import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowDisplayManager;
 
-/** Integration coverage for the global gear-number checkbox and draft lifecycle. */
+/** Integration coverage for global readout checkboxes and the draft lifecycle. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -52,6 +52,42 @@ public final class SettingsGearNumberTest {
         ShadowDisplayManager.addDisplay("w1920dp-h720dp");
         ShadowDisplayManager.addDisplay("w1920dp-h720dp");
         assertTrue(ClusterLauncher.isClusterDisplayAvailable(context));
+    }
+
+    @Test
+    public void rpmPreviewCanBeSavedAndAnUnsavedChangeCanBeCancelled() throws Exception {
+        ActivityController<SettingsActivity> first =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        try {
+            SettingsActivity activity = first.get();
+            SettingsView view = settingsView(activity);
+            render(view).recycle();
+            assertFalse(snapshot(activity).rpmInThousands);
+            tap(view, 220, 339);
+            Intent preview = shadowOf(activity).getNextStartedActivity();
+            assertTrue(resolvePreview(preview).rpmInThousands);
+            assertFalse(SkinPreferences.isRpmInThousands(activity));
+            assertTrue(snapshot(activity).gearNumberVisible);
+            tap(view, 600, 392);
+            assertTrue(SkinPreferences.isRpmInThousands(activity));
+            assertTrue(resolvePreview(shadowOf(activity).getNextStartedActivity()).rpmInThousands);
+        } finally {
+            first.pause().stop().destroy();
+        }
+        ActivityController<SettingsActivity> reopened =
+                Robolectric.buildActivity(SettingsActivity.class).setup();
+        try {
+            SettingsActivity activity = reopened.get();
+            SettingsView view = settingsView(activity);
+            render(view).recycle();
+            assertTrue(snapshot(activity).rpmInThousands);
+            tap(view, 220, 339);
+            assertFalse(resolvePreview(shadowOf(activity).getNextStartedActivity()).rpmInThousands);
+            activity.onBackPressed();
+            assertTrue(resolvePreview(shadowOf(activity).getNextStartedActivity()).rpmInThousands);
+        } finally {
+            reopened.pause().stop().destroy();
+        }
     }
 
     @Test

@@ -29,6 +29,7 @@ import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
@@ -90,6 +91,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     private RpmReadoutStabilizer rpmReadout = new RpmReadoutStabilizer();
     private ClusterState state;
     private boolean gearNumberVisible = true, rpmInitialized, recordBounds;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private float indicatedSpeed = Float.NaN, displayedRpm = Float.NaN;
     private float liquidFuel = Float.NaN, liquidCoolant = Float.NaN, cellVoltage = Float.NaN;
     private int rpmDigits = -1;
@@ -144,6 +146,13 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         setLayerType(LAYER_TYPE_HARDWARE, null);
         setContentDescription(getContext().getString(R.string.label_porcelain_content_description));
         updateReadouts();
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        values.put("rpm", rpmMode.digits(rpmDigits));
+        invalidate();
     }
 
     @Override public void setGearNumberVisible(boolean visible) { gearNumberVisible = visible; invalidate(); }
@@ -222,7 +231,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         text(c,"speedKph",values.get("speedKph"),355,318,128,260,DARK,display);
         text(c,"speedUnit",getContext().getString(R.string.unit_kmh),355,348,26,110,DARK,caption);
         text(c,"rpm",values.get("rpm"),1595,450,118,326,DARK,display);
-        text(c,"rpmUnit",getContext().getString(R.string.unit_rpm),1595,482,26,140,DARK,caption);
+        text(c,"rpmUnit",getContext().getString(rpmMode.unitRes),1595,482,26,178,DARK,caption);
         if (visible.contains(Readout.ODOMETER)) {
             for(int i=0;i<3;i++) {
                 float y=419+i*29;
@@ -264,7 +273,14 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
             label(c,getContext().getString(R.string.unit_l_per_100km),86,708,18,100);
         }
         for(float[] label:LEFT_LABELS) text(c,recordBounds?"speedScale"+(int)label[0]:null,Integer.toString((int)label[0]),leftX(label[1]),leftY(label[2]),30,70,WHITE,numeric);
-        for(float[] label:RIGHT_LABELS) text(c,recordBounds?"rpmScale"+(int)label[0]:null,Integer.toString((int)label[0]),label[1],label[2],30,50,WHITE,numeric);
+        for (float[] label : RIGHT_LABELS) {
+            int step = (int) label[0];
+            boolean full = rpmMode == RpmDisplayMode.FULL;
+            float x = label[1] - (full && step == 4 ? 21 : full && step == 2 ? 10 : 0);
+            float y = label[2] - (full && step == 2 ? 30 : 0);
+            text(c, recordBounds ? "rpmScale" + step : null, rpmMode.scaleLabel(step * 1000),
+                    x, y, full ? 21 : 30, 50, WHITE, numeric);
+        }
     }
 
     private void prepareScaleTrack(boolean rpm) {
@@ -432,7 +448,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     private void updateReadouts() {
         indicatedSpeed=state!=null && state.speedKph>=0?Math.round(speedMode.indicatedKph(state.speedKph)):Float.NaN;
         values.put("speedKph",Float.isFinite(indicatedSpeed)?Integer.toString(Math.round(indicatedSpeed)):DASH);
-        values.put("rpm",rpmDigits<0?DASH:Integer.toString(rpmDigits));
+        values.put("rpm",rpmMode.digits(rpmDigits));
         values.put("currentGear",state==null?"":currentGearLabel(state.gearSelector,state.currentGear));
         values.put("fuelLiters",state!=null && validNonnegative(state.fuelLiters)?whole(state.fuelLiters):DASH);
         values.put("rangeKm",state!=null && state.rangeKm>=0?Integer.toString(state.rangeKm):DASH);
@@ -458,7 +474,12 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         float target=state.rpm;
         if(!rpmInitialized||now<lastRpmFrameMs){displayedRpm=target;rpmInitialized=true;}
         else {long dt=Math.min(100,now-lastRpmFrameMs);float tau=target<displayedRpm-350?100:140;displayedRpm+=(target-displayedRpm)*(1-(float)Math.exp(-dt/tau));if(Math.abs(target-displayedRpm)<1)displayedRpm=target;}
-        lastRpmFrameMs=now;rpmDigits=rpmReadout.update(displayedRpm,now);values.put("rpm",Integer.toString(rpmDigits));
+        lastRpmFrameMs = now;
+        int next = rpmReadout.update(displayedRpm, now);
+        if (next != rpmDigits) {
+            rpmDigits = next;
+            values.put("rpm", rpmMode.digits(next));
+        }
     }
 
     String displayedValue(String source) {

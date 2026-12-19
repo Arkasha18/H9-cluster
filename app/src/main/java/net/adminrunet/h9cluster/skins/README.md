@@ -13,6 +13,8 @@ Each skin owns its complete rendering code and design assets:
 | APEX SPORT | `apexsport/ApexSportClusterView.java` | `assets/dashboard/skins/apexsport/` |
 | Porcelain Fluid | `porcelainfluid/PorcelainFluidClusterView.java` | `assets/dashboard/skins/porcelainfluid/` |
 | Рождественская ночь | `christmasnight/ChristmasNightClusterView.java` | `assets/dashboard/skins/christmasnight/` |
+| Аксиал | `axial/AxialClusterView.java` | `assets/dashboard/skins/axial/` |
+| Аксиал · Графит | `axial/GraphiteClusterView.java` | `assets/dashboard/skins/axial/graphite/` |
 | Stock | none, the factory is `null` | Nothing is drawn |
 
 All renderers receive the same immutable `ClusterState` through the shared
@@ -27,6 +29,22 @@ separates strict lower-left reservations from factory fields that permit a
 decorative underlay. This does not relax any existing skin's stricter tests.
 Keep the original calibrated PNG intact; document and test any derived edge
 treatment. Validate foreground alpha separately from the full composition.
+
+## Axial
+
+The [material exporter and renderer notes](../../../../../../../../tools/assets/axial/README_RU.md)
+describe the circular dials, moving bearings, drum profiles and calibration.
+`AxialDrive` translates readings into independent shaft positions. `AxialMechanics`
+uses the corresponding mesh poses from `mechanics.png` and projects moving
+highlights under the fixed typography. Regenerate the atlas and its JSON
+layout together. Only the Demo variant overlays the simulated map and factory
+indicators.
+
+Graphite is a separate choice with its own preferences. It shares the Axial
+readout formatter, map gradient and fonts. Run `node tools/assets/axial/graphite.cjs`
+to rebuild its four text-free materials. The Android renderer rotates the blades
+continuously and blends lighting samples under fixed numerals. Speed drives the
+left rotor. Engine RPM drives the right rotor in every selector position.
 
 ## Christmas Night
 

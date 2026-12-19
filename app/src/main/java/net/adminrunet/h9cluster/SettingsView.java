@@ -3,6 +3,7 @@ package net.adminrunet.h9cluster;
 import net.adminrunet.h9cluster.skins.SkinRegistry;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SkinSettingsProvider;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import android.annotation.SuppressLint;
@@ -144,7 +145,7 @@ public final class SettingsView extends View {
         drawSkinSelector(canvas);
         drawSpeedControl(canvas);
         drawFuelControl(canvas);
-        drawGearControl(canvas);
+        drawReadoutControls(canvas);
 
         boolean configurable = selectedDefinition().hasSettings();
         if (configurable) {
@@ -492,46 +493,59 @@ public final class SettingsView extends View {
     }
 
     private void drawFuelControl(Canvas canvas) {
-        drawLeftText(canvas, getContext().getString(R.string.settings_tank_size), 140.0f,
-                SettingsFuelControl.TEXT_BASELINE, 15.0f, COLOR_MUTED, false);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(COLOR_ACCENT);
         canvas.drawRoundRect(
                 SettingsFuelControl.LEFT, SettingsFuelControl.TOP,
                 SettingsFuelControl.RIGHT, SettingsFuelControl.BOTTOM,
                 12.0f, 12.0f, paint);
+        drawCenteredText(canvas, getContext().getString(R.string.settings_tank_size),
+                SettingsFuelControl.centerX(), 334.0f, 13.0f, Color.BLACK, false);
         drawCenteredText(
                 canvas,
                 getContext().getString(R.string.settings_tank_change,
                         session.snapshot().fuelTankCapacityLiters),
                 SettingsFuelControl.centerX(),
                 SettingsFuelControl.TEXT_BASELINE,
-                17.0f,
+                15.0f,
                 Color.BLACK,
                 true);
     }
 
-    private void drawGearControl(Canvas canvas) {
-        boolean visible = session.snapshot().gearNumberVisible;
+    private String rpmExample(boolean enabled) {
+        RpmDisplayMode mode = RpmDisplayMode.fromThousands(enabled);
+        return mode.digits(1200) + " " + getContext().getString(mode.unitRes);
+    }
+
+    private void drawReadoutControls(Canvas canvas) {
+        SkinSettingsSession.Snapshot draft = session.snapshot();
+        drawCheckbox(canvas, SettingsFuelControl.TOP, SettingsFuelControl.BOTTOM,
+                draft.rpmInThousands, getContext().getString(R.string.settings_rpm_thousands),
+                rpmExample(draft.rpmInThousands));
+        drawCheckbox(canvas, SettingsGearControl.TOP, SettingsGearControl.BOTTOM,
+                draft.gearNumberVisible, getContext().getString(R.string.settings_gear_number),
+                getContext().getString(R.string.settings_gear_in_theme));
+    }
+
+    private void drawCheckbox(Canvas canvas, float top, float bottom, boolean checked,
+            String title, String subtitle) {
+        float center = (top + bottom) * 0.5f;
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(COLOR_CARD_SELECTED);
-        canvas.drawRoundRect(SettingsGearControl.LEFT, SettingsGearControl.TOP,
-                SettingsGearControl.RIGHT, SettingsGearControl.BOTTOM,
+        canvas.drawRoundRect(SettingsGearControl.LEFT, top, SettingsGearControl.RIGHT, bottom,
                 12.0f, 12.0f, paint);
-        paint.setStyle(visible ? Paint.Style.FILL : Paint.Style.STROKE);
+        paint.setStyle(checked ? Paint.Style.FILL : Paint.Style.STROKE);
         paint.setStrokeWidth(2.0f);
-        paint.setColor(visible ? COLOR_ACCENT : COLOR_MUTED);
-        canvas.drawRoundRect(123.0f, 380.0f, 147.0f, 404.0f, 4.0f, 4.0f, paint);
-        if (visible) {
+        paint.setColor(checked ? COLOR_ACCENT : COLOR_MUTED);
+        canvas.drawRoundRect(123, center - 12, 147, center + 12, 4, 4, paint);
+        if (checked) {
             paint.setColor(Color.BLACK);
             paint.setStrokeWidth(2.5f);
-            canvas.drawLine(128.0f, 392.0f, 133.0f, 397.0f, paint);
-            canvas.drawLine(133.0f, 397.0f, 142.0f, 386.0f, paint);
+            canvas.drawLine(128, center, 133, center + 5, paint);
+            canvas.drawLine(133, center + 5, 142, center - 6, paint);
         }
-        drawLeftText(canvas, getContext().getString(R.string.settings_gear_number), 158.0f, 389.0f,
-                15.0f, COLOR_TEXT, true);
-        drawLeftText(canvas, getContext().getString(R.string.settings_gear_in_theme), 158.0f, 407.0f,
-                13.0f, COLOR_MUTED, false);
+        drawLeftText(canvas, title, 158, center - 3, 15, COLOR_TEXT, true);
+        drawLeftText(canvas, subtitle, 158, center + 15, 13, COLOR_MUTED, false);
     }
 
     @Override
@@ -557,6 +571,15 @@ public final class SettingsView extends View {
         int speedSegment = SettingsSpeedControl.segmentAt(x, y);
         if (speedSegment >= 0) {
             selectSpeedDisplayMode(SPEED_MODES[speedSegment]);
+            return true;
+        }
+        if (x >= SettingsGearControl.LEFT && x <= SettingsGearControl.RIGHT
+                && y >= SettingsFuelControl.TOP && y <= SettingsFuelControl.BOTTOM) {
+            boolean enabled = !session.snapshot().rpmInThousands;
+            session.setRpmInThousands(enabled);
+            status = rpmExample(enabled);
+            listener.onDraftChanged(session.snapshot());
+            invalidate();
             return true;
         }
         if (SettingsFuelControl.contains(x, y)) {

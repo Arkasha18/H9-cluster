@@ -3,6 +3,8 @@ package net.adminrunet.h9cluster.skins;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.skins.apexsport.ApexSportClusterView;
+import net.adminrunet.h9cluster.skins.axial.AxialClusterView;
+import net.adminrunet.h9cluster.skins.axial.GraphiteClusterView;
 import net.adminrunet.h9cluster.skins.christmasnight.ChristmasNightClusterView;
 import net.adminrunet.h9cluster.skins.porcelainfluid.PorcelainFluidClusterView;
 import net.adminrunet.h9cluster.skins.classic.ClassicClusterView;
@@ -35,6 +37,8 @@ public final class SkinRegistry {
     public static final String APEX_SPORT = "apexsport";
     public static final String PORCELAIN_FLUID = "porcelainfluid";
     public static final String CHRISTMAS_NIGHT = "christmasnight";
+    public static final String AXIAL = "axial";
+    public static final String AXIAL_GRAPHITE = "axialgraphite";
 
     private interface RendererFactory {
         View create(
@@ -182,6 +186,18 @@ public final class SkinRegistry {
                 R.string.skin_christmas_night_description,
                 ChristmasNightClusterView::new,
                 ReadoutSettings.full()),
+        new Definition(
+                AXIAL,
+                R.string.skin_axial_title,
+                R.string.skin_axial_description,
+                AxialClusterView::new,
+                ReadoutSettings.full()),
+        new Definition(
+                AXIAL_GRAPHITE,
+                R.string.skin_graphite_title,
+                R.string.skin_graphite_description,
+                GraphiteClusterView::new,
+                ReadoutSettings.graphite()),
         new Definition(
                 STOCK,
                 R.string.skin_stock_title,

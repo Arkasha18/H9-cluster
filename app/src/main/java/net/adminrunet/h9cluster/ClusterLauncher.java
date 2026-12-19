@@ -105,6 +105,7 @@ public final class ClusterLauncher {
             intent.putExtra(
                     PreviewActivity.EXTRA_DRAFT_GEAR_NUMBER_VISIBLE,
                     draft.gearNumberVisible);
+            intent.putExtra(PreviewActivity.EXTRA_DRAFT_RPM_THOUSANDS, draft.rpmInThousands);
         }
         intent.putExtra(PreviewActivity.EXTRA_USER_REQUESTED, userRequested);
         intent.putExtra(

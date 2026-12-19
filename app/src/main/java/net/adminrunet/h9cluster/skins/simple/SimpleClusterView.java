@@ -23,6 +23,7 @@ import net.adminrunet.h9cluster.PredictiveMotionFilter;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
@@ -34,6 +35,7 @@ public final class SimpleClusterView extends View
         implements ClusterRenderer {
     private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
     private final Paint bitmapPaint = new Paint(
@@ -129,6 +131,12 @@ public final class SimpleClusterView extends View
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         progressPaint.setStyle(Paint.Style.STROKE);
         progressPaint.setStrokeCap(Paint.Cap.BUTT);
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        invalidate();
     }
 
     @Override
@@ -479,24 +487,22 @@ public final class SimpleClusterView extends View
                     SimpleLayout.MAIN_SCALE_LABEL_OFFSET);
         }
         int rpmSteps = SimpleLayout.majorTickIntervals(true);
+        boolean full = rpmMode == RpmDisplayMode.FULL;
+        if (full) textPaint.setTextSize(21.0f);
         for (int index = 0; index <= rpmSteps; index++) {
             drawScaleText(
                     canvas,
-                    Integer.toString(index),
+                    rpmMode.scaleLabel(index * 1000),
                     (float) index / rpmSteps,
                     true,
-                    SimpleLayout.MAIN_SCALE_LABEL_OFFSET);
+                    full ? 72.0f : SimpleLayout.MAIN_SCALE_LABEL_OFFSET);
         }
 
+        configureText(dataTypeface, SimpleLayout.SCALE_UNIT_TEXT_SIZE, Paint.Align.CENTER,
+                SimpleLayout.SCALE_UNIT_COLOR, true);
+        drawScaleText(canvas, getContext().getString(rpmMode.unitRes), 4.0f / rpmSteps, true, 105);
         if (SimpleLayout.DRAW_SCALE_UNITS) {
-            configureText(
-                    dataTypeface,
-                    SimpleLayout.SCALE_UNIT_TEXT_SIZE,
-                    Paint.Align.CENTER,
-                    SimpleLayout.SCALE_UNIT_COLOR,
-                    true);
             drawScaleText(canvas, "km/h", 0.90f, false, 98.0f);
-            drawScaleText(canvas, "×1000 rpm", 0.90f, true, 98.0f);
         }
     }
 

@@ -13,6 +13,7 @@ public final class SkinPreferences {
     private static final String KEY_SPEED_DISPLAY_MODE = "speed_display_mode";
     private static final String KEY_FUEL_TANK_CAPACITY = "fuel_tank_capacity_liters";
     private static final String KEY_GEAR_NUMBER_VISIBLE = "gear_number_visible";
+    private static final String KEY_RPM_IN_THOUSANDS = "rpm_in_thousands";
 
     private SkinPreferences() {
     }
@@ -61,6 +62,18 @@ public final class SkinPreferences {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(KEY_GEAR_NUMBER_VISIBLE, visible)
+                .apply();
+    }
+
+    public static boolean isRpmInThousands(Context context) {
+        return context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_RPM_IN_THOUSANDS, false);
+    }
+
+    public static void setRpmInThousands(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_RPM_IN_THOUSANDS, enabled)
                 .apply();
     }
 

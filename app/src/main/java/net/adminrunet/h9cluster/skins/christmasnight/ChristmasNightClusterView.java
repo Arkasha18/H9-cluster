@@ -14,7 +14,6 @@ import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.util.SparseArray;
 import android.view.View;
@@ -25,6 +24,7 @@ import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
@@ -150,6 +150,12 @@ public final class ChristmasNightClusterView extends View implements ClusterRend
         }
     }
 
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        readings.setRpmMode(RpmDisplayMode.fromThousands(enabled));
+        invalidate();
+    }
+
     @Override public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -197,13 +203,13 @@ public final class ChristmasNightClusterView extends View implements ClusterRend
         if (visible.contains(Readout.WIFI)) wifi.draw(c, wifiPaint, 882, 43, now);
         if (gearNumberVisible) type.text(c, readings.gear, 1000, 63, 44, 36, IVORY, type.gear);
 
-        gauges.dial(c, false, readings.indicatedKph);
-        gauges.dial(c, true, readings.animatedRpm);
+        gauges.dial(c, false, readings.indicatedKph, readings.rpmMode);
+        gauges.dial(c, true, readings.animatedRpm, readings.rpmMode);
         type.text(c, readings.speed, 235, 353, 103, 153, IVORY, type.display);
         type.unit(c, label(R.string.unit_kmh), 235, 380, 21);
-        type.text(c, "×1000", 1685, 280, 14, 58, GOLD, Typeface.DEFAULT);
         type.text(c, readings.rpm, 1685, 349, 75, 155, IVORY, type.display);
-        type.unit(c, label(R.string.unit_rpm), 1685, 378, 20);
+        type.text(c, label(readings.rpmMode.unitRes), 1685, 378, 20, 144,
+                ChristmasTypography.ICE, type.label);
 
         drawPendants(c);
         drawConsumptionAndWheels(c);

@@ -22,6 +22,7 @@ import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.ClusterHeader;
 import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
 import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
@@ -34,6 +35,7 @@ import java.util.Locale;
 public final class SportClusterView extends View implements ClusterRenderer {
     private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
     private static final float MAIN_SPEED_CENTER_X = 317.0f;
@@ -84,6 +86,10 @@ public final class SportClusterView extends View implements ClusterRenderer {
 
     private final Bitmap calibratedEdgeBackground;
     private final Bitmap staticBackground;
+    // The original artwork includes a fixed 1/min X1000 caption. Use the adjacent
+    // unlettered strip of this layer so the live unit can follow the value.
+    private final Rect rpmCaption = new Rect(1348, 199, 1458, 220);
+    private final Rect dialTexture = new Rect(1348, 221, 1458, 242);
     private final Bitmap staticScaleOverlay;
     private final Bitmap tyreCar;
     private final Bitmap mainNeedle;
@@ -144,6 +150,12 @@ public final class SportClusterView extends View implements ClusterRenderer {
     }
 
     @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        invalidate();
+    }
+
+    @Override
     public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -198,11 +210,15 @@ public final class SportClusterView extends View implements ClusterRenderer {
                 (Rect) null,
                 logicalBounds,
                 bitmapPaint);
+        int beforeCaption = canvas.save();
+        canvas.clipOutRect(rpmCaption);
         canvas.drawBitmap(
                 staticBackground,
                 (Rect) null,
                 logicalBounds,
                 bitmapPaint);
+        canvas.restoreToCount(beforeCaption);
+        canvas.drawBitmap(staticBackground, dialTexture, rpmCaption, bitmapPaint);
         canvas.drawBitmap(
                 staticScaleOverlay,
                 (Rect) null,
@@ -374,15 +390,16 @@ public final class SportClusterView extends View implements ClusterRenderer {
                 0xFFF7F7F5, true, -0.10f);
         drawFittedText(
                 canvas,
-                String.format(Locale.US, "%.1f", displayedRpm / 1000.0f),
+                rpmMode.digits(targetState.rpm < 0 ? -1 : Math.round(displayedRpm)),
                 1581.0f,
                 435.0f,
                 178.0f,
                 112.0f,
-                92.0f);
+                64.0f);
 
         configureText(dataTypeface, 20.0f, Paint.Align.CENTER, 0xFFC8CDD1, false, 0.0f);
         canvas.drawText("km/h", MAIN_SPEED_CENTER_X, 496.0f, textPaint);
+        canvas.drawText(getContext().getString(rpmMode.unitRes), 1581.0f, 496.0f, textPaint);
 
         if (visible.contains(Readout.FUEL)) {
             // Keep the fuel values inside the user-supplied grey insert and clear

@@ -41,6 +41,7 @@ public final class SettingsLanguageDraftTest {
         try {
             SkinSettingsSession session = session(first.get());
             session.setGearNumberVisible(false);
+            session.setRpmInThousands(true);
             session.selectFuelTankCapacity(65);
             session.updateSettings(session.snapshot().settings.buildUpon()
                     .putBoolean(Readout.GEAR_CARD.key, false).build());
@@ -57,6 +58,7 @@ public final class SettingsLanguageDraftTest {
         try {
             SkinSettingsSession.Snapshot draft = session(second.get()).snapshot();
             assertFalse(draft.gearNumberVisible);
+            assertTrue(draft.rpmInThousands);
             assertEquals(65, draft.fuelTankCapacityLiters);
             assertEquals(SkinRegistry.SIMPLE, draft.skinId);
             assertFalse(draft.settings.getBoolean(Readout.PRESSURE.key, true));
@@ -65,6 +67,7 @@ public final class SettingsLanguageDraftTest {
             assertTrue(SkinSettingsStore.load(second.get(), SkinRegistry.HORIZON)
                     .getBoolean(Readout.GEAR_CARD.key, false));
             Context context = RuntimeEnvironment.getApplication();
+            assertFalse(SkinPreferences.isRpmInThousands(context));
             assertTrue("Nothing was saved to preferences",
                     SkinPreferences.isGearNumberVisible(context));
         } finally {

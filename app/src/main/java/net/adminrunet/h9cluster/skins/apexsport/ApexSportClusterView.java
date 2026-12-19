@@ -23,6 +23,7 @@ import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
@@ -39,6 +40,7 @@ import java.util.function.LongSupplier;
 public final class ApexSportClusterView extends View implements ClusterRenderer {
     private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final String ASSETS = "dashboard/skins/apexsport/";
     private static final String DASH = "—";
     private static final int WHITE = 0xFFF1F4F5;
@@ -119,6 +121,13 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
     }
 
     @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        values.put("rpm", rpmMode.digits(rpmDigits));
+        invalidate();
+    }
+
+    @Override
     public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -182,8 +191,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             radialLine(canvas, cx, 330, major ? 109 : 115, 121, angle, color, major ? 2 : 1);
             if (major) {
                 float[] at = scalePoint(cx, 330, tachometer ? 91 : 97, angle);
-                // The rim and the central readout both use actual revolutions per minute.
-                text(canvas, Integer.toString(value),
+                text(canvas, tachometer ? rpmMode.scaleLabel(value) : Integer.toString(value),
                         at[0], at[1] + (tachometer ? 5 : 7), tachometer ? 16 : 22, tachometer ? 33 : 48,
                         tachometer && value >= 6000 ? RED : WHITE, numeric);
             }
@@ -208,7 +216,8 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         }
         if (!tachometer) label(canvas, "APEX", cx, 427, 13, 100);
         label(canvas, tachometer ? getContext().getString(R.string.label_rpm) : getContext().getString(R.string.label_speed), cx, 285, 14, 120);
-        label(canvas, tachometer ? getContext().getString(R.string.unit_rpm) : getContext().getString(R.string.unit_kmh), cx, 377, 16, 100);
+        label(canvas, getContext().getString(tachometer ? rpmMode.unitRes : R.string.unit_kmh),
+                cx, 377, 16, 132);
         if (tachometer) value(canvas, "rpm", cx, 346, 73, 126, WHITE);
         else value(canvas, "speedKph", cx, 349, 93, 208, WHITE);
     }
@@ -385,7 +394,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
                 ? Math.round(speedDisplayMode.indicatedKph(state.speedKph)) : Float.NaN;
         values.put("speedKph", Float.isFinite(indicatedSpeed) ? Integer.toString(Math.round(indicatedSpeed)) : DASH);
         values.put("currentGear", state == null ? "" : currentGearLabel(state.gearSelector, state.currentGear));
-        values.put("rpm", rpmDigits < 0 ? DASH : Integer.toString(rpmDigits));
+        values.put("rpm", rpmMode.digits(rpmDigits));
         values.put("fuelLiters", state != null && validNonnegative(state.fuelLiters) ? whole(state.fuelLiters) : DASH);
         values.put("rangeKm", state != null && state.rangeKm >= 0 ? Integer.toString(state.rangeKm) : DASH);
         values.put("coolantC", state != null && validCoolant(state.coolantC) ? Integer.toString(state.coolantC) : DASH);
@@ -438,7 +447,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         int next = rpmReadout.update(displayedRpm, nowMs);
         if (next != rpmDigits) {
             rpmDigits = next;
-            values.put("rpm", Integer.toString(next));
+            values.put("rpm", rpmMode.digits(next));
         }
         return Math.abs(target - displayedRpm) >= 1 || rpmReadout.needsUpdate(displayedRpm);
     }

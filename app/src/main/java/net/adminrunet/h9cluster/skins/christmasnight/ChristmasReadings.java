@@ -5,6 +5,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import java.math.RoundingMode;
@@ -28,6 +29,7 @@ final class ChristmasReadings {
     private ClusterState source;
     private long lastFrame;
     private int rpmNumber = -1;
+    RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private String atfText = DASH;
 
     String speed = DASH, rpm = DASH, gear = "";
@@ -136,8 +138,13 @@ final class ChristmasReadings {
         int next = stabilizer.update(animatedRpm, now);
         if (next != rpmNumber) {
             rpmNumber = next;
-            rpm = Integer.toString(next);
+            rpm = rpmMode.digits(next);
         }
         return animatedRpm != target || stabilizer.needsUpdate(animatedRpm);
+    }
+
+    void setRpmMode(RpmDisplayMode mode) {
+        rpmMode = mode;
+        rpm = mode.digits(rpmNumber);
     }
 }
