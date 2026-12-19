@@ -10,6 +10,7 @@ import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.ClusterHeader;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import android.content.Context;
@@ -30,6 +31,7 @@ import java.util.Locale;
 /** ION AURORA spacecraft cockpit with two animated cylindrical rolling tapes. */
 public final class IonAuroraClusterView extends View implements ClusterRenderer {
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
     private static final float TAPE_OFFSET_Y = 0.0f;
@@ -186,6 +188,14 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     }
 
     @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        rpmGauge.setRpmMode(rpmMode);
+        cachedRpmText = rpmMode.digits(cachedRpm);
+        invalidate();
+    }
+
+    @Override
     public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -252,6 +262,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         rpmGauge.drawFixedIndex(canvas, glow, indexReveal);
         canvas.restoreToCount(tapeSave);
         drawMainValues(canvas, valuesReveal);
+        drawMainUnits(canvas);
         drawTelemetry(canvas, frameAtMs, valuesReveal);
         header.draw(canvas, frameAtMs, System.currentTimeMillis());
         drawCurrentGear(canvas, valuesReveal);
@@ -345,10 +356,10 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
             cachedSpeed = speed;
             cachedSpeedText = speed < 0 ? "—" : Integer.toString(speed);
         }
-        int rpm = rpmReadout.update(displayedRpm, nowMs);
+        int rpm = targetState.rpm < 0 ? -1 : rpmReadout.update(displayedRpm, nowMs);
         if (rpm != cachedRpm) {
             cachedRpm = rpm;
-            cachedRpmText = Integer.toString(rpm);
+            cachedRpmText = rpmMode.digits(rpm);
         }
     }
 
@@ -356,6 +367,13 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         // Keep the complete 10px glow clear of the upper frame and the unit row below.
         drawGlowingValue(canvas, cachedSpeedText, 320, 329, 112, 290, COLOR_CYAN, reveal);
         drawGlowingValue(canvas, cachedRpmText, 1600, 329, 112, 340, COLOR_VIOLET, reveal);
+    }
+
+    private void drawMainUnits(Canvas canvas) {
+        label(canvas, getContext().getString(R.string.unit_kmh), 320, 388,
+                Paint.Align.CENTER, COLOR_MUTED, 24, 1);
+        label(canvas, getContext().getString(rpmMode.unitRes), 1600, 388,
+                Paint.Align.CENTER, COLOR_MUTED, 24, 1);
     }
 
     private void drawCurrentGear(Canvas canvas, float reveal) {
@@ -515,8 +533,6 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         label(canvas, "FR", 1537, 235, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RL", 1382, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
         label(canvas, "RR", 1537, 267, Paint.Align.LEFT, COLOR_MUTED, 18, 1);
-        label(canvas, getContext().getString(R.string.unit_kmh), 320, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
-        label(canvas, getContext().getString(R.string.unit_rpm), 1600, 388, Paint.Align.CENTER, COLOR_MUTED, 24, 1);
 
         label(canvas, getContext().getString(R.string.label_instant), 158, 418, Paint.Align.CENTER, COLOR_CYAN, 17, 1);
         label(canvas, getContext().getString(R.string.label_average), 310, 418, Paint.Align.CENTER, COLOR_CYAN, 18, 1);

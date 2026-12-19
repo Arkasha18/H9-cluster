@@ -12,7 +12,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
-import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.util.SparseArray;
 import android.view.View;
@@ -22,6 +21,7 @@ import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
@@ -97,6 +97,12 @@ public final class ChristmasNightClusterView extends View implements ClusterRend
         }
     }
 
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        readings.setRpmMode(RpmDisplayMode.fromThousands(enabled));
+        invalidate();
+    }
+
     @Override public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -148,9 +154,9 @@ public final class ChristmasNightClusterView extends View implements ClusterRend
         gauges.dial(c, true, readings.animatedRpm);
         type.text(c, readings.speed, 235, 353, 103, 153, IVORY, type.display);
         type.unit(c, label(R.string.unit_kmh), 235, 380, 21);
-        type.text(c, "×1000", 1685, 280, 14, 58, GOLD, Typeface.DEFAULT);
         type.text(c, readings.rpm, 1685, 349, 75, 155, IVORY, type.display);
-        type.unit(c, label(R.string.unit_rpm), 1685, 378, 20);
+        type.text(c, label(readings.rpmMode.unitRes), 1685, 378, 20, 144,
+                ChristmasTypography.ICE, type.label);
 
         drawPendants(c);
         drawConsumptionAndWheels(c);

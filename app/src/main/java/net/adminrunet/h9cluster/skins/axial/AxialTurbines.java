@@ -98,10 +98,8 @@ final class AxialTurbines {
                     tach ? 14.5f : 13f, tach ? 14 : i >= 5 ? 21 : 24, color, true);
         }
         type.value(c, digits, x, tach ? 350 : 353, tach ? 34 : 40, tach ? 97 : 100);
-        type.label(c, units, x, 368, 12, 72);
-        if (tach) {
-            type.unit(c, "×1000", x, 307, 7.5f, 44);
-        } else {
+        type.label(c, units, x, 368, 12, tach ? 86 : 72);
+        if (!tach) {
             paint.setStyle(Paint.Style.FILL);
             for (int k = 0; k < 3; k++) {
                 paint.setColor(k == 0 ? 0xfff5f8ff : k == 1 ? 0xffeb793a : 0xffff4c19);

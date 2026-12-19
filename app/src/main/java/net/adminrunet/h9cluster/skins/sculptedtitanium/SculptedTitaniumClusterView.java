@@ -21,6 +21,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
@@ -31,6 +32,7 @@ import java.util.Locale;
 /** Approved titanium artwork with independently rendered, live 1920x720 readouts. */
 public final class SculptedTitaniumClusterView extends View implements ClusterRenderer {
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final int WHITE = 0xFFF0EEE7;
     private static final int MUTED = 0xFFA4B0B5;
     private static final int AMBER = 0xFFFFB153;
@@ -54,7 +56,8 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
     private final WifiIndicator wifi;
     private final TransmissionTemperatureAlert atfAlert = new TransmissionTemperatureAlert();
     private ClusterState state = ClusterState.empty();
-    private String speed, rpm, gear, outside, instant, average, instantUnit;
+    private String speed, gear, outside, instant, average, instantUnit;
+    private String rpm = "—";
     private String range, fuel, odometer, day, trip, coolant, voltage, steering, torque;
     private final String[] pressures = new String[4];
     private final String[] wheels = new String[4];
@@ -88,6 +91,13 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         wifi = new WifiIndicator(context);
         staticBase = buildStaticBase(context);
         updateReadouts();
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        rpm = rpmMode.digits(rpmDigits);
+        invalidate();
     }
 
     @Override
@@ -138,12 +148,13 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
             if (Math.abs(target - displayedRpm) < 1) displayedRpm = target;
         }
         lastRpmFrameMs = nowMs;
-        int value = rpmReadout.update(displayedRpm, nowMs);
+        int value = state.rpm < 0 ? -1 : rpmReadout.update(displayedRpm, nowMs);
         if (value != rpmDigits) {
             rpmDigits = value;
-            rpm = Integer.toString(value);
+            rpm = rpmMode.digits(value);
         }
-        return Math.abs(target - displayedRpm) >= 1 || rpmReadout.needsUpdate(displayedRpm);
+        return state.rpm >= 0
+                && (Math.abs(target - displayedRpm) >= 1 || rpmReadout.needsUpdate(displayedRpm));
     }
 
     private void drawHeader(Canvas canvas, long now) {
@@ -166,7 +177,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
         text(canvas, speed, 334, 349, 70, 250, Paint.Align.CENTER, WHITE, true);
         text(canvas, rpm, 1586, 349, 70, 280, Paint.Align.CENTER, WHITE, true);
         label(canvas, getContext().getString(R.string.unit_kmh), 334, 363, 13, 70);
-        label(canvas, getContext().getString(R.string.unit_rpm), 1586, 363, 13, 90);
+        label(canvas, getContext().getString(rpmMode.unitRes), 1586, 363, 13, 112);
         label(canvas, getContext().getString(R.string.label_speed), 178, 325, 12, 85);
         label(canvas, getContext().getString(R.string.label_rpm), 1752, 325, 12, 80);
     }

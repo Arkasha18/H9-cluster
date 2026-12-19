@@ -20,6 +20,7 @@ public final class SettingsActivity extends Activity {
     private static final String STATE_DRAFT_SPEED_MODE = "draft_speed_mode";
     private static final String STATE_DRAFT_FUEL_CAPACITY = "draft_fuel_capacity";
     private static final String STATE_DRAFT_GEAR_VISIBLE = "draft_gear_visible";
+    private static final String STATE_DRAFT_RPM_THOUSANDS = "draft_rpm_in_thousands";
     private static final String STATE_UNSAVED_PREVIEW = "unsaved_preview";
 
     private SkinSettingsSession session;
@@ -57,6 +58,7 @@ public final class SettingsActivity extends Activity {
         session.selectFuelTankCapacity(
                 SkinPreferences.getFuelTankCapacityLiters(this));
         session.setGearNumberVisible(SkinPreferences.isGearNumberVisible(this));
+        session.setRpmInThousands(SkinPreferences.isRpmInThousands(this));
         restoreDraft(savedInstanceState);
         settingsView = new SettingsView(
                 this,
@@ -87,6 +89,9 @@ public final class SettingsActivity extends Activity {
                         SkinPreferences.setGearNumberVisible(
                                 SettingsActivity.this,
                                 draft.gearNumberVisible);
+                        SkinPreferences.setRpmInThousands(
+                                SettingsActivity.this,
+                                draft.rpmInThousands);
                         for (Map.Entry<String, SkinSettings> entry
                                 : session.drafts().entrySet()) {
                             SkinSettingsStore.save(
@@ -179,6 +184,7 @@ public final class SettingsActivity extends Activity {
         outState.putString(STATE_DRAFT_SPEED_MODE, draft.speedDisplayMode.key());
         outState.putInt(STATE_DRAFT_FUEL_CAPACITY, draft.fuelTankCapacityLiters);
         outState.putBoolean(STATE_DRAFT_GEAR_VISIBLE, draft.gearNumberVisible);
+        outState.putBoolean(STATE_DRAFT_RPM_THOUSANDS, draft.rpmInThousands);
         outState.putBoolean(STATE_UNSAVED_PREVIEW, unsavedPreviewActive);
     }
 
@@ -200,6 +206,9 @@ public final class SettingsActivity extends Activity {
         session.setGearNumberVisible(state.getBoolean(
                 STATE_DRAFT_GEAR_VISIBLE,
                 SkinPreferences.isGearNumberVisible(this)));
+        session.setRpmInThousands(state.getBoolean(
+                STATE_DRAFT_RPM_THOUSANDS,
+                SkinPreferences.isRpmInThousands(this)));
         unsavedPreviewActive = state.getBoolean(STATE_UNSAVED_PREVIEW, false);
     }
 

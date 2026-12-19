@@ -50,6 +50,7 @@ public final class PreviewActivity extends Activity
             "draft_fuel_tank_capacity_liters";
     public static final String EXTRA_DRAFT_GEAR_NUMBER_VISIBLE =
             "draft_gear_number_visible";
+    public static final String EXTRA_DRAFT_RPM_THOUSANDS = "draft_rpm_in_thousands";
     public static final String EXTRA_DEMO_INVALID_CONSUMPTION =
             "demo_invalid_consumption";
     private static final String STATE_USER_REQUEST_CONSUMED =
@@ -332,7 +333,9 @@ public final class PreviewActivity extends Activity
                         intent.getIntExtra(EXTRA_DRAFT_FUEL_TANK_CAPACITY,
                                 SkinPreferences.getFuelTankCapacityLiters(this)),
                         intent.getBooleanExtra(EXTRA_DRAFT_GEAR_NUMBER_VISIBLE,
-                                SkinPreferences.isGearNumberVisible(this)));
+                                SkinPreferences.isGearNumberVisible(this)),
+                        intent.getBooleanExtra(EXTRA_DRAFT_RPM_THOUSANDS,
+                                SkinPreferences.isRpmInThousands(this)));
             }
         }
         String persistedSkin = SkinPreferences.getSelectedSkin(this);
@@ -341,7 +344,8 @@ public final class PreviewActivity extends Activity
                 SkinSettingsStore.load(this, persistedSkin),
                 SkinPreferences.getSpeedDisplayMode(this),
                 SkinPreferences.getFuelTankCapacityLiters(this),
-                SkinPreferences.isGearNumberVisible(this));
+                SkinPreferences.isGearNumberVisible(this),
+                SkinPreferences.isRpmInThousands(this));
     }
 
     private void applySnapshot(
@@ -357,6 +361,7 @@ public final class PreviewActivity extends Activity
                 snapshot.speedDisplayMode);
         clusterRenderer = (ClusterRenderer) replacement;
         clusterRenderer.setGearNumberVisible(snapshot.gearNumberVisible);
+        clusterRenderer.setRpmInThousands(snapshot.rpmInThousands);
         activeSnapshot = snapshot;
         replacement.setBackgroundColor(
                 PreviewAppearance.backgroundColor(BuildConfig.DEMO_MODE));

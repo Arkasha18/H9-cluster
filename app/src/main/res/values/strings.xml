@@ -24,6 +24,7 @@
     <string name="settings_cluster_theme">Тема приборной панели</string>
     <string name="settings_speedometer">Спидометр</string>
     <string name="settings_tank_size">Объём бака</string>
+    <string name="settings_rpm_thousands">Обороты ×1000</string>
     <string name="settings_tank_change">%1$d л · изменить</string>
     <string name="settings_gear_number">Номер передачи</string>
     <string name="settings_gear_in_theme">в теме</string>
@@ -154,6 +155,7 @@
     <string name="label_rpm">ОБОРОТЫ</string>
     <string name="label_speed">СКОРОСТЬ</string>
     <string name="unit_rpm">об/мин</string>
+    <string name="unit_rpm_thousands">×1000 об/мин</string>
     <string name="unit_kmh">км/ч</string>
     <string name="label_fuel">ТОПЛИВО</string>
     <string name="label_engine">ДВИГАТЕЛЬ</string>

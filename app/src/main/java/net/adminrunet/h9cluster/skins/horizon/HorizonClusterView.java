@@ -7,6 +7,7 @@ import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
 import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
@@ -35,6 +36,7 @@ import java.util.Locale;
  */
 public final class HorizonClusterView extends View implements ClusterRenderer {
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
 
@@ -97,6 +99,12 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
         wifiIndicator = new WifiIndicator(context);
         setBackgroundColor(Color.TRANSPARENT);
         setLayerType(View.LAYER_TYPE_HARDWARE, null);
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        invalidate();
     }
 
     @Override
@@ -262,12 +270,17 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
 
         configureText(122.0f, Paint.Align.CENTER, COLOR_TEXT, true);
         String valueText = tachometer
-                ? String.format(Locale.US, "%.1f", value / 1000.0f)
+                ? rpmMode.digits(targetState.rpm < 0 ? -1 : Math.round(value))
                 : targetState.speedKph < 0 ? "—" : Integer.toString(Math.round(value));
+        float width = textPaint.measureText(valueText);
+        if (tachometer && width > 226.0f) {
+            textPaint.setTextSize(122.0f * 226.0f / width);
+        }
         canvas.drawText(valueText, centerX, centerY + 34.0f, textPaint);
 
         configureText(24.0f, Paint.Align.CENTER, COLOR_MUTED, false);
-        canvas.drawText(tachometer ? "x1000 rpm" : "km/h", centerX, centerY + 78.0f, textPaint);
+        canvas.drawText(tachometer ? getContext().getString(rpmMode.unitRes) : "km/h",
+                centerX, centerY + 78.0f, textPaint);
 
         configureText(14.0f, Paint.Align.CENTER, COLOR_ACCENT, true);
         canvas.drawText(tachometer ? "ENGINE" : "SPEED", centerX, centerY - 92.0f, textPaint);

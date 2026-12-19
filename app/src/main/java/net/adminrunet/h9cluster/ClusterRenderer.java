@@ -6,4 +6,8 @@ public interface ClusterRenderer {
 
     /** Controls the skin's added ratio numeral without changing vehicle telemetry. */
     void setGearNumberVisible(boolean visible);
+
+    /** System-only demo overlays have no tachometer. */
+    default void setRpmInThousands(boolean enabled) {
+    }
 }

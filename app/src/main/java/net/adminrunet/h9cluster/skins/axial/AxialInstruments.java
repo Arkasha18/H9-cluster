@@ -5,6 +5,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import java.math.RoundingMode;
@@ -26,6 +27,7 @@ final class AxialInstruments {
     private ClusterState source;
     private long lastTime = -1;
     private int displayedRpm = -1;
+    RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private String oilWhenFresh = DASH;
     final AxialDrive drive = new AxialDrive();
 
@@ -138,12 +140,17 @@ final class AxialInstruments {
         int next = stabilizer.update(revs, now);
         if (next != displayedRpm) {
             displayedRpm = next;
-            rpm = Integer.toString(next);
+            rpm = rpmMode.digits(next);
         }
         if (revs > 0) {
             rightPhase = (rightPhase + (.18f + revs * .00047f) * dt) % 4;
             moving = true;
         }
         return moving || revs != target || stabilizer.needsUpdate(revs);
+    }
+
+    void setRpmMode(RpmDisplayMode mode) {
+        rpmMode = mode;
+        rpm = mode.digits(displayedRpm);
     }
 }

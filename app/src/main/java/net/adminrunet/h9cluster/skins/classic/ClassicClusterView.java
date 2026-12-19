@@ -8,6 +8,7 @@ import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.ClusterHeader;
 import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
 import android.content.Context;
@@ -33,6 +34,7 @@ import java.util.Locale;
  */
 public final class ClassicClusterView extends View implements ClusterRenderer {
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
     private static final float MAIN_DIAL_CENTER_Y = 426.0f;
@@ -82,6 +84,10 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
 
     private final Bitmap calibratedEdgeBackground;
     private final Bitmap staticBackground;
+    // The original artwork includes a fixed 1/min X1000 caption. Use the adjacent
+    // unlettered strip of this layer so the live unit can follow the value.
+    private final Rect rpmCaption = new Rect(1672, 480, 1789, 496);
+    private final Rect dialTexture = new Rect(1672, 463, 1789, 479);
     private final Bitmap staticOverlay;
     private final Bitmap yellowNeedle;
     private final Bitmap whiteNeedle;
@@ -130,6 +136,12 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
         bitmapPaint.setAlpha(255);
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        invalidate();
     }
 
     @Override
@@ -183,7 +195,11 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
             Canvas canvas,
             TransmissionTemperatureAlert.Level transmissionTemperatureLevel) {
         canvas.drawBitmap(calibratedEdgeBackground, (Rect) null, logicalBounds, bitmapPaint);
+        int beforeCaption = canvas.save();
+        canvas.clipOutRect(rpmCaption);
         canvas.drawBitmap(staticBackground, (Rect) null, logicalBounds, bitmapPaint);
+        canvas.restoreToCount(beforeCaption);
+        canvas.drawBitmap(staticBackground, dialTexture, rpmCaption, bitmapPaint);
         canvas.drawBitmap(staticOverlay, (Rect) null, logicalBounds, bitmapPaint);
 
         // The factory turn arrows own 578..696 and 1196..1320. No application
@@ -315,15 +331,16 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
                 92.0f);
         drawFittedText(
                 canvas,
-                String.format(Locale.US, "%.1f", displayedRpm / 1000.0f),
+                rpmMode.digits(targetState.rpm < 0 ? -1 : Math.round(displayedRpm)),
                 1581.0f,
                 435.0f,
                 178.0f,
                 112.0f,
-                92.0f);
+                64.0f);
 
         configureText(dataTypeface, 20.0f, Paint.Align.CENTER, 0xFFC8CDD1, false, 0.0f);
         canvas.drawText("km/h", MAIN_SPEED_CENTER_X, 496.0f, textPaint);
+        canvas.drawText(getContext().getString(rpmMode.unitRes), 1581.0f, 496.0f, textPaint);
 
         // Keep the fuel values inside the grey insert and clear of the full needle
         // sweep. Range and fuel fraction are nudged about 1 mm farther right.

@@ -11,6 +11,8 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
+
 import java.util.Locale;
 
 /** A luminous cylindrical tape with value-driven turbine ribs and a fixed readout. */
@@ -59,6 +61,7 @@ final class RollingTapeGauge {
             Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
 
     private int cachedQuantizedValue = Integer.MIN_VALUE;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private String cachedFocusValue = "0";
 
     RollingTapeGauge(
@@ -293,6 +296,14 @@ final class RollingTapeGauge {
         return String.format(Locale.US, "%.2f", quantized / 100.0f);
     }
 
+    void setRpmMode(RpmDisplayMode mode) {
+        rpmMode = mode;
+        cachedQuantizedValue = Integer.MIN_VALUE;
+        for (int i = 0; i < labels.length; i++) {
+            if (majorMarks[i]) labels[i] = mode.scaleLabel(Math.round(marks[i]));
+        }
+    }
+
     private void updateFocusValue(float value) {
         if (!Float.isFinite(value) || value < minimum) {
             cachedQuantizedValue = Integer.MIN_VALUE;
@@ -302,7 +313,8 @@ final class RollingTapeGauge {
         int quantized = Math.round(sanitizeValue(value, minimum, maximum) * quantizer);
         if (quantized != cachedQuantizedValue) {
             cachedQuantizedValue = quantized;
-            cachedFocusValue = formatFocusValue(quantized, focusDecimals);
+            cachedFocusValue = rpmMode == RpmDisplayMode.THOUSANDS
+                    ? rpmMode.digits(quantized) : formatFocusValue(quantized, focusDecimals);
         }
     }
 

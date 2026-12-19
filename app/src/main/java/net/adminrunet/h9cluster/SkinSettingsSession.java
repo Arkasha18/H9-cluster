@@ -25,6 +25,7 @@ final class SkinSettingsSession {
         final SpeedDisplayMode speedDisplayMode;
         final int fuelTankCapacityLiters;
         final boolean gearNumberVisible;
+        final boolean rpmInThousands;
 
         Snapshot(
                 String skinId,
@@ -47,6 +48,16 @@ final class SkinSettingsSession {
                 SpeedDisplayMode speedDisplayMode,
                 int fuelTankCapacityLiters,
                 boolean gearNumberVisible) {
+            this(skinId, settings, speedDisplayMode, fuelTankCapacityLiters, gearNumberVisible, false);
+        }
+
+        Snapshot(
+                String skinId,
+                SkinSettings settings,
+                SpeedDisplayMode speedDisplayMode,
+                int fuelTankCapacityLiters,
+                boolean gearNumberVisible,
+                boolean rpmInThousands) {
             this.skinId = SkinRegistry.normalize(skinId);
             this.settings = settings == null ? SkinSettings.empty() : settings;
             this.speedDisplayMode = speedDisplayMode == null
@@ -54,6 +65,7 @@ final class SkinSettingsSession {
                     : speedDisplayMode;
             this.fuelTankCapacityLiters = FuelTankCapacity.normalize(fuelTankCapacityLiters);
             this.gearNumberVisible = gearNumberVisible;
+            this.rpmInThousands = rpmInThousands;
         }
 
         @Override
@@ -69,13 +81,14 @@ final class SkinSettingsSession {
                     && settings.equals(that.settings)
                     && speedDisplayMode == that.speedDisplayMode
                     && fuelTankCapacityLiters == that.fuelTankCapacityLiters
-                    && gearNumberVisible == that.gearNumberVisible;
+                    && gearNumberVisible == that.gearNumberVisible
+                    && rpmInThousands == that.rpmInThousands;
         }
 
         @Override
         public int hashCode() {
             return Objects.hash(skinId, settings, speedDisplayMode,
-                    fuelTankCapacityLiters, gearNumberVisible);
+                    fuelTankCapacityLiters, gearNumberVisible, rpmInThousands);
         }
     }
 
@@ -86,6 +99,7 @@ final class SkinSettingsSession {
     private SpeedDisplayMode speedDisplayMode = SpeedDisplayMode.REAL;
     private int fuelTankCapacityLiters = FuelTankCapacity.DEFAULT_LITERS;
     private boolean gearNumberVisible = true;
+    private boolean rpmInThousands;
 
     SkinSettingsSession(String selectedSkinId, Loader loader) {
         this(
@@ -140,13 +154,18 @@ final class SkinSettingsSession {
         gearNumberVisible = visible;
     }
 
+    void setRpmInThousands(boolean enabled) {
+        rpmInThousands = enabled;
+    }
+
     Snapshot snapshot() {
         return new Snapshot(
                 selectedSkinId,
                 drafts.get(selectedSkinId),
                 speedDisplayMode,
                 fuelTankCapacityLiters,
-                gearNumberVisible);
+                gearNumberVisible,
+                rpmInThousands);
     }
 
     Map<String, SkinSettings> drafts() {

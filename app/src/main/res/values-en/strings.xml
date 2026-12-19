@@ -23,6 +23,7 @@
     <string name="settings_cluster_theme">Cluster theme</string>
     <string name="settings_speedometer">Speedometer</string>
     <string name="settings_tank_size">Tank size</string>
+    <string name="settings_rpm_thousands">RPM ×1000</string>
     <string name="settings_tank_change">%1$d L · change</string>
     <string name="settings_gear_number">Gear number</string>
     <string name="settings_gear_in_theme">in theme</string>
@@ -152,6 +153,7 @@
     <string name="label_rpm">RPM</string>
     <string name="label_speed">SPEED</string>
     <string name="unit_rpm">rpm</string>
+    <string name="unit_rpm_thousands">×1000 rpm</string>
     <string name="unit_kmh">km/h</string>
     <string name="label_fuel">FUEL</string>
     <string name="label_engine">ENGINE</string>

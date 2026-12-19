@@ -21,6 +21,7 @@ import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
@@ -95,6 +96,12 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         return s;
     }
 
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        data.setRpmMode(RpmDisplayMode.fromThousands(enabled));
+        invalidate();
+    }
+
     @Override public void setGearNumberVisible(boolean visible) {
         gearNumberVisible = visible;
         invalidate();
@@ -143,7 +150,7 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         wifi.draw(c, signal, 871, 41, now);
         if (gearNumberVisible) type.gear(c, data.gear);
         turbines.draw(c, 0, data.kph, data.speed, label(R.string.unit_kmh), data.leftPhase);
-        turbines.draw(c, 1, data.revs, data.rpm, label(R.string.unit_rpm), data.rightPhase);
+        turbines.draw(c, 1, data.revs, data.rpm, label(data.rpmMode.unitRes), data.rightPhase);
         drawHeader(c);
         drawConsumption(c);
         drawWheels(c);

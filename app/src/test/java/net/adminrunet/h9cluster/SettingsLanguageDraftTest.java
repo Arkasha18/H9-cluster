@@ -40,6 +40,7 @@ public final class SettingsLanguageDraftTest {
         try {
             SkinSettingsSession session = session(first.get());
             session.setGearNumberVisible(false);
+            session.setRpmInThousands(true);
             session.selectFuelTankCapacity(65);
             first.saveInstanceState(state);
         } finally {
@@ -51,8 +52,10 @@ public final class SettingsLanguageDraftTest {
         try {
             SkinSettingsSession.Snapshot draft = session(second.get()).snapshot();
             assertFalse(draft.gearNumberVisible);
+            assertTrue(draft.rpmInThousands);
             assertEquals(65, draft.fuelTankCapacityLiters);
             Context context = RuntimeEnvironment.getApplication();
+            assertFalse(SkinPreferences.isRpmInThousands(context));
             assertTrue("Nothing was saved to preferences",
                     SkinPreferences.isGearNumberVisible(context));
         } finally {

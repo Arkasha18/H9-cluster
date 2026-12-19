@@ -27,13 +27,19 @@ public final class IonAuroraMainValueSpacingTest {
     @Test
     public void everyDigitOutlineAndUnavailableValueLeaveAFullPixelAroundTheFrames()
             throws Exception {
+        checkSpacing(false);
+        checkSpacing(true);
+    }
+
+    private void checkSpacing(boolean thousands) throws Exception {
         IonAuroraClusterView view = new IonAuroraClusterView(
                 RuntimeEnvironment.getApplication(), false);
+        view.setRpmInThousands(thousands);
         Method drawValues = IonAuroraClusterView.class.getDeclaredMethod(
                 "drawMainValues", Canvas.class, float.class);
         drawValues.setAccessible(true);
         Method drawLabels = IonAuroraClusterView.class.getDeclaredMethod(
-                "drawStaticLabels", Canvas.class);
+                "drawMainUnits", Canvas.class);
         drawLabels.setAccessible(true);
         Field speedText = IonAuroraClusterView.class.getDeclaredField("cachedSpeedText");
         speedText.setAccessible(true);
@@ -46,18 +52,15 @@ public final class IonAuroraMainValueSpacingTest {
         Bitmap labels = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         drawLabels.invoke(view, new Canvas(labels));
         int[] labelPixels = pixels(labels);
-        // Only the two main unit labels occur in these rows; no clipping affects the renderer.
-        for (int index = 0; index < labelPixels.length; index++) {
-            int x = index % WIDTH;
-            int y = index / WIDTH;
-            if (y < 350 || y >= 401 || !inMainColumn(x)) labelPixels[index] = 0;
-        }
         assertSeparatedFromChrome("units", labelPixels, chromePixels);
         int[][] unitBounds = boundsBySide(labelPixels);
 
         Bitmap values = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         Canvas valueCanvas = new Canvas(values);
-        String[][] samples = {
+        String[][] samples = thousands ? new String[][] {
+                {"0", "0.0"}, {"86", "2.4"}, {"220", "8.0"}, {"0", "0.75"},
+                {"999", "7.99"}, {"888", "6.88"}, {"—", "—"}
+        } : new String[][] {
                 {"0", "0"}, {"86", "2400"}, {"220", "8000"}, {"--", "--"},
                 // Repetition covers every glyph and the widest 3/4-digit combinations,
                 // a geometric superset of speed 0..220 and engine speed 0..8000.

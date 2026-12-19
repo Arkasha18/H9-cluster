@@ -22,6 +22,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.DashboardClock;
+import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 import net.adminrunet.h9cluster.skins.WifiIndicator;
 
@@ -35,6 +36,7 @@ import java.util.function.LongSupplier;
 /** Live APEX SPORT instruments at the anchors in tools/assets/apex_sport/layout.json. */
 public final class ApexSportClusterView extends View implements ClusterRenderer {
     private boolean gearNumberVisible = true;
+    private RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private static final String ASSETS = "dashboard/skins/apexsport/";
     private static final String DASH = "—";
     private static final int WHITE = 0xFFF1F4F5;
@@ -101,6 +103,13 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         setLayerType(LAYER_TYPE_HARDWARE, null);
         staticBase = buildStaticBase(context, includeBackdrop, includeChrome);
         updateReadouts();
+    }
+
+    @Override
+    public void setRpmInThousands(boolean enabled) {
+        rpmMode = RpmDisplayMode.fromThousands(enabled);
+        values.put("rpm", rpmMode.digits(rpmDigits));
+        invalidate();
     }
 
     @Override
@@ -190,9 +199,10 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
             shapePaint.setColor(RED);
             canvas.drawPath(pointer, shapePaint);
         }
-        label(canvas, tachometer ? "×1000" : "APEX", cx, 427, 13, 100);
+        if (!tachometer) label(canvas, "APEX", cx, 427, 13, 100);
         label(canvas, tachometer ? getContext().getString(R.string.label_rpm) : getContext().getString(R.string.label_speed), cx, 285, 14, 120);
-        label(canvas, tachometer ? getContext().getString(R.string.unit_rpm) : getContext().getString(R.string.unit_kmh), cx, 377, 16, 100);
+        label(canvas, getContext().getString(tachometer ? rpmMode.unitRes : R.string.unit_kmh),
+                cx, 377, 16, 132);
         if (tachometer) value(canvas, "rpm", cx, 346, 73, 214, WHITE);
         else value(canvas, "speedKph", cx, 349, 93, 208, WHITE);
     }
@@ -348,7 +358,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
                 ? Math.round(speedDisplayMode.indicatedKph(state.speedKph)) : Float.NaN;
         values.put("speedKph", Float.isFinite(indicatedSpeed) ? Integer.toString(Math.round(indicatedSpeed)) : DASH);
         values.put("currentGear", state == null ? "" : currentGearLabel(state.gearSelector, state.currentGear));
-        values.put("rpm", rpmDigits < 0 ? DASH : Integer.toString(rpmDigits));
+        values.put("rpm", rpmMode.digits(rpmDigits));
         values.put("fuelLiters", state != null && validNonnegative(state.fuelLiters) ? whole(state.fuelLiters) : DASH);
         values.put("rangeKm", state != null && state.rangeKm >= 0 ? Integer.toString(state.rangeKm) : DASH);
         values.put("coolantC", state != null && validCoolant(state.coolantC) ? Integer.toString(state.coolantC) : DASH);
@@ -401,7 +411,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         int next = rpmReadout.update(displayedRpm, nowMs);
         if (next != rpmDigits) {
             rpmDigits = next;
-            values.put("rpm", Integer.toString(next));
+            values.put("rpm", rpmMode.digits(next));
         }
         return Math.abs(target - displayedRpm) >= 1 || rpmReadout.needsUpdate(displayedRpm);
     }
