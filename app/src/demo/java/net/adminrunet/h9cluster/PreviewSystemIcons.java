@@ -11,7 +11,7 @@ final class PreviewSystemIcons {
     private PreviewSystemIcons() { }
 
     static View create(Context context, String skinId) {
-        if (SkinRegistry.AXIAL.equals(skinId)) {
+        if (SkinRegistry.AXIAL.equals(skinId) || SkinRegistry.AXIAL_GRAPHITE.equals(skinId)) {
             TitaniumDemoSystemView overlay = new TitaniumDemoSystemView(context);
             ImageView map = new ImageView(context);
             map.setImageResource(R.drawable.axial_demo_map);

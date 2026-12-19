@@ -41,15 +41,18 @@ public final class DashboardVisibilityTest {
         return false;
     }
 
-    private Bitmap draw(String id, SkinSettings settings) {
-        ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
-        long now = SystemClock.elapsedRealtime();
-        ClusterState state = new ClusterState(
+    private static ClusterState sample(long now) {
+        return new ClusterState(
                 86, 2_400, 6, GearSelector.DRIVE, 92, 78.0f, 43.0f, 421,
                 28_642.25, 42.3f, 167.8f, 2.35f, 2.37f, 2.42f, 2.40f,
                 12.6f, 14.8f, 15.3f, 13.8f, -12.5f, 14.0f,
                 86.0f, 86.0f, 86.0f, 86.0f, 220.0f,
                 now, now, now, now, now, "ECO");
+    }
+
+    private Bitmap draw(String id, SkinSettings settings) {
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+        ClusterState state = sample(SystemClock.elapsedRealtime());
         View view = SkinRegistry.createRenderer(RuntimeEnvironment.getApplication(), id, settings);
         ((ClusterRenderer) view).setClusterState(state);
         view.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
@@ -121,15 +124,50 @@ public final class DashboardVisibilityTest {
     }
 
     @Test
-    public void allSkinsStartWithVisibleReadouts() throws IOException {
+    public void defaultLayoutsShowTheExpectedReadouts() throws IOException {
         for (SkinRegistry.Definition skin : SkinRegistry.getDefinitions()) {
             if (!skin.hasRenderer()) continue;
             Bitmap frame = draw(skin.id, SkinSettings.empty());
             export(skin.id, frame);
             assertTrue(skin.id + " voltage", shows("13.8"));
-            assertTrue(skin.id + " consumption", shows("14.8"));
+            if (SkinRegistry.AXIAL_GRAPHITE.equals(skin.id)) {
+                assertTrue("Instant consumption", drawnText.contains("12.6"));
+                assertFalse("Average consumption", shows("14.8"));
+            } else {
+                assertTrue(skin.id + " consumption", shows("14.8"));
+            }
             assertTrue(skin.id + " transmission", shows("78"));
             frame.recycle();
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU")
+    public void graphiteKeepsPressureWhenWheelSpeedsAreOffAndSupportsFullLayout() throws IOException {
+        String id = SkinRegistry.AXIAL_GRAPHITE;
+        SkinSettings.Builder settings = SkinSettings.builder();
+        for (boolean full : new boolean[]{false, true}) {
+            if (full) {
+                for (Readout item : Readout.values()) settings.putBoolean(item.key, true);
+            }
+            Bitmap frame = draw(id, settings.build());
+            try {
+                assertTrue(drawnText.contains("2.37"));
+                assertTrue(drawnText.contains("12.6"));
+                for (String value : new String[]{"86.0", "14.8", "42.3", "220", "+14°"}) {
+                    assertEquals(value, full, drawnText.contains(value));
+                }
+                View overlay = PreviewSystemIcons.create(RuntimeEnvironment.getApplication(), id);
+                PreviewSystemIcons.update(overlay, sample(SystemClock.elapsedRealtime()));
+                overlay.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+                overlay.layout(0, 0, 1920, 720);
+                overlay.draw(new Canvas(frame));
+                assertEquals(255, frame.getPixel(960, 400) >>> 24);
+                export(full ? "graphite-full" : "graphite-default", frame);
+            } finally {
+                frame.recycle();
+            }
         }
     }
 
@@ -143,6 +181,7 @@ public final class DashboardVisibilityTest {
                 reduced.putBoolean(item.key, false);
             }
             reduced.putBoolean(SimpleSettingsProvider.KEY_SHOW_SCALES, false);
+            reduced.putBoolean(Readout.AVERAGE.key, true);
             Bitmap frame = draw(skin.id, reduced.build());
             export(skin.id + "-reduced", frame);
             assertTrue(skin.id + " remaining voltage", shows("13.8"));

@@ -199,7 +199,7 @@ public class AxialClusterViewTest {
     }
 
     @Test public void speedModeConsumptionAndStaleOrMissingReadingsAreIndependent() {
-        AxialInstruments values = new AxialInstruments(SpeedDisplayMode.FACTORY_PLUS_5_KPH);
+        AxialInstruments values = new AxialInstruments(SpeedDisplayMode.FACTORY_PLUS_5_KPH, new AxialDrive());
         values.accept(sample(1, 810), 60_000);
         assertEquals(R.string.unit_l_per_hour, values.consumptionUnit);
         values.accept(sample(100, 2900), 60_100);

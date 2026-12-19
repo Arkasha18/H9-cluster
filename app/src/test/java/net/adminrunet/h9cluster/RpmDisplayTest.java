@@ -77,7 +77,7 @@ public final class RpmDisplayTest {
             assertEquals(2400, telemetry.rpm);
             checked++;
         }
-        assertEquals(10, checked);
+        assertEquals(11, checked);
     }
 
     private static boolean hasMultiplier(List<String> labels) {

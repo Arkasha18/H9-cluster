@@ -8,7 +8,20 @@ import net.adminrunet.h9cluster.GearSelector;
  * The rollers use measured flow or shaft speed. A change of reading also
  * displaces its cam, including when the vehicle is stationary.
  */
-final class AxialDrive {
+final class AxialDrive implements AxialInstruments.Motion {
+    float leftPhase, rightPhase;
+
+    @Override public boolean animate(float dt, boolean freshOil, float kph, float revs) {
+        boolean moving = advance(dt, freshOil);
+        if (kph > 0) {
+            leftPhase = (leftPhase + (.16f + .012f * Math.min(kph, 240)) * dt) % 4;
+        }
+        if (revs > 0) {
+            rightPhase = (rightPhase + (.18f + revs * .00047f) * dt) % 4;
+        }
+        return moving || kph > 0 || revs > 0;
+    }
+
     enum Axis {
         FUEL, RANGE, COOLANT, OIL, AMBIENT, CLOCK, GEAR, INSTANT, AVERAGE,
         ODO, DAY, TRIP, VOLTAGE, STEERING, TORQUE, HUB, FL, FR, RL, RR, THRUST
@@ -38,7 +51,7 @@ final class AxialDrive {
         shafts[Axis.CLOCK.ordinal()].teeth = Math.floorMod(wallMillis, 16_000L) / 2000f;
     }
 
-    void accept(ClusterState s) {
+    @Override public void accept(ClusterState s) {
         boolean reverse = GearSelector.REVERSE.equals(s.gearSelector);
         float direction = reverse ? -1 : 1;
         float speed = Math.min(240, Math.max(0, s.speedKph));

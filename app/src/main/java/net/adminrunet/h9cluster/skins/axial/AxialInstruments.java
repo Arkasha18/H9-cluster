@@ -29,7 +29,12 @@ final class AxialInstruments {
     private int displayedRpm = -1;
     RpmDisplayMode rpmMode = RpmDisplayMode.FULL;
     private String oilWhenFresh = DASH;
-    final AxialDrive drive = new AxialDrive();
+    interface Motion {
+        void accept(ClusterState state);
+        boolean animate(float dt, boolean freshOil, float kph, float revs);
+    }
+
+    private final Motion motion;
 
     String speed = DASH, rpm = DASH, gear = "", fuel = DASH, range = DASH;
     String water = DASH, oil = DASH, outside = DASH, instant = DASH, average = DASH;
@@ -38,12 +43,13 @@ final class AxialInstruments {
     final String[] pressures = {DASH, DASH, DASH, DASH};
     final String[] wheels = {DASH, DASH, DASH, DASH};
     float kph = Float.NaN, revs = Float.NaN, tank = Float.NaN, cooling = Float.NaN;
-    float leftPhase, rightPhase, torqueLevel;
+    float torqueLevel;
     boolean reserve, lowVoltage, hotCoolant;
     int angle;
     TransmissionTemperatureAlert.Level oilAlert = TransmissionTemperatureAlert.Level.NORMAL;
 
-    AxialInstruments(SpeedDisplayMode mode) {
+    AxialInstruments(SpeedDisplayMode mode, Motion motion) {
+        this.motion = motion;
         speedMode = mode == null ? SpeedDisplayMode.REAL : mode;
     }
 
@@ -104,12 +110,11 @@ final class AxialInstruments {
         wheel(1, s.tyreFrontRightBar, s.wheelFrontRightKph);
         wheel(2, s.tyreRearLeftBar, s.wheelRearLeftKph);
         wheel(3, s.tyreRearRightBar, s.wheelRearRightKph);
-        drive.accept(s);
+        motion.accept(s);
         tick(now);
     }
 
-    // Only the frequency of the decorative blade pattern is reduced to avoid strobing.
-    // The needles and the numbers retain the original vehicle units.
+    // Both styles use the same readouts, independently of their mechanical animation.
     boolean tick(long now) {
         if (source == null) return false;
         long age = now - source.transmissionTemperatureUpdatedAtMs;
@@ -120,17 +125,12 @@ final class AxialInstruments {
 
         float dt = lastTime < 0 || lastTime > now ? 0f : Math.min(100L, now - lastTime) * .001f;
         lastTime = now;
-        boolean moving = drive.advance(dt, fresh);
-        if (kph > 0) {
-            leftPhase = (leftPhase + (.16f + .012f * Math.min(kph, 240)) * dt) % 4;
-            moving = true;
-        }
         if (source.rpm < 0) {
             if (displayedRpm >= 0) stabilizer = new RpmReadoutStabilizer();
             revs = Float.NaN;
             displayedRpm = -1;
             rpm = DASH;
-            return moving;
+            return motion.animate(dt, fresh, kph, revs);
         }
         int target = Math.min(8000, source.rpm);
         if (!Float.isFinite(revs)) revs = target;
@@ -142,11 +142,7 @@ final class AxialInstruments {
             displayedRpm = next;
             rpm = rpmMode.digits(next);
         }
-        if (revs > 0) {
-            rightPhase = (rightPhase + (.18f + revs * .00047f) * dt) % 4;
-            moving = true;
-        }
-        return moving || revs != target || stabilizer.needsUpdate(revs);
+        return motion.animate(dt, fresh, kph, revs) || revs != target || stabilizer.needsUpdate(revs);
     }
 
     void setRpmMode(RpmDisplayMode mode) {

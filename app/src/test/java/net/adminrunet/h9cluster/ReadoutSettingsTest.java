@@ -32,7 +32,7 @@ public final class ReadoutSettingsTest {
         View editor = skin.createSettingsEditor(RuntimeEnvironment.getApplication(),
                 defaults, preview::set);
         for (Readout item : Readout.values()) {
-            if (item == Readout.GEAR_CARD) {
+            if (item == Readout.GEAR_CARD || item == Readout.DAY) {
                 assertFalse(defaults.contains(item.key));
                 continue;
             }
@@ -42,6 +42,25 @@ public final class ReadoutSettingsTest {
         }
         editor.findViewWithTag(R.string.readout_restore).performClick();
         assertEquals(defaults, preview.get());
+    }
+
+    @Test
+    public void graphiteHasIndependentPresetsAndRestoresEverySecondaryInstrument() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition skin = SkinRegistry.getDefinition(SkinRegistry.AXIAL_GRAPHITE);
+        SkinSettings defaults = skin.getDefaultSettings();
+        assertEquals(16, defaults.asMap().size());
+        AtomicReference<SkinSettings> preview = new AtomicReference<>(defaults);
+        View editor = skin.createSettingsEditor(context, defaults, preview::set);
+        editor.findViewWithTag(R.string.readout_restore).performClick();
+        for (Readout item : Readout.values()) {
+            if (item != Readout.GEAR_CARD) assertTrue(item.key, preview.get().getBoolean(item.key, false));
+        }
+        editor.findViewWithTag(Readout.PRESSURE).performClick();
+        SkinSettingsStore.save(context, skin.id, preview.get());
+        assertEquals(preview.get(), SkinSettingsStore.load(context, skin.id));
+        assertTrue(SkinSettingsStore.load(context, SkinRegistry.AXIAL).getBoolean(Readout.PRESSURE.key, false));
+        assertFalse(SkinSettingsStore.load(context, SkinRegistry.AXIAL).contains(Readout.DAY.key));
     }
 
     @Test
@@ -58,11 +77,14 @@ public final class ReadoutSettingsTest {
                 String id = skin.id + "/" + item.key;
                 assertEquals(id, defaults.contains(item.key), control != null);
                 if (control == null) continue;
-                assertTrue(id, control.isChecked());
+                boolean shown = !SkinRegistry.AXIAL_GRAPHITE.equals(skin.id)
+                        || (item != Readout.WHEELS && item != Readout.AVERAGE
+                        && item != Readout.STEERING && item != Readout.TORQUE && item != Readout.DAY);
+                assertEquals(id, shown, control.isChecked());
                 control.performClick();
                 SkinSettings transported = SkinSettingsTransport.fromBundle(
                         SkinSettingsTransport.toBundle(preview.get()));
-                assertEquals(id, defaults.buildUpon().putBoolean(item.key, false).build(),
+                assertEquals(id, defaults.buildUpon().putBoolean(item.key, !shown).build(),
                         skin.normalizeSettings(transported));
                 control.performClick();
                 assertEquals(id, defaults, preview.get());

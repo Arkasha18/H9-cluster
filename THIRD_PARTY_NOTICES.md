@@ -28,9 +28,10 @@ These subsets are renamed PFDisplay (Exo 2 weight 650), PFData (Exo 2 weight
 560) and PFLabel (Manrope weight 650). Numeric subsets use tabular digits.
 The original reserved family names are not used for the modified fonts.
 
-### Noto Sans (design tooling only)
+### Noto Sans (APEX SPORT, Axial Graphite and design tooling)
 
-- File: `tools/assets/fonts/NotoSans.ttf`; not included in Android assets
+- Android font in `app/src/main/assets/dashboard/skins/apexsport/NotoSans.ttf`
+- Design copy in `tools/assets/fonts/NotoSans.ttf`
 - Copyright: Copyright 2022 The Noto Project Authors
 - Project: <https://github.com/notofonts/latin-greek-cyrillic>
 - Source: Google Fonts `ofl/notosans/NotoSans[wdth,wght].ttf`, revision
@@ -39,8 +40,8 @@ The original reserved family names are not used for the modified fonts.
 - License: SIL Open Font License 1.1
 - License text: `third_party/licenses/NotoSans-OFL-1.1.txt`
 
-The unchanged font supplies Cyrillic glyphs for the generated technical guide
-on Windows, macOS and Linux. It does not change the application's typography.
+Both copies use the same unmodified font. APEX SPORT and Axial Graphite
+share the Android copy. The design tools use it for the technical guide.
 
 ### Inter Regular
 

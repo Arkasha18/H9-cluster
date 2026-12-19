@@ -21,7 +21,8 @@ public enum Readout {
     INSTANT("show_instant", R.string.readout_instant),
     AVERAGE("show_consumption", R.string.readout_consumption),
     VOLTAGE("show_voltage", R.string.readout_voltage),
-    ODOMETER("show_odometer", R.string.readout_odometer);
+    ODOMETER("show_odometer", R.string.readout_odometer),
+    DAY("show_day", R.string.readout_day);
 
     public final String key;
     final int title;

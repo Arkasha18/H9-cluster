@@ -45,6 +45,7 @@ public final class AxialClusterView extends View implements ClusterRenderer {
     private final AxialType type;
     private final AxialTurbines turbines;
     private final AxialMechanics mechanics;
+    private final AxialDrive drive = new AxialDrive();
     private final AxialInstruments data;
     private final EnumSet<Readout> visible;
     private final DashboardClock clock = new DashboardClock();
@@ -83,7 +84,7 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         turbines = new AxialTurbines(assets, type);
         mechanics = new AxialMechanics(assets, visible);
         wifi = new WifiIndicator(context);
-        data = new AxialInstruments(mode);
+        data = new AxialInstruments(mode, drive);
         setBackgroundColor(Color.TRANSPARENT);
         setLayerType(LAYER_TYPE_HARDWARE, null);
         setContentDescription(context.getString(R.string.label_axial_content_description));
@@ -188,14 +189,14 @@ public final class AxialClusterView extends View implements ClusterRenderer {
         boolean moving = data.tick(now);
         long wall = wallTime.getAsLong();
         clock.update(wall);
-        data.drive.clock(wall);
-        mechanics.draw(c, data.drive);
+        drive.clock(wall);
+        mechanics.draw(c, drive);
         if (visible.contains(Readout.DATE)) type.value(c, clock.getDateText(), 760, 51, 21, 166);
         if (visible.contains(Readout.CLOCK)) type.value(c, clock.getTimeText(), 1144, 56, 31, 139);
         if (visible.contains(Readout.WIFI)) wifi.draw(c, signal, 871, 41, now);
         if (gearNumberVisible) type.gear(c, data.gear);
-        turbines.draw(c, 0, data.kph, data.speed, label(R.string.unit_kmh), data.leftPhase, data.rpmMode);
-        turbines.draw(c, 1, data.revs, data.rpm, label(data.rpmMode.unitRes), data.rightPhase, data.rpmMode);
+        turbines.draw(c, 0, data.kph, data.speed, label(R.string.unit_kmh), drive.leftPhase, data.rpmMode);
+        turbines.draw(c, 1, data.revs, data.rpm, label(data.rpmMode.unitRes), drive.rightPhase, data.rpmMode);
         drawHeader(c);
         drawConsumption(c);
         drawWheels(c);
