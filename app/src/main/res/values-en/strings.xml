@@ -200,4 +200,28 @@
 
     <!-- Demo build only -->
     <string name="demo_mockup_label">MOCK-UP • ALL VALUES ARE DEMO DATA</string>
+
+    <string name="readout_clock">Clock</string>
+    <string name="readout_date">Date</string>
+    <string name="readout_gear_card">Gear card</string>
+    <string name="readout_wifi">Wi-Fi indicator</string>
+    <string name="readout_pressure">Tyre pressure</string>
+    <string name="readout_wheels">Wheel speeds</string>
+    <string name="readout_steering">Steering position</string>
+    <string name="readout_torque">Torque</string>
+    <string name="readout_fuel">Fuel remaining</string>
+    <string name="readout_coolant">Coolant temperature</string>
+    <string name="readout_transmission">Transmission temperature</string>
+    <string name="readout_outside">Outside temperature</string>
+    <string name="readout_instant">Instant fuel consumption</string>
+    <string name="readout_consumption">Average fuel consumption</string>
+    <string name="readout_voltage">Battery voltage</string>
+    <string name="readout_odometer">Distance ODO / Day / Trip</string>
+    <string name="readout_heading">Dashboard readouts</string>
+    <string name="readout_scales">Speed and RPM scales</string>
+    <string name="readout_color">Scale colour</string>
+    <string name="readout_fuel_dial">Fuel and range</string>
+    <string name="readout_fuel_digits">Digital fuel and range</string>
+    <string name="readout_coolant_digits">Digital coolant temperature</string>
+    <string name="readout_restore">Show all</string>
 </resources>

@@ -131,123 +131,57 @@ public final class SkinRegistry {
                 ION_AURORA,
                 R.string.skin_ion_aurora_title,
                 R.string.skin_ion_aurora_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new IonAuroraClusterView(
-                                context,
-                                speedDisplayMode);
-                    }
-                },
-                null),
+                IonAuroraClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 CLASSIC,
                 R.string.skin_classic_title,
                 R.string.skin_classic_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new ClassicClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                ClassicClusterView::new,
+                ReadoutSettings.analogue()),
         new Definition(
                 SPORT,
                 R.string.skin_sport_title,
                 R.string.skin_sport_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SportClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                SportClusterView::new,
+                ReadoutSettings.analogue()),
         new Definition(
                 SIMPLE,
                 R.string.skin_simple_title,
                 R.string.skin_simple_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SimpleClusterView(
-                                context,
-                                SimpleSettingsProvider.scaleColor(
-                                        settings),
-                                speedDisplayMode);
-                    }
-                },
-                new SimpleSettingsProvider()),
+                (context, settings, mode) -> new SimpleClusterView(context,
+                        SimpleSettingsProvider.scaleColor(settings), mode, settings),
+                ReadoutSettings.simple(new SimpleSettingsProvider())),
         new Definition(
                 HORIZON,
                 R.string.skin_horizon_title,
                 R.string.skin_horizon_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(
-                            Context context,
-                            SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new HorizonClusterView(
-                                context,
-                                settings,
-                                speedDisplayMode);
-                    }
-                },
-                new HorizonSettingsProvider()),
+                HorizonClusterView::new,
+                ReadoutSettings.horizon(new HorizonSettingsProvider())),
         new Definition(
                 SCULPTED_TITANIUM,
                 R.string.skin_sculpted_titanium_title,
                 R.string.skin_sculpted_titanium_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new SculptedTitaniumClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                SculptedTitaniumClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 APEX_SPORT,
                 R.string.skin_apex_sport_title,
                 R.string.skin_apex_sport_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new ApexSportClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                ApexSportClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 PORCELAIN_FLUID,
                 R.string.skin_porcelain_fluid_title,
                 R.string.skin_porcelain_fluid_description,
-                new RendererFactory() {
-                    @Override
-                    public View create(Context context, SkinSettings settings,
-                            SpeedDisplayMode speedDisplayMode) {
-                        return new PorcelainFluidClusterView(context, speedDisplayMode);
-                    }
-                },
-                null),
+                PorcelainFluidClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 CHRISTMAS_NIGHT,
                 R.string.skin_christmas_night_title,
                 R.string.skin_christmas_night_description,
-                (context, settings, mode) -> new ChristmasNightClusterView(context, mode),
-                null),
+                ChristmasNightClusterView::new,
+                ReadoutSettings.full()),
         new Definition(
                 STOCK,
                 R.string.skin_stock_title,

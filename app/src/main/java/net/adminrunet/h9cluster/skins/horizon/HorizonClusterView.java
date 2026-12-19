@@ -1,15 +1,5 @@
 package net.adminrunet.h9cluster.skins.horizon;
 
-import net.adminrunet.h9cluster.ClusterRenderer;
-import net.adminrunet.h9cluster.ClusterState;
-import net.adminrunet.h9cluster.GearSelector;
-import net.adminrunet.h9cluster.RpmDisplaySmoother;
-import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
-import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
-import net.adminrunet.h9cluster.skins.SkinSettings;
-import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
-import net.adminrunet.h9cluster.skins.WifiIndicator;
-
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -23,8 +13,20 @@ import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 
+import net.adminrunet.h9cluster.ClusterRenderer;
+import net.adminrunet.h9cluster.ClusterState;
+import net.adminrunet.h9cluster.GearSelector;
+import net.adminrunet.h9cluster.RpmDisplaySmoother;
+import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
+import net.adminrunet.h9cluster.skins.Readout;
+import net.adminrunet.h9cluster.skins.SkinSettings;
+import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
+import net.adminrunet.h9cluster.skins.WifiIndicator;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.Locale;
 
 /**
@@ -34,6 +36,7 @@ import java.util.Locale;
  * navigation and transmission layers remain visible underneath.
  */
 public final class HorizonClusterView extends View implements ClusterRenderer {
+    private final EnumSet<Readout> visible;
     private boolean gearNumberVisible = true;
     private static final float LOGICAL_WIDTH = 1920.0f;
     private static final float LOGICAL_HEIGHT = 720.0f;
@@ -89,6 +92,7 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
             SkinSettings settings,
             SpeedDisplayMode speedDisplayMode) {
         super(context);
+        visible = Readout.visibleIn(settings);
         this.swapPrimaryGauges = HorizonSettingsProvider
                 .shouldSwapPrimaryGauges(settings);
         this.speedDisplayMode = speedDisplayMode == null
@@ -139,8 +143,8 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
                 220.0f,
                 false);
         drawGauge(canvas, rpmCenterX, 315.0f, displayedRpm, 8000.0f, true);
-        drawFuelCard(canvas, targetState);
-        drawCoolantCard(canvas, targetState);
+        if (visible.contains(Readout.FUEL)) drawFuelCard(canvas, targetState);
+        if (visible.contains(Readout.COOLANT)) drawCoolantCard(canvas, targetState);
         drawStatusBar(canvas, targetState, frameAtMs);
         drawOdometerCard(canvas, targetState);
         drawTyreCard(canvas, targetState);
@@ -365,11 +369,13 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
     }
 
     private void drawStatusBar(Canvas canvas, ClusterState state, long frameAtMs) {
-        drawWheelSpeedCard(canvas, state);
-        drawTelemetryCard(canvas, new RectF(286.0f, 14.0f, 394.0f, 74.0f),
-                "TRQ", formatTorque(state.engineFlywheelTorque));
-        drawCurrentGearCard(canvas, state);
-        wifiIndicator.draw(canvas, shapePaint, 1870.0f, 42.0f, frameAtMs);
+        if (visible.contains(Readout.WHEELS)) drawWheelSpeedCard(canvas, state);
+        if (visible.contains(Readout.TORQUE)) {
+            drawTelemetryCard(canvas, new RectF(286.0f, 14.0f, 394.0f, 74.0f),
+                    "TRQ", formatTorque(state.engineFlywheelTorque));
+        }
+        if (visible.contains(Readout.GEAR_CARD)) drawCurrentGearCard(canvas, state);
+        if (visible.contains(Readout.WIFI)) wifiIndicator.draw(canvas, shapePaint, 1870.0f, 42.0f, frameAtMs);
 
         RectF clock = new RectF(404.0f, 14.0f, 568.0f, 74.0f);
         RectF right = new RectF(1038.0f, 14.0f, 1186.0f, 74.0f);
@@ -377,51 +383,59 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
                 new RectF(1330.0f, 14.0f, 1478.0f, 74.0f);
         TransmissionTemperatureAlert.Level transmissionTemperatureLevel =
                 updateTransmissionTemperatureAlert(state, frameAtMs);
-        drawCard(canvas, clock, 22.0f);
-        drawCard(canvas, right, 22.0f);
-        drawCard(
-                canvas,
-                transmissionTemperature,
-                22.0f,
-                transmissionTemperatureColor(
-                        transmissionTemperatureLevel,
-                        COLOR_BORDER));
+        if (visible.contains(Readout.CLOCK)) drawCard(canvas, clock, 22.0f);
+        if (visible.contains(Readout.OUTSIDE)) drawCard(canvas, right, 22.0f);
+        if (visible.contains(Readout.ATF)) {
+            drawCard(
+                    canvas,
+                    transmissionTemperature,
+                    22.0f,
+                    transmissionTemperatureColor(
+                            transmissionTemperatureLevel,
+                            COLOR_BORDER));
+        }
 
         configureText(32.0f, Paint.Align.CENTER, COLOR_TEXT, true);
-        canvas.drawText(timeFormat.format(new Date()), clock.centerX(), 55.0f, textPaint);
-        canvas.drawText(
-                formatOutsideTemperature(state.outsideTemperatureC),
-                right.centerX(),
-                55.0f,
-                textPaint);
-        configureText(10.0f, Paint.Align.CENTER, COLOR_MUTED, true);
-        canvas.drawText(
-                "ATF",
-                transmissionTemperature.centerX(),
-                32.0f,
-                textPaint);
-        configureText(
-                24.0f,
-                Paint.Align.CENTER,
-                transmissionTemperatureColor(
-                        transmissionTemperatureLevel,
-                        COLOR_TEXT),
-                true);
-        canvas.drawText(
-                formatTransmissionTemperature(state, frameAtMs),
-                transmissionTemperature.centerX(),
-                60.0f,
-                textPaint);
+        if (visible.contains(Readout.CLOCK)) canvas.drawText(timeFormat.format(new Date()), clock.centerX(), 55.0f, textPaint);
+        if (visible.contains(Readout.OUTSIDE)) {
+            canvas.drawText(
+                    formatOutsideTemperature(state.outsideTemperatureC),
+                    right.centerX(),
+                    55.0f,
+                    textPaint);
+        }
+        if (visible.contains(Readout.ATF)) {
+            configureText(10.0f, Paint.Align.CENTER, COLOR_MUTED, true);
+            canvas.drawText(
+                    "ATF",
+                    transmissionTemperature.centerX(),
+                    32.0f,
+                    textPaint);
+            configureText(
+                    24.0f,
+                    Paint.Align.CENTER,
+                    transmissionTemperatureColor(
+                            transmissionTemperatureLevel,
+                            COLOR_TEXT),
+                    true);
+            canvas.drawText(
+                    formatTransmissionTemperature(state, frameAtMs),
+                    transmissionTemperature.centerX(),
+                    60.0f,
+                    textPaint);
+        }
 
-        shapePaint.setStyle(Paint.Style.STROKE);
-        shapePaint.setStrokeWidth(2.0f);
-        shapePaint.setColor(0x5531D7C5);
-        canvas.drawLine(
-                STATUS_GEAR_GAP_LEFT,
-                72.0f,
-                STATUS_GEAR_GAP_RIGHT,
-                72.0f,
-                shapePaint);
+        if (visible.contains(Readout.GEAR_CARD)) {
+            shapePaint.setStyle(Paint.Style.STROKE);
+            shapePaint.setStrokeWidth(2.0f);
+            shapePaint.setColor(0x5531D7C5);
+            canvas.drawLine(
+                    STATUS_GEAR_GAP_LEFT,
+                    72.0f,
+                    STATUS_GEAR_GAP_RIGHT,
+                    72.0f,
+                    shapePaint);
+        }
     }
 
     private void drawCurrentGearCard(Canvas canvas, ClusterState state) {
@@ -439,54 +453,73 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
     }
 
     private void drawOdometerCard(Canvas canvas, ClusterState state) {
-        RectF card = new RectF(74.0f, 540.0f, 586.0f, 688.0f);
+        boolean distances = visible.contains(Readout.ODOMETER);
+        boolean instant = visible.contains(Readout.INSTANT);
+        boolean average = visible.contains(Readout.AVERAGE);
+        if (!distances && !instant && !average) return;
+        RectF card = distances ? new RectF(74, 540, 586, 688) : new RectF(74, 575, 334, 649);
         drawCard(canvas, card, 26.0f);
 
-        configureText(13.0f, Paint.Align.LEFT, COLOR_MUTED, true);
-        canvas.drawText("ODOMETER", 104.0f, 566.0f, textPaint);
-        canvas.drawText("TODAY", 104.0f, 644.0f, textPaint);
-        canvas.drawText("TRIP", 354.0f, 644.0f, textPaint);
+        if (distances) {
+            configureText(13.0f, Paint.Align.LEFT, COLOR_MUTED, true);
+            canvas.drawText("ODOMETER", 104.0f, 566.0f, textPaint);
+            canvas.drawText("TODAY", 104.0f, 644.0f, textPaint);
+            canvas.drawText("TRIP", 354.0f, 644.0f, textPaint);
 
-        configureText(25.0f, Paint.Align.RIGHT, COLOR_TEXT, true);
-        canvas.drawText(Math.round(state.odometerKm) + " km", 554.0f, 570.0f, textPaint);
-        canvas.drawText(String.format(Locale.US, "%.1f km", state.dayKm), 310.0f, 675.0f, textPaint);
-        canvas.drawText(formatTrip(state.tripKm) + " km", 554.0f, 675.0f, textPaint);
+            configureText(25.0f, Paint.Align.RIGHT, COLOR_TEXT, true);
+            canvas.drawText(Math.round(state.odometerKm) + " km", 554.0f, 570.0f, textPaint);
+            canvas.drawText(String.format(Locale.US, "%.1f km", state.dayKm), 310.0f, 675.0f, textPaint);
+            canvas.drawText(formatTrip(state.tripKm) + " km", 554.0f, 675.0f, textPaint);
+        }
 
-        configureText(12.0f, Paint.Align.LEFT, COLOR_MUTED, true);
-        canvas.drawText("INST", 104.0f, 602.0f, textPaint);
-        configureText(20.0f, Paint.Align.LEFT, COLOR_ACCENT, true);
-        canvas.drawText(
-                FuelConsumptionFormatter.instant(state),
-                150.0f,
-                603.0f,
-                textPaint);
-        configureText(12.0f, Paint.Align.LEFT, COLOR_MUTED, true);
-        canvas.drawText("AVG", 104.0f, 625.0f, textPaint);
-        configureText(20.0f, Paint.Align.LEFT, COLOR_ACCENT, true);
-        canvas.drawText(
-                FuelConsumptionFormatter.average(
-                        state.consumptionLitersPer100Km),
-                150.0f,
-                626.0f,
-                textPaint);
+        if (instant) {
+            configureText(12.0f, Paint.Align.LEFT, COLOR_MUTED, true);
+            canvas.drawText("INST", 104.0f, average ? 602 : 617, textPaint);
+            configureText(20.0f, Paint.Align.LEFT, COLOR_ACCENT, true);
+            canvas.drawText(
+                    FuelConsumptionFormatter.instant(state),
+                    150.0f,
+                    average ? 603 : 618,
+                    textPaint);
+        }
+        if (average) {
+            configureText(12.0f, Paint.Align.LEFT, COLOR_MUTED, true);
+            canvas.drawText("AVG", 104.0f, instant ? 625 : 617, textPaint);
+            configureText(20.0f, Paint.Align.LEFT, COLOR_ACCENT, true);
+            canvas.drawText(
+                    FuelConsumptionFormatter.average(
+                            state.consumptionLitersPer100Km),
+                    150.0f,
+                    instant ? 626 : 618,
+                    textPaint);
+        }
     }
 
     private void drawTyreCard(Canvas canvas, ClusterState state) {
-        RectF card = new RectF(1334.0f, 548.0f, 1846.0f, 688.0f);
+        boolean pressure = visible.contains(Readout.PRESSURE);
+        boolean voltage = visible.contains(Readout.VOLTAGE);
+        if (!pressure && !voltage) return;
+        RectF card = pressure ? new RectF(1334, 548, 1846, 688) : new RectF(1706, 548, 1846, 628);
         drawCard(canvas, card, 26.0f);
 
-        configureText(13.0f, Paint.Align.LEFT, COLOR_MUTED, true);
-        canvas.drawText("TYRE PRESSURE  bar", 1364.0f, 579.0f, textPaint);
-        configureText(13.0f, Paint.Align.RIGHT, COLOR_MUTED, true);
-        canvas.drawText("BATTERY", 1816.0f, 579.0f, textPaint);
-        configureText(22.0f, Paint.Align.RIGHT, voltageColor(state.voltage), true);
-        canvas.drawText(String.format(Locale.US, "%.1f V", state.voltage), 1816.0f, 610.0f, textPaint);
+        if (pressure) {
+            configureText(13.0f, Paint.Align.LEFT, COLOR_MUTED, true);
+            canvas.drawText("TYRE PRESSURE  bar", 1364.0f, 579.0f, textPaint);
+        }
+        if (voltage) {
+            configureText(13.0f, Paint.Align.RIGHT, COLOR_MUTED, true);
+            canvas.drawText("BATTERY", 1816.0f, 579.0f, textPaint);
+            configureText(22.0f, Paint.Align.RIGHT, voltageColor(state.voltage), true);
+            canvas.drawText(String.format(Locale.US, "%.1f V", state.voltage), 1816.0f, 610.0f, textPaint);
+        }
 
-        drawVehicleOutline(canvas, 1590.0f, 630.0f);
-        drawPressure(canvas, state.tyreFrontLeftBar, 1452.0f, 622.0f);
-        drawPressure(canvas, state.tyreFrontRightBar, 1728.0f, 622.0f);
-        drawPressure(canvas, state.tyreRearLeftBar, 1452.0f, 665.0f);
-        drawPressure(canvas, state.tyreRearRightBar, 1728.0f, 665.0f);
+        if (pressure) {
+            drawVehicleOutline(canvas, 1590.0f, 630.0f);
+            drawPressure(canvas, state.tyreFrontLeftBar, 1452.0f, 622.0f);
+            drawPressure(canvas, state.tyreFrontRightBar, 1728.0f, 622.0f);
+            drawPressure(canvas, state.tyreRearLeftBar, 1452.0f, 665.0f);
+            drawPressure(canvas, state.tyreRearRightBar, 1728.0f, 665.0f);
+        }
     }
 
     private void drawVehicleOutline(Canvas canvas, float centerX, float centerY) {

@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.SystemClock;
 import android.view.View;
 
@@ -155,6 +156,26 @@ public final class ApexSportClusterViewTest {
         // The sample watermark belongs to review/Demo upper layers, never the renderer.
         assertBlank(frame, 1400, 0, 1920, 70);
         frame.recycle();
+    }
+
+    @Test
+    public void tachometerLabelsUseTheSameUnitAsTheCentralDigits() {
+        ApexSportClusterView view = view(false, false);
+        Fixture data = new Fixture();
+        data.rpm = 2400;
+        view.setClusterState(data.build());
+        Bitmap frame = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Set<String> dial = new HashSet<>();
+        view.draw(new Canvas(frame) {
+            @Override public void drawText(String value, float x, float y, Paint paint) {
+                if (x > 1530 && y > 200 && y < 460) dial.add(value);
+                super.drawText(value, x, y, paint);
+            }
+        });
+        frame.recycle();
+        assertTrue(dial.contains("2400"));
+        for (int rpm = 0; rpm <= 8000; rpm += 1000) assertTrue(dial.contains(Integer.toString(rpm)));
+        assertFalse(dial.contains("×1000"));
     }
 
     @Test

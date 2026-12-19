@@ -11,11 +11,14 @@ final class StationarySpeedDisplayFallback {
         if (state == null || state.speedKph >= 0) {
             return false;
         }
-        return state.engineState == ClusterState.ENGINE_STATE_RUNNING
-                && isFresh(state.engineStateUpdatedAtMs, nowMs)
-                && state.parkStateValid
-                && state.inPark
-                && isFresh(state.parkStateUpdatedAtMs, nowMs);
+        return runningInPark(nowMs, state.engineState, state.engineStateUpdatedAtMs,
+                state.parkStateValid, state.inPark, state.parkStateUpdatedAtMs);
+    }
+
+    static boolean runningInPark(long nowMs, int engine, long engineAtMs,
+            boolean parkValid, boolean inPark, long parkAtMs) {
+        return engine == ClusterState.ENGINE_STATE_RUNNING && isFresh(engineAtMs, nowMs)
+                && parkValid && inPark && isFresh(parkAtMs, nowMs);
     }
 
     static int resolveSpeedKph(ClusterState state, long nowMs) {

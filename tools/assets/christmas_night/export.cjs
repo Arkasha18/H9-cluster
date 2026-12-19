@@ -12,14 +12,27 @@ const root = path.resolve(__dirname, '../../..');
 const output = path.join(root, 'app/src/main/assets/dashboard/skins/christmasnight');
 const template = path.join(root, 'docs/H9_Cluster_Neutral_Design_Template_1920x720');
 
-async function exportArtwork() {
+async function render(clean) {
     const [w, h] = layout.canvas;
     const canvas = createCanvas(w * 3, h * 3);
     const c = canvas.getContext('2d');
     c.scale(3, 3);
     c.lineJoin = 'round';
-    drawArtwork(c, tools(c, Path2D), layout);
-    const png = await sharp(canvas.toBuffer('image/png')).resize(w, h, {kernel:'mitchell'}).png().toBuffer();
+    if (clean) {
+        // Only keep the sky under removable ornaments, table rules and separators.
+        c.beginPath();
+        for (const rect of [[373,0,187,376], [1360,0,187,416], [80,555,145,20],
+            [1350,480,520,155], [0,638,560,82], [1350,638,570,82]]) c.rect(...rect);
+        c.clip();
+    }
+    drawArtwork(c, tools(c, Path2D), layout, clean);
+    return sharp(canvas.toBuffer('image/png')).resize(w, h, {kernel:'mitchell'}).png().toBuffer();
+}
+
+async function exportArtwork() {
+    const [w, h] = layout.canvas;
+    const png = await render(false);
+    const background = await render(true);
     const base = await fs.readFile(path.join(template, layout.template.untouched));
     assert.equal(createHash('sha256').update(base).digest('hex'), layout.template.sha256);
     const strict = await sharp(path.join(template, layout.template.strict)).greyscale().raw().toBuffer();
@@ -36,7 +49,7 @@ async function exportArtwork() {
         }
     }
     assert.equal(protectedCount, 40651);
-    for (const [file, buf] of [['ornaments.png', png], ['map_black_gradient.png', base]]) {
+    for (const [file, buf] of [['ornaments.png', png], ['readout_background.png', background], ['map_black_gradient.png', base]]) {
         const dest = path.join(output, file);
         if (process.argv.includes('--check')) assert.ok((await fs.readFile(dest)).equals(buf), file);
         else await fs.writeFile(dest, buf);

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.os.Bundle;
 
+import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.SkinRegistry;
 
 import java.lang.reflect.Field;
@@ -41,6 +42,11 @@ public final class SettingsLanguageDraftTest {
             SkinSettingsSession session = session(first.get());
             session.setGearNumberVisible(false);
             session.selectFuelTankCapacity(65);
+            session.updateSettings(session.snapshot().settings.buildUpon()
+                    .putBoolean(Readout.GEAR_CARD.key, false).build());
+            session.selectSkin(SkinRegistry.SIMPLE);
+            session.updateSettings(session.snapshot().settings.buildUpon()
+                    .putBoolean(Readout.PRESSURE.key, false).build());
             first.saveInstanceState(state);
         } finally {
             first.pause().stop().destroy();
@@ -52,6 +58,12 @@ public final class SettingsLanguageDraftTest {
             SkinSettingsSession.Snapshot draft = session(second.get()).snapshot();
             assertFalse(draft.gearNumberVisible);
             assertEquals(65, draft.fuelTankCapacityLiters);
+            assertEquals(SkinRegistry.SIMPLE, draft.skinId);
+            assertFalse(draft.settings.getBoolean(Readout.PRESSURE.key, true));
+            session(second.get()).selectSkin(SkinRegistry.HORIZON);
+            assertFalse(session(second.get()).snapshot().settings.getBoolean(Readout.GEAR_CARD.key, true));
+            assertTrue(SkinSettingsStore.load(second.get(), SkinRegistry.HORIZON)
+                    .getBoolean(Readout.GEAR_CARD.key, false));
             Context context = RuntimeEnvironment.getApplication();
             assertTrue("Nothing was saved to preferences",
                     SkinPreferences.isGearNumberVisible(context));

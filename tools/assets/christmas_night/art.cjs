@@ -1,7 +1,7 @@
 'use strict';
 const {festive}=require('./garland.cjs');
 const {globe}=require('./globe.cjs');
-function drawArtwork(c,g,layout) {
+function drawArtwork(c,g,layout,clean=false) {
   let seed=483093;
   function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   const {rad,lin,grad,ellipse,dot,box,line,path,arc,star,flake,glow,clipBall}=g;
@@ -20,7 +20,7 @@ function drawArtwork(c,g,layout) {
     haze(163,256,217,234,'#185161','#062534');
     haze(90,379,135,280,'#0c3042','#051923');
     haze(4,378,126,361,'#155363','#071f2b');
-    haze(467,214,89,155,'#15455b','#104053');
+    if(!clean)haze(467,214,89,155,'#15455b','#104053');
     if(right){
       haze(326,399,229,294,'#071d2c','#03131ca9');
       haze(191,536,353,155,'#0a1c29','#05121c');
@@ -78,7 +78,7 @@ function drawArtwork(c,g,layout) {
     flake(x,43,12.5,'#f4cb7f',1.28,15);
     glow(x,43,22,'248,185,109',.19);
   }
-  garland(false);garland(true);
+  garland(false,clean);garland(true,clean);
   for(const [x,right] of [[235,false],[1685,true]]){
     ellipse(x,173,10,14,null,'#cf9546',4.5);
     ellipse(x,173,10,14,null,'#ffe095',1.8);
@@ -86,6 +86,7 @@ function drawArtwork(c,g,layout) {
     globe(c,g,x,342,right,rng);
     bow(x,81,.83);
   }
+  if(clean)return;
   pendant(478,false);pendant(1442,true);
   flake(1442,392,13,'#c5efff',1.5,0);
   glow(1442,392,18,'97,206,255',.24);
