@@ -58,8 +58,8 @@ public final class IonAuroraMainValueSpacingTest {
         Bitmap values = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         Canvas valueCanvas = new Canvas(values);
         String[][] samples = thousands ? new String[][] {
-                {"0", "0.0"}, {"86", "2.4"}, {"220", "8.0"}, {"0", "0.75"},
-                {"999", "7.99"}, {"888", "6.88"}, {"—", "—"}
+                {"0", "0.0"}, {"86", "2.4"}, {"220", "8.0"}, {"0", "0.7"},
+                {"999", "7.9"}, {"888", "6.8"}, {"—", "—"}
         } : new String[][] {
                 {"0", "0"}, {"86", "2400"}, {"220", "8000"}, {"--", "--"},
                 // Repetition covers every glyph and the widest 3/4-digit combinations,

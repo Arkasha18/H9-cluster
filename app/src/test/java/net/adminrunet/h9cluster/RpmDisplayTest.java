@@ -44,7 +44,8 @@ public final class RpmDisplayTest {
                     View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
             view.layout(0, 0, 1920, 720);
             ClusterRenderer renderer = (ClusterRenderer) view;
-            ClusterState telemetry = new DemoScenario().snapshot(9500, SystemClock.elapsedRealtime());
+            // 1250 rpm distinguishes truncation (1.2) from both 1.25 and rounding to 1.3.
+            ClusterState telemetry = new DemoScenario().snapshot(1800, SystemClock.elapsedRealtime());
             renderer.setClusterState(telemetry);
             render(view, null);
             ShadowSystemClock.advanceBy(Duration.ofSeconds(2));
@@ -55,15 +56,16 @@ public final class RpmDisplayTest {
             List<String> reset = render(view, null);
             boolean simple = SkinRegistry.SIMPLE.equals(skin.id);
             for (List<String> original : Arrays.asList(full, reset)) {
-                assertTrue(skin.id + " " + original, original.contains(simple ? "6000" : "2400"));
+                assertTrue(skin.id + " " + original, original.contains(simple ? "6000" : "1250"));
                 assertTrue(skin.id, original.contains(view.getContext().getString(R.string.unit_rpm)));
                 assertFalse(skin.id, hasMultiplier(original));
             }
-            assertTrue(skin.id + " " + compact, compact.contains(simple ? "6" : "2.4"));
+            assertTrue(skin.id + " " + compact, compact.contains(simple ? "6" : "1.2"));
+            assertFalse(skin.id, compact.contains("1.25"));
             assertTrue(skin.id + " " + compact,
                     compact.contains(view.getContext().getString(R.string.unit_rpm_thousands)));
             assertFalse(skin.id, compact.contains(view.getContext().getString(R.string.unit_rpm)));
-            assertFalse(skin.id, compact.contains(simple ? "6000" : "2400"));
+            assertFalse(skin.id, compact.contains(simple ? "6000" : "1250"));
             if (!SkinRegistry.CLASSIC.equals(skin.id) && !SkinRegistry.SPORT.equals(skin.id)
                     && !SkinRegistry.ION_AURORA.equals(skin.id)) {
                 assertTrue(skin.id, full.contains("6000"));
@@ -71,10 +73,10 @@ public final class RpmDisplayTest {
                 assertTrue(skin.id, compact.contains("6"));
             }
             if (SkinRegistry.ION_AURORA.equals(skin.id)) {
-                assertEquals(2, Collections.frequency(full, "2400"));
-                assertEquals(2, Collections.frequency(compact, "2.4"));
+                assertEquals(2, Collections.frequency(full, "1250"));
+                assertEquals(2, Collections.frequency(compact, "1.2"));
             }
-            assertEquals(2400, telemetry.rpm);
+            assertEquals(1250, telemetry.rpm);
             checked++;
         }
         assertEquals(11, checked);
@@ -104,7 +106,7 @@ public final class RpmDisplayTest {
                 }
             });
             // These two old captions are pixels in the artwork, invisible to drawText.
-            // At 2400 rpm both needles are clear of the sampled areas.
+            // At 1250 rpm both needles are clear of the sampled areas.
             if ((SkinRegistry.CLASSIC + "-full").equals(name)) {
                 assertNoBakedCaption(frame, 1672, 480, 1789, 496);
             } else if ((SkinRegistry.SPORT + "-full").equals(name)) {
