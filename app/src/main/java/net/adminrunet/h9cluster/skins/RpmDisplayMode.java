@@ -26,11 +26,9 @@ public enum RpmDisplayMode {
         if (this == FULL) {
             return Integer.toString(rpm);
         }
-        // Keep 750 -> 0.75 and 1200 -> 1.2. Round only the displayed value.
-        int hundredths = (int) ((rpm + 5L) / 10);
-        int fraction = hundredths % 100;
-        return hundredths / 100 + "." + fraction / 10
-                + (fraction % 10 == 0 ? "" : Integer.toString(fraction % 10));
+        // Drop the last two rpm digits so 1200..1299 all read 1.2.
+        int tenths = rpm / 100;
+        return tenths / 10 + "." + tenths % 10;
     }
 
     /** A whole thousand on the scale is marked 1, while the readout shows 1.0. */
