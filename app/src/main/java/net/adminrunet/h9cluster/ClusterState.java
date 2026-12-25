@@ -5,6 +5,7 @@ public final class ClusterState {
     public static final int ENGINE_STATE_UNKNOWN = -1;
     public static final int ENGINE_STATE_STOPPED = 0;
     public static final int ENGINE_STATE_RUNNING = 2;
+    public static final int COOLANT_UNKNOWN = Integer.MIN_VALUE;
 
     /** Measured speed in km/h; -1 means no trustworthy source is available. */
     public final int speedKph;
@@ -19,6 +20,7 @@ public final class ClusterState {
     public final String gearSelector;
     /** Last delivered factory selector observation; zero means never observed. */
     public final long gearSelectorObservedAtMs;
+    /** Coolant temperature in whole °C, or COOLANT_UNKNOWN until a valid reading arrives. */
     public final int coolantC;
     public final float transmissionTemperatureC;
     public final float fuelLiters;
@@ -95,7 +97,7 @@ public final class ClusterState {
                 ? GearSelector.UNKNOWN
                 : gearSelector;
         this.gearSelectorObservedAtMs = 0L;
-        this.coolantC = coolantC;
+        this.coolantC = isValidCoolant(coolantC) ? coolantC : COOLANT_UNKNOWN;
         this.transmissionTemperatureC = transmissionTemperatureC;
         this.fuelLiters = fuelLiters;
         this.fuelTankCapacityLiters = FuelTankCapacity.DEFAULT_LITERS;
@@ -285,6 +287,15 @@ public final class ClusterState {
                 gearSelectorObservedAtMs);
     }
 
+    /** Sensor validity is independent of the markings on an analogue dial. */
+    public static boolean isValidCoolant(double celsius) {
+        return celsius >= -40 && celsius <= 150;
+    }
+
+    public boolean hasCoolantTemperature() {
+        return coolantC != COOLANT_UNKNOWN;
+    }
+
     public boolean hasTransmissionTemperature() {
         return !Float.isNaN(transmissionTemperatureC);
     }
@@ -295,7 +306,7 @@ public final class ClusterState {
                 0,
                 0,
                 GearSelector.UNKNOWN,
-                40,
+                COOLANT_UNKNOWN,
                 Float.NaN,
                 0.0f,
                 0,

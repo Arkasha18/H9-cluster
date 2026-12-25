@@ -20,6 +20,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
@@ -290,7 +291,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
             label(canvas, getContext().getString(R.string.label_coolant), 1626, y, 15, 340);
             text(canvas, coolant, 1626, y + 33, 33, 296, Paint.Align.CENTER,
                     state.coolantC >= 115 ? WARNING : WHITE, true);
-            meter(canvas, y + 42, state.coolantC / 140.0f);
+            meter(canvas, y + 42, state.hasCoolantTemperature() ? state.coolantC / 140.0f : Float.NaN);
             y += 70;
         }
         boolean fresh = isAtfFresh(state, now);
@@ -394,7 +395,7 @@ public final class SculptedTitaniumClusterView extends View implements ClusterRe
                 ? String.format(Locale.US, "%,.0f", state.odometerKm).replace(',', ' ') : "—";
         day = decimal(state.dayKm, 1);
         trip = decimal(state.tripKm, 1);
-        coolant = state.coolantC + " °C";
+        coolant = CoolantReadout.withUnit(state.coolantC);
         voltage = decimal(state.voltage, 1) + " V";
         steering = Float.isFinite(state.steeringAngleDeg)
                 ? String.format(Locale.US, "%+d°", Math.round(state.steeringAngleDeg)) : "—";

@@ -21,6 +21,7 @@ import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.ClusterHeader;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SkinSettings;
@@ -106,7 +107,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
     private String pressureFrontRightText = "—";
     private String pressureRearLeftText = "—";
     private String pressureRearRightText = "—";
-    private String coolantText = "— °C";
+    private String coolantText = "—";
     private String outsideText = "— °C";
     private String steeringText = "0°";
     private String wheelFrontLeftText = "—";
@@ -599,7 +600,7 @@ public final class IonAuroraClusterView extends View implements ClusterRenderer 
         pressureFrontRightText = formatPressure(state.tyreFrontRightBar);
         pressureRearLeftText = formatPressure(state.tyreRearLeftBar);
         pressureRearRightText = formatPressure(state.tyreRearRightBar);
-        coolantText = state.coolantC + " °C";
+        coolantText = CoolantReadout.withUnit(state.coolantC);
         outsideText = formatOutside(state.outsideTemperatureC);
         steeringText = formatSteering(state.steeringAngleDeg);
         wheelFrontLeftText = formatWheelSpeed(state.wheelFrontLeftKph);

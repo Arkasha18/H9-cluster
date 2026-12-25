@@ -28,6 +28,30 @@ import static org.robolectric.Shadows.shadowOf;
 @Config(sdk = 28)
 public final class GwmLiveRefreshTest {
     @Test
+    public void coolantFollowsTheAdapterThroughColdStartAndRecovery() throws Exception {
+        Fixture f = new Fixture(true);
+        try {
+            assertFalse(ClusterState.empty().hasCoolantTemperature());
+            assertEquals(0, f.latest().coolantC);
+            for (int celsius : new int[] {-40, -12, 0, 17, 39, 40, 86, 130, 137, 150}) {
+                f.source.onDataChanged("car.basic.coolant_temp", Integer.toString(celsius));
+                assertTrue(f.latest().hasCoolantTemperature());
+                assertEquals(celsius, f.latest().coolantC);
+            }
+            for (String invalid : new String[] {null, "", "waiting", "error 1", "NaN", "Infinity",
+                    "-1001", "-40.1", "150.1", "255"}) {
+                f.source.onDataChanged("car.basic.coolant_temp", invalid);
+                assertFalse(invalid, f.latest().hasCoolantTemperature());
+                assertEquals(invalid, ClusterState.COOLANT_UNKNOWN, f.latest().coolantC);
+                f.source.onDataChanged("car.basic.coolant_temp", " -8.7 ");
+                assertEquals(-9, f.latest().coolantC);
+            }
+        } finally {
+            f.source.stop();
+        }
+    }
+
+    @Test
     public void confirmedIdleShowsOnlyFreshHourlyFlowWithoutFabricatingSpeed() throws Exception {
         Fixture f = new Fixture(true);
         try {

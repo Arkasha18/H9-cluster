@@ -1,5 +1,7 @@
 package net.adminrunet.h9cluster.skins.simple;
 
+import net.adminrunet.h9cluster.skins.CoolantReadout;
+
 import java.util.Locale;
 
 final class SimpleLayout {
@@ -434,9 +436,7 @@ final class SimpleLayout {
     }
 
     static String formatCoolant(int temperatureC) {
-        return temperatureC >= 40 && temperatureC <= 130
-                ? temperatureC + " °C"
-                : "";
+        return CoolantReadout.withUnit(temperatureC);
     }
 
     static String formatVoltage(float voltage) {

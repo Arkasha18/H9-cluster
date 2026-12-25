@@ -572,6 +572,7 @@ public final class GwmClusterDataSource
                     if (index == INDEX_SPEED && !validSpeed(value)) continue;
                     if (value != null
                             || index == INDEX_RPM
+                            || index == INDEX_COOLANT
                             || index == INDEX_DAY
                             || index == INDEX_AVG_CONSUMPTION_A) {
                         storeValue(index, value, now);
@@ -762,7 +763,7 @@ public final class GwmClusterDataSource
                 rpmSample.rpm,
                 currentGear,
                 gearSelector,
-                clamp(parseInt(values[INDEX_COOLANT], lastState.coolantC), 40, 130),
+                coolantTemperatureC(values[INDEX_COOLANT]),
                 transmissionTemperatureC,
                 clamp(fuelLiters, 0.0f, TANK_CAPACITY_LITERS),
                 Math.max(0, parseInt(values[INDEX_RANGE], lastState.rangeKm)),
@@ -1141,6 +1142,17 @@ public final class GwmClusterDataSource
         // arrives as code 9. Reverse carries no ratio to show because the card
         // already spells the selector position out as "R".
         return rawGear == 9 ? 8 : 0;
+    }
+
+    private static int coolantTemperatureC(String rawValue) {
+        if (rawValue == null) return ClusterState.COOLANT_UNKNOWN;
+        try {
+            double celsius = Double.parseDouble(rawValue.trim());
+            return ClusterState.isValidCoolant(celsius)
+                    ? (int) Math.round(celsius) : ClusterState.COOLANT_UNKNOWN;
+        } catch (NumberFormatException error) {
+            return ClusterState.COOLANT_UNKNOWN;
+        }
     }
 
     /** The adapter returns -1001 on error/timeout; never turn it into -50 °C. */

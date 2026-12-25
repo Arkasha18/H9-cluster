@@ -5,6 +5,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
@@ -85,10 +86,9 @@ final class AxialInstruments {
                 ? s.fuelLiters / s.fuelTankCapacityLiters : Float.NaN;
         reserve = valid(s.fuelLiters) && s.fuelLiters < 10;
         range = s.rangeKm >= 0 ? Integer.toString(s.rangeKm) : DASH;
-        boolean known = s.coolantC >= -40 && s.coolantC <= 150;
-        water = known ? Integer.toString(s.coolantC) : DASH;
-        cooling = known ? (s.coolantC - 40) / 90f : Float.NaN;
-        hotCoolant = known && s.coolantC >= 115;
+        water = CoolantReadout.digits(s.coolantC);
+        cooling = CoolantReadout.scaleFraction(s.coolantC);
+        hotCoolant = s.coolantC >= 115;
         oilWhenFresh = Float.isFinite(s.transmissionTemperatureC)
                 ? Integer.toString(Math.round(s.transmissionTemperatureC)) : DASH;
         outside = Float.isFinite(s.outsideTemperatureC) ? outsideFormat.format(s.outsideTemperatureC) : DASH;

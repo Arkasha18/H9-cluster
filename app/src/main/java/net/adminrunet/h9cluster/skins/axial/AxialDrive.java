@@ -73,8 +73,7 @@ final class AxialDrive implements AxialInstruments.Motion {
         set(Axis.FUEL, positive(fill), 4f, (float) Math.sqrt(flow) * (.36f + .36f * fill));
         set(Axis.RANGE, positive(s.rangeKm), .42f, s.rangeKm > 0 ? speed * .019f : 0);
 
-        boolean coolant = s.coolantC >= -40 && s.coolantC <= 150;
-        set(Axis.COOLANT, coolant ? s.coolantC : Double.NaN, .064f,
+        set(Axis.COOLANT, s.hasCoolantTemperature() ? s.coolantC : Double.NaN, .064f,
                 engine * (.22f + Math.max(0, s.coolantC) * .006f));
         set(Axis.OIL, s.transmissionTemperatureC, .061f,
                 engine * (.19f + Math.max(0, s.transmissionTemperatureC) * .005f));

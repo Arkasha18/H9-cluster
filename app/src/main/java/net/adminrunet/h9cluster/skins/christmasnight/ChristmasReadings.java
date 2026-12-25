@@ -5,6 +5,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
@@ -76,10 +77,9 @@ final class ChristmasReadings {
                 ? s.fuelLiters / s.fuelTankCapacityLiters : Float.NaN;
         reserve = valid(s.fuelLiters) && s.fuelLiters < 10;
         range = s.rangeKm >= 0 ? Integer.toString(s.rangeKm) : DASH;
-        boolean validCoolant = s.coolantC >= -40 && s.coolantC <= 150;
-        coolant = validCoolant ? Integer.toString(s.coolantC) : DASH;
-        coolantFraction = validCoolant ? (s.coolantC - 40) / 90f : Float.NaN;
-        hotCoolant = validCoolant && s.coolantC >= 115;
+        coolant = CoolantReadout.digits(s.coolantC);
+        coolantFraction = CoolantReadout.scaleFraction(s.coolantC);
+        hotCoolant = s.coolantC >= 115;
         atfText = Float.isFinite(s.transmissionTemperatureC)
                 ? Integer.toString(Math.round(s.transmissionTemperatureC)) : DASH;
         outside = Float.isFinite(s.outsideTemperatureC) ? signed.format(s.outsideTemperatureC) : DASH;
