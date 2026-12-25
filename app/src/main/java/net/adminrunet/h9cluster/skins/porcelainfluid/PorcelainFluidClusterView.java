@@ -27,6 +27,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
@@ -184,7 +185,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
             canvas.drawRect(0,0,1920,720,glintPaint);
         }
         if (visible.contains(Readout.FUEL)) drawLiquid(canvas,fuelCavity,1256,456,44,160,fuelFraction(),seconds,1.5f,fuelGradient);
-        if (visible.contains(Readout.COOLANT)) drawLiquid(canvas,coolantCavity,1215,265,77,86,(liquidCoolant-40)/90,seconds*.7f,1.1f,coolantGradient);
+        if (visible.contains(Readout.COOLANT)) drawLiquid(canvas,coolantCavity,1215,265,77,86,CoolantReadout.scaleFraction(liquidCoolant),seconds*.7f,1.1f,coolantGradient);
         if (visible.contains(Readout.VOLTAGE)) drawBattery(canvas,seconds);
         drawScale(canvas,false,seconds);
         drawScale(canvas,true,seconds);
@@ -250,7 +251,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         }
         if (visible.contains(Readout.COOLANT)) {
             label(c,getContext().getString(R.string.label_coolant_celsius),1269,218,20,110);
-            value(c,"coolantC",1270,261,42,115,state!=null && validCoolant(state.coolantC) && state.coolantC>=115?RED:WHITE);
+            value(c,"coolantC",1270,261,42,115,state!=null && state.coolantC>=115?RED:WHITE);
         }
         if (visible.contains(Readout.FUEL)) {
             label(c,getContext().getString(R.string.label_fuel),1394,494,22,160);
@@ -403,7 +404,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     private void updateLiquids(long now) {
         float dt=lastLiquidFrameMs==0?1:clamp((now-lastLiquidFrameMs)/1000f,0,.1f);lastLiquidFrameMs=now;
         liquidFuel=approach(liquidFuel,state!=null && validNonnegative(state.fuelLiters)?state.fuelLiters:Float.NaN,dt,.6f);
-        liquidCoolant=approach(liquidCoolant,state!=null && validCoolant(state.coolantC)?state.coolantC:Float.NaN,dt,.9f);
+        liquidCoolant=approach(liquidCoolant,state!=null && state.hasCoolantTemperature()?state.coolantC:Float.NaN,dt,.9f);
         cellVoltage=approach(cellVoltage,state!=null && validNonnegative(state.voltage)?state.voltage:Float.NaN,dt,.4f);
     }
 
@@ -452,7 +453,7 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
         values.put("currentGear",state==null?"":currentGearLabel(state.gearSelector,state.currentGear));
         values.put("fuelLiters",state!=null && validNonnegative(state.fuelLiters)?whole(state.fuelLiters):DASH);
         values.put("rangeKm",state!=null && state.rangeKm>=0?Integer.toString(state.rangeKm):DASH);
-        values.put("coolantC",state!=null && validCoolant(state.coolantC)?Integer.toString(state.coolantC):DASH);
+        values.put("coolantC",state!=null?CoolantReadout.digits(state.coolantC):DASH);
         values.put("transmissionTemperatureC",formatAtf(state,monotonicClock.getAsLong()));
         values.put("outsideTemperatureC",state!=null && Float.isFinite(state.outsideTemperatureC)?String.format(Locale.US,"%+.1f",state.outsideTemperatureC):DASH);
         values.put("engineFlywheelTorque",state!=null && Float.isFinite(state.engineFlywheelTorque)?whole(state.engineFlywheelTorque):DASH);
@@ -499,7 +500,6 @@ public final class PorcelainFluidClusterView extends View implements ClusterRend
     private static String whole(float v) { return String.format(Locale.US,"%.0f",v); }
     private static String decimal(float v,int places) { return validNonnegative(v)?String.format(Locale.US,"%."+places+"f",v):DASH; }
     private static boolean validNonnegative(float v) { return Float.isFinite(v)&&v>=0; }
-    private static boolean validCoolant(int v) { return v>=-40&&v<=150; }
     private static float clamp(float v,float min,float max) { return Math.max(min,Math.min(max,v)); }
     private static int atfColor(TransmissionTemperatureAlert.Level level) {
         switch(level){case ELEVATED:return WARNING;case HOT:return 0xFFFF8A3D;case CRITICAL:return RED;default:return WHITE;}

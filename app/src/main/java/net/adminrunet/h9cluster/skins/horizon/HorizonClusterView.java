@@ -18,6 +18,7 @@ import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
@@ -76,7 +77,7 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
     private float displayedSpeed = targetState.speedKph;
     private float displayedRpm = targetState.rpm;
     private float displayedFuel = targetState.fuelLiters;
-    private float displayedCoolant = targetState.coolantC;
+    private float displayedCoolant = Float.NaN;
     private long lastFrameAtMs;
 
     public HorizonClusterView(Context context) {
@@ -353,13 +354,13 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
         configureText(14.0f, Paint.Align.CENTER, COLOR_MUTED, true);
         canvas.drawText("COOLANT", card.centerX(), 145.0f, textPaint);
 
-        float fraction = clamp((displayedCoolant - 40.0f) / 90.0f, 0.0f, 1.0f);
+        float fraction = CoolantReadout.scaleFraction(displayedCoolant);
         int accent = displayedCoolant >= 110.0f ? COLOR_WARNING : COLOR_ACCENT;
         RectF rail = new RectF(1290.0f, 174.0f, 1306.0f, 348.0f);
-        drawRail(canvas, rail, fraction, accent);
+        drawRail(canvas, rail, Float.isFinite(fraction) ? fraction : 0f, accent);
 
         configureText(42.0f, Paint.Align.CENTER, COLOR_TEXT, true);
-        canvas.drawText(Integer.toString(state.coolantC), 1252.0f, 236.0f, textPaint);
+        canvas.drawText(CoolantReadout.digits(state.coolantC), 1252.0f, 236.0f, textPaint);
         configureText(17.0f, Paint.Align.CENTER, COLOR_MUTED, false);
         canvas.drawText("\u00b0C", 1252.0f, 261.0f, textPaint);
 
@@ -622,7 +623,6 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
             lastFrameAtMs = now;
             displayedSpeed = targetState.speedKph;
             displayedFuel = targetState.fuelLiters;
-            displayedCoolant = targetState.coolantC;
         }
 
         float elapsedMs = Math.min(100.0f, now - lastFrameAtMs);
@@ -634,7 +634,7 @@ public final class HorizonClusterView extends View implements ClusterRenderer {
                 targetState.speedKph,
                 now);
         displayedFuel += (targetState.fuelLiters - displayedFuel) * amount;
-        displayedCoolant += (targetState.coolantC - displayedCoolant) * amount;
+        displayedCoolant = CoolantReadout.smooth(displayedCoolant, targetState.coolantC, amount);
     }
 
     private boolean needsAnotherAnimationFrame(long nowMs) {

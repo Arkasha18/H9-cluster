@@ -21,6 +21,7 @@ import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.RpmReadoutStabilizer;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
@@ -236,7 +237,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         float reading = Float.NaN;
         if (state != null) {
             if (fuel && validNonnegative(state.fuelLiters)) reading = state.fuelLiters;
-            if (!fuel && validCoolant(state.coolantC)) reading = state.coolantC;
+            if (!fuel && state.hasCoolantTemperature()) reading = state.coolantC;
         }
         if (Float.isFinite(reading)) {
             float angle = scaleAngle(reading, minimum, maximum, 140, 260);
@@ -397,7 +398,7 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
         values.put("rpm", rpmMode.digits(rpmDigits));
         values.put("fuelLiters", state != null && validNonnegative(state.fuelLiters) ? whole(state.fuelLiters) : DASH);
         values.put("rangeKm", state != null && state.rangeKm >= 0 ? Integer.toString(state.rangeKm) : DASH);
-        values.put("coolantC", state != null && validCoolant(state.coolantC) ? Integer.toString(state.coolantC) : DASH);
+        values.put("coolantC", state != null ? CoolantReadout.digits(state.coolantC) : DASH);
         values.put("transmissionTemperatureC", formatAtf(state, SystemClock.elapsedRealtime()));
         values.put("outsideTemperatureC", state != null && Float.isFinite(state.outsideTemperatureC)
                 ? String.format(Locale.US, "%+.1f", state.outsideTemperatureC) : DASH);
@@ -508,7 +509,6 @@ public final class ApexSportClusterView extends View implements ClusterRenderer 
     }
 
     private static boolean validNonnegative(float value) { return Float.isFinite(value) && value >= 0; }
-    private static boolean validCoolant(int value) { return value >= -40 && value <= 150; }
 
     private static int atfColor(TransmissionTemperatureAlert.Level level) {
         switch (level) {

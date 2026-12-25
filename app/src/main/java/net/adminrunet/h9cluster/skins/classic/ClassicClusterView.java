@@ -20,6 +20,7 @@ import net.adminrunet.h9cluster.PredictiveMotionFilter;
 import net.adminrunet.h9cluster.RpmDisplaySmoother;
 import net.adminrunet.h9cluster.TransmissionTemperatureAlert;
 import net.adminrunet.h9cluster.skins.ClusterHeader;
+import net.adminrunet.h9cluster.skins.CoolantReadout;
 import net.adminrunet.h9cluster.skins.FuelConsumptionFormatter;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
@@ -107,7 +108,7 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
     private float displayedSpeed = targetState.speedKph;
     private float displayedRpm = targetState.rpm;
     private float displayedFuel = targetState.fuelLiters;
-    private float displayedCoolant = targetState.coolantC;
+    private float displayedCoolant = Float.NaN;
     private float displayedSteering = targetState.steeringAngleDeg;
     private long lastFrameAtMs;
 
@@ -241,7 +242,7 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
 
     private void drawNeedleLayer(Canvas canvas) {
         float fuelFraction = clamp(displayedFuel / targetState.fuelTankCapacityLiters, 0.0f, 1.0f);
-        float coolantFraction = clamp((displayedCoolant - 40.0f) / 90.0f, 0.0f, 1.0f);
+        float coolantFraction = CoolantReadout.scaleFraction(displayedCoolant);
 
         // The Classic artwork has a compressed elliptical scale. Its measured major
         // ticks provide the polar rays so the needles agree with every printed value.
@@ -279,17 +280,19 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
                 22.0f,
                 42.0f,
                 10.0f);
-        drawScaleNeedle(
-                canvas,
-                whiteNeedle,
-                1300.0f,
-                305.0f,
-                90.0f,
-                120.0f,
-                64.0f + coolantFraction * 173.0f,
-                22.0f,
-                42.0f,
-                10.0f);
+        if (Float.isFinite(coolantFraction)) {
+            drawScaleNeedle(
+                    canvas,
+                    whiteNeedle,
+                    1300.0f,
+                    305.0f,
+                    90.0f,
+                    120.0f,
+                    64.0f + coolantFraction * 173.0f,
+                    22.0f,
+                    42.0f,
+                    10.0f);
+        }
     }
 
     private void drawScaleNeedle(
@@ -396,7 +399,7 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
             configureText(gaugeTypeface, 31.0f, Paint.Align.CENTER, 0xFFF4F4F2, true, -0.08f);
             drawFittedText(
                     canvas,
-                    Integer.toString(Math.round(displayedCoolant)),
+                    CoolantReadout.digits(state.coolantC),
                     1300.0f,
                     270.0f,
                     40.0f,
@@ -570,7 +573,6 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
             lastFrameAtMs = now;
             displayedSpeed = targetState.speedKph;
             displayedFuel = targetState.fuelLiters;
-            displayedCoolant = targetState.coolantC;
         }
         float deltaMs = Math.min(100.0f, Math.max(0.0f, now - lastFrameAtMs));
         lastFrameAtMs = now;
@@ -582,7 +584,7 @@ public final class ClassicClusterView extends View implements ClusterRenderer {
                 targetState.speedKph,
                 now);
         displayedFuel += (targetState.fuelLiters - displayedFuel) * blend;
-        displayedCoolant += (targetState.coolantC - displayedCoolant) * blend;
+        displayedCoolant = CoolantReadout.smooth(displayedCoolant, targetState.coolantC, blend);
         displayedSteering = steeringMotion.update(now);
     }
 
