@@ -32,7 +32,8 @@ public final class ReadoutSettingsTest {
         View editor = skin.createSettingsEditor(RuntimeEnvironment.getApplication(),
                 defaults, preview::set);
         for (Readout item : Readout.values()) {
-            if (item == Readout.GEAR_CARD || item == Readout.DAY) {
+            if (item == Readout.GEAR_CARD || item == Readout.DAY
+                    || item == Readout.RANGE || item == Readout.TRIP) {
                 assertFalse(defaults.contains(item.key));
                 continue;
             }
@@ -54,7 +55,11 @@ public final class ReadoutSettingsTest {
         View editor = skin.createSettingsEditor(context, defaults, preview::set);
         editor.findViewWithTag(R.string.readout_restore).performClick();
         for (Readout item : Readout.values()) {
-            if (item != Readout.GEAR_CARD) assertTrue(item.key, preview.get().getBoolean(item.key, false));
+            if (item == Readout.GEAR_CARD || item == Readout.TRIP || item == Readout.RANGE) {
+                assertFalse(preview.get().contains(item.key));
+            } else {
+                assertTrue(item.key, preview.get().getBoolean(item.key, false));
+            }
         }
         editor.findViewWithTag(Readout.PRESSURE).performClick();
         SkinSettingsStore.save(context, skin.id, preview.get());
@@ -116,6 +121,21 @@ public final class ReadoutSettingsTest {
         assertEquals(horizon.getDefaultSettings().buildUpon()
                 .putBoolean(HorizonSettingsProvider.SWAP_PRIMARY_GAUGES, true).build(), draft.get());
         assertEquals(saved, SkinSettingsStore.load(context, horizon.id));
+    }
+
+    @Test
+    public void aeroStoresIndependentFuelRangeAndMileageSettings() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition skin = SkinRegistry.getDefinition(SkinRegistry.AERODYNAMICS);
+        AtomicReference<SkinSettings> preview = new AtomicReference<>(skin.getDefaultSettings());
+        View editor = skin.createSettingsEditor(context, preview.get(), preview::set);
+        editor.findViewWithTag(Readout.FUEL).performClick();
+        editor.findViewWithTag(Readout.TRIP).performClick();
+        editor.findViewWithTag(R.string.aero_soft).performClick();
+        SkinSettingsStore.save(context, skin.id, preview.get());
+        assertEquals(preview.get(), SkinSettingsStore.load(context, skin.id));
+        assertFalse(SkinSettingsStore.load(context, SkinRegistry.SPORT).contains(Readout.TRIP.key));
+        assertTrue(SkinSettingsStore.load(context, SkinRegistry.SPORT).getBoolean(Readout.FUEL.key, false));
     }
 
     @Test

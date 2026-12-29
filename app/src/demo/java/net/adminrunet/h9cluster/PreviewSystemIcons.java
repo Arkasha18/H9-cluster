@@ -11,10 +11,12 @@ final class PreviewSystemIcons {
     private PreviewSystemIcons() { }
 
     static View create(Context context, String skinId) {
-        if (SkinRegistry.AXIAL.equals(skinId) || SkinRegistry.AXIAL_GRAPHITE.equals(skinId)) {
+        if (SkinRegistry.AXIAL.equals(skinId) || SkinRegistry.AXIAL_GRAPHITE.equals(skinId)
+                || SkinRegistry.AERODYNAMICS.equals(skinId)) {
             TitaniumDemoSystemView overlay = new TitaniumDemoSystemView(context);
             ImageView map = new ImageView(context);
-            map.setImageResource(R.drawable.axial_demo_map);
+            map.setImageResource(SkinRegistry.AERODYNAMICS.equals(skinId)
+                    ? R.drawable.aero_demo_map : R.drawable.axial_demo_map);
             map.setScaleType(ImageView.ScaleType.FIT_CENTER);
             overlay.addView(map, 0, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));

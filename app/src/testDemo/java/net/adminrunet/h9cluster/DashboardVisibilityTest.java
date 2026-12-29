@@ -124,6 +124,25 @@ public final class DashboardVisibilityTest {
     }
 
     @Test
+    @Config(qualifiers = "ru-rRU")
+    public void aeroDemoLeavesTheSmallInstrumentsVisible() throws IOException {
+        String id = SkinRegistry.AERODYNAMICS;
+        Bitmap frame = draw(id, SkinSettings.empty());
+        int wheel = frame.getPixel(1280, 540), range = frame.getPixel(600, 461);
+        View overlay = PreviewSystemIcons.create(RuntimeEnvironment.getApplication(), id);
+        PreviewSystemIcons.update(overlay, sample(SystemClock.elapsedRealtime()));
+        overlay.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+        overlay.layout(0, 0, 1920, 720);
+        overlay.draw(new Canvas(frame));
+        assertEquals(255, frame.getPixel(960, 540) >>> 24);
+        assertEquals(wheel, frame.getPixel(1280, 540));
+        assertEquals(range, frame.getPixel(600, 461));
+        export("aero-demo", frame);
+        frame.recycle();
+    }
+
+    @Test
     public void defaultLayoutsShowTheExpectedReadouts() throws IOException {
         for (SkinRegistry.Definition skin : SkinRegistry.getDefinitions()) {
             if (!skin.hasRenderer()) continue;

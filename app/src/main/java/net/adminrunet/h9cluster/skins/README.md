@@ -15,6 +15,7 @@ Each skin owns its complete rendering code and design assets:
 | Рождественская ночь | `christmasnight/ChristmasNightClusterView.java` | `assets/dashboard/skins/christmasnight/` |
 | Аксиал | `axial/AxialClusterView.java` | `assets/dashboard/skins/axial/` |
 | Аксиал · Графит | `axial/GraphiteClusterView.java` | `assets/dashboard/skins/axial/graphite/` |
+| Аэродинамика III | `aerodynamics/AeroClusterView.java` | `assets/dashboard/skins/aerodynamics/` |
 | Stock | none, the factory is `null` | Nothing is drawn |
 
 All renderers receive the same immutable `ClusterState` through the shared
@@ -29,6 +30,14 @@ separates strict lower-left reservations from factory fields that permit a
 decorative underlay. This does not relax any existing skin's stricter tests.
 Keep the original calibrated PNG intact; document and test any derived edge
 treatment. Validate foreground alpha separately from the full composition.
+
+## Aerodynamics III
+
+[Material exporter, animation and test notes](../../../../../../../../tools/assets/aerodynamics/README_RU.md).
+The two main instruments and the two optional level indicators share the same
+sampled rails for partial fill, reflections and pointer placement. The settings
+editor exposes 18 independent secondary readouts and three reflection levels.
+The numerical RPM mode never changes the underlying scale fraction.
 
 ## Axial
 

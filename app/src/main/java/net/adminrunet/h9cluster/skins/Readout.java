@@ -22,7 +22,9 @@ public enum Readout {
     AVERAGE("show_consumption", R.string.readout_consumption),
     VOLTAGE("show_voltage", R.string.readout_voltage),
     ODOMETER("show_odometer", R.string.readout_odometer),
-    DAY("show_day", R.string.readout_day);
+    DAY("show_day", R.string.readout_day),
+    RANGE("show_range", R.string.readout_range),
+    TRIP("show_trip", R.string.readout_trip);
 
     public final String key;
     final int title;
