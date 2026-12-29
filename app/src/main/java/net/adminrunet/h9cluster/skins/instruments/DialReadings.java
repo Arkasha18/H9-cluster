@@ -1,4 +1,4 @@
-package net.adminrunet.h9cluster.skins.aerodynamics;
+package net.adminrunet.h9cluster.skins.instruments;
 
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.GearSelector;
@@ -15,8 +15,8 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /** UI-thread projection of the existing read-only vehicle snapshot. */
-final class AeroData {
-    static final String DASH = "—";
+public final class DialReadings {
+    public static final String DASH = "—";
     private final SpeedDisplayMode speedMode;
     private final TransmissionTemperatureAlert alert = new TransmissionTemperatureAlert();
     private final DecimalFormat one = decimal("0.0");
@@ -30,17 +30,17 @@ final class AeroData {
     private String freshOil = DASH;
     private float speedTarget, revTarget, fuelTarget, heatTarget;
     private float degrees = Float.NaN;
-    final float[] pressure = new float[4], velocity = new float[4];
-    final String[] pressures = new String[4], wheels = new String[4];
-    String speed, rpm = DASH, fuel, range, coolant, outside, oil, gear;
-    String odo, day, trip, instant, average, volts, steering, torque;
-    int consumptionUnit;
-    float road = Float.NaN, engine = Float.NaN, tank = Float.NaN, heat = Float.NaN;
-    ClusterState state;
-    RpmDisplayMode format = RpmDisplayMode.FULL;
-    TransmissionTemperatureAlert.Level oilLevel;
+    public final float[] pressure = new float[4], velocity = new float[4];
+    public final String[] pressures = new String[4], wheels = new String[4];
+    public String speed, rpm = DASH, fuel, range, coolant, outside, oil, gear;
+    public String odo, day, trip, instant, average, volts, steering, torque;
+    public int consumptionUnit;
+    public float road = Float.NaN, engine = Float.NaN, tank = Float.NaN, heat = Float.NaN;
+    public ClusterState state;
+    public RpmDisplayMode format = RpmDisplayMode.FULL;
+    public TransmissionTemperatureAlert.Level oilLevel;
 
-    AeroData(SpeedDisplayMode mode) {
+    public DialReadings(SpeedDisplayMode mode) {
         speedMode = mode == null ? SpeedDisplayMode.REAL : mode;
         // No reading is available before the first real snapshot.
         state = ClusterState.empty();
@@ -51,6 +51,14 @@ final class AeroData {
         for (int i = 0; i < 4; i++) setWheel(i, Float.NaN, Float.NaN);
     }
 
+    /** A mechanical register has no extra drum for a thousands separator. */
+    public static DialReadings forCounters(SpeedDisplayMode mode) {
+        DialReadings result = new DialReadings(mode);
+        result.total.setGroupingUsed(false);
+        result.partial.setGroupingUsed(false);
+        return result;
+    }
+
     private static DecimalFormat decimal(String pattern) {
         DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.US);
         symbols.setGroupingSeparator(' ');
@@ -59,7 +67,7 @@ final class AeroData {
         return fmt;
     }
 
-    static boolean valid(double value) {
+    public static boolean valid(double value) {
         return Double.isFinite(value) && value >= 0;
     }
 
@@ -74,7 +82,7 @@ final class AeroData {
         wheels[i] = text(one, kph);
     }
 
-    void accept(ClusterState s, long now) {
+    public void accept(ClusterState s, long now) {
         state = s;
         speedTarget = s.speedKph < 0 ? Float.NaN : speedMode.indicatedKph(s.speedKph);
         speed = valid(speedTarget) ? Integer.toString(Math.round(speedTarget)) : DASH;
@@ -110,12 +118,12 @@ final class AeroData {
         tick(now);
     }
 
-    void rpmMode(boolean thousands) {
+    public void rpmMode(boolean thousands) {
         format = RpmDisplayMode.fromThousands(thousands);
         rpm = format.digits(lastRpm);
     }
 
-    float angle() {
+    public float angle() {
         return Float.isFinite(degrees) ? degrees : 0;
     }
 
@@ -130,7 +138,7 @@ final class AeroData {
     }
 
     /** Return false when settled. No free-running animation or simulated sensors. */
-    boolean tick(long now) {
+    public boolean tick(long now) {
         long dt = lastTime < 0 || now < lastTime ? 1001 : now - lastTime;
         lastTime = now;
         long stamp = state.transmissionTemperatureUpdatedAtMs;

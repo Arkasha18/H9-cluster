@@ -6,7 +6,7 @@ components remain under their respective licenses.
 
 ## Fonts
 
-### Exo 2 and Manrope (Porcelain Fluid, Christmas Night, Axial and Aerodynamics III)
+### Exo 2 and Manrope (Porcelain Fluid, Christmas Night, Axial, Aerodynamics III and Tourbillon)
 
 - Exo 2 copyright: Copyright 2013 The Exo 2 Project Authors
   (<https://github.com/googlefonts/Exo-2.0>)
@@ -25,7 +25,8 @@ Axial includes unchanged copies of PFDisplay and PFLabel with both OFL texts
 under `app/src/main/assets/dashboard/skins/axial/`.
 
 Aerodynamics III reuses the three Android font files and OFL notices shipped
-with Porcelain Fluid. The automatic gear numeral uses Rajdhani Medium.
+with Porcelain Fluid. Tourbillon reuses PFData and PFLabel from the same set.
+Both themes use Rajdhani Medium for the automatic gear numeral.
 
 These subsets are renamed PFDisplay (Exo 2 weight 650), PFData (Exo 2 weight
 560) and PFLabel (Manrope weight 650). Numeric subsets use tabular digits.

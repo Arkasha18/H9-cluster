@@ -60,7 +60,7 @@ public final class GearNumberVisibilityTest {
             assertEquals(8, telemetry.currentGear);
             assertEquals(GearSelector.DRIVE, telemetry.gearSelector);
         }
-        assertEquals(12, checked);
+        assertEquals(13, checked);
     }
 
     @Test

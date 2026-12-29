@@ -1,4 +1,4 @@
-package net.adminrunet.h9cluster.skins.aerodynamics;
+package net.adminrunet.h9cluster.skins.instruments;
 
 import android.content.Context;
 import android.graphics.Typeface;
@@ -13,8 +13,8 @@ import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SkinSettingsProvider;
 
 /** Optical effects are independent of gauge travel and readout visibility. */
-public final class AeroSettings implements SkinSettingsProvider {
-    static final String LIGHT = "reflections";
+public final class ReflectionSettings implements SkinSettingsProvider {
+    public static final String LIGHT = "reflections";
     private static final int[] LABELS = {R.string.aero_off, R.string.aero_soft, R.string.aero_bright};
 
     private static int level(SkinSettings settings) {
@@ -22,7 +22,7 @@ public final class AeroSettings implements SkinSettingsProvider {
         return value >= 0 && value < LABELS.length ? value : 2;
     }
 
-    static float intensity(SkinSettings settings) {
+    public static float intensity(SkinSettings settings) {
         return level(settings) * .5f;
     }
 

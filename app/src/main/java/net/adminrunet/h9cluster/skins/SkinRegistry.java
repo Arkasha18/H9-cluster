@@ -3,7 +3,8 @@ package net.adminrunet.h9cluster.skins;
 import net.adminrunet.h9cluster.R;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.skins.aerodynamics.AeroClusterView;
-import net.adminrunet.h9cluster.skins.aerodynamics.AeroSettings;
+import net.adminrunet.h9cluster.skins.instruments.ReflectionSettings;
+import net.adminrunet.h9cluster.skins.tourbillon.TourbillonClusterView;
 import net.adminrunet.h9cluster.skins.apexsport.ApexSportClusterView;
 import net.adminrunet.h9cluster.skins.axial.AxialClusterView;
 import net.adminrunet.h9cluster.skins.axial.GraphiteClusterView;
@@ -42,6 +43,7 @@ public final class SkinRegistry {
     public static final String AXIAL = "axial";
     public static final String AXIAL_GRAPHITE = "axialgraphite";
     public static final String AERODYNAMICS = "aerodynamics";
+    public static final String TOURBILLON = "tourbillon";
 
     private interface RendererFactory {
         View create(
@@ -206,7 +208,13 @@ public final class SkinRegistry {
                 R.string.skin_aero_title,
                 R.string.skin_aero_description,
                 AeroClusterView::new,
-                ReadoutSettings.aerodynamics(new AeroSettings())),
+                ReadoutSettings.independent(new ReflectionSettings())),
+        new Definition(
+                TOURBILLON,
+                R.string.skin_tourbillon_title,
+                R.string.skin_tourbillon_description,
+                TourbillonClusterView::new,
+                ReadoutSettings.independent(new ReflectionSettings())),
         new Definition(
                 STOCK,
                 R.string.skin_stock_title,

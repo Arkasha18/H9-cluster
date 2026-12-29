@@ -34,7 +34,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
         this.coolantTitle = coolantTitle;
     }
 
-    static ReadoutSettings aerodynamics(SkinSettingsProvider appearance) {
+    static ReadoutSettings independent(SkinSettingsProvider appearance) {
         return new ReadoutSettings(appearance, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD)),
                 R.string.readout_fuel, R.string.readout_coolant);
     }

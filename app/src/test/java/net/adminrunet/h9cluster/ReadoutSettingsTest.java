@@ -138,6 +138,27 @@ public final class ReadoutSettingsTest {
         assertTrue(SkinSettingsStore.load(context, SkinRegistry.SPORT).getBoolean(Readout.FUEL.key, false));
     }
 
+    @Test public void tourbillonSharesTheControlsButDoesNotOverwriteAerodynamics() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition tour = SkinRegistry.getDefinition(SkinRegistry.TOURBILLON);
+        SkinSettings defaults = tour.getDefaultSettings();
+        assertEquals(19, defaults.asMap().size());
+        assertEquals(defaults, SkinRegistry.getDefinition(SkinRegistry.AERODYNAMICS).getDefaultSettings());
+        AtomicReference<SkinSettings> draft = new AtomicReference<>(defaults);
+        View editor = tour.createSettingsEditor(context, defaults, draft::set);
+        for (Readout item : Readout.values()) {
+            if (item == Readout.GEAR_CARD) continue;
+            editor.findViewWithTag(item).performClick();
+            assertFalse(item.key, draft.get().getBoolean(item.key, true));
+        }
+        editor.findViewWithTag(R.string.aero_soft).performClick();
+        SkinSettingsStore.save(context, tour.id, draft.get());
+        assertEquals(draft.get(), SkinSettingsStore.load(context, tour.id));
+        assertEquals(defaults, SkinSettingsStore.load(context, SkinRegistry.AERODYNAMICS));
+        editor.findViewWithTag(R.string.readout_restore).performClick();
+        assertEquals(defaults.buildUpon().putInt("reflections", 1).build(), draft.get());
+    }
+
     @Test
     public void simpleKeepsItsColourAndMigratesLegacyHiddenScales() {
         Context context = RuntimeEnvironment.getApplication();

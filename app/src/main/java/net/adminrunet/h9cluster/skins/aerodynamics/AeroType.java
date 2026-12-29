@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.util.SparseArray;
 
 import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.skins.instruments.DialReadings;
 import net.adminrunet.h9cluster.skins.RpmDisplayMode;
 
 /** Dynamic text anchored on the original 1920 x 720 baselines. */
@@ -63,7 +64,7 @@ final class AeroType {
     void value(Canvas c, String number, String unit, float x, float y, float size,
             float unitSize, float limit, int color) {
         Typeface font = size >= 42 ? digits : data;
-        if (AeroData.DASH.equals(number) || unit.isEmpty()) {
+        if (DialReadings.DASH.equals(number) || unit.isEmpty()) {
             text(c, number, x, y, size, limit, font, WHITE);
             return;
         }
@@ -73,7 +74,7 @@ final class AeroType {
         text(c, unit, x + (span + 5) * .5f, y, unitSize, suffix, label, SILVER);
     }
 
-    void main(Canvas c, AeroRail rail, AeroData readings, boolean tach) {
+    void main(Canvas c, AeroRail rail, DialReadings readings, boolean tach) {
         boolean full = tach && readings.format == RpmDisplayMode.FULL;
         float size = tach ? (full ? 18 : 23) : 20.5f;
         for (int i = 0; i < rail.labels.length / 2; i++) {
