@@ -13,6 +13,8 @@ const W=1920,H=720,{PI,sin,cos,abs,sqrt,max,min,hypot,atan2,exp,round,floor,ceil
 const sat=x=>min(1,max(x,0)),mix=(a,b,t)=>a+(b-a)*t,frac=x=>x-floor(x),noise=x=>frac(13378*sin(2.42+x*7.31)),rad=x=>x*PI/180;
 const alpha=(c,a)=>c.slice(0,7)+round(255*sat(a)).toString(16).padStart(2,'0');
 const tint=(a,b,t)=>'#'+[1,3,5].map(i=>round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),sat(t))).toString(16).padStart(2,'0')).join('');
+// Shared by the painted rim and its moving specular highlights (offset, depth).
+const chromeEdges=[[-39,65],[-29,63]];
 const d={a:'#ff2945',m:'#bbcadd',points:[[456,683],[306,685],[225,668],[149,594],[125,493],[126,378],[172,291],[278,220],[429,170],[613,147]]};
 function spline(points){
  const raw=t=>{const i=min(points.length-2,max(0,floor(t))),v=t-i,[a,b,c,d]=[-1,0,1,2].map(j=>points[min(points.length-1,max(0,i+j))]);
@@ -141,7 +143,9 @@ function casting(c,d,r){
  function finer(lo,hi,w,z,n,step=1.7){for(let j=0;j<n;j++)trace(lo,hi,w+j*step,z,alpha(m,.079+.18*noise(j)),.78)}
   skin(-.026,1.032,-43,48,29,-12,lin(110,554,518,142,'#180609','#26090b','#0e1118','#2d1520','#090e13'));
   finer(-.024,1.034,-46,51,12,1.53);
-  rim(-39,-29,65,63,-.02,1.018);rim(-29,-28,63,11,-.02,1.018,.42);
+  const [[outer,front],[inner,back]]=chromeEdges;
+  rim(outer,inner,front,back,-.02,1.018);
+  rim(inner,-28,back,11,-.02,1.018,.42);
   skin(-.01,1.01,-26,8,-2,0,bed);
   trace(0,1,-26,8,'#090a0d',5);trace(0,1,-26,8,'#b8c3d1',1.2);
   skin(-.018,1.016,-7,0,4,0,lin(101,477,429,168,'#47121b','#922236','#3f131c','#811b29'));
@@ -202,7 +206,7 @@ const rails=curves.map(p=>{
  // 352 sections put each of the 45 speed and 33 rpm ticks on an exact vertex.
  for(let i=0;i<=352;i++){
    const u=i/352,[x,y]=p(u),[a,b]=p(u,1);
-   const row=[x,y,a-x,b-y,...p(u,-34,64)];
+   const row=[x,y,a-x,b-y,...p(u,...chromeEdges[0]),...p(u,...chromeEdges[1])];
    if(!row.every(Number.isFinite))throw Error('Invalid rail section '+i);
    rows.push(...row.map(v=>+v.toFixed(5)));
  }

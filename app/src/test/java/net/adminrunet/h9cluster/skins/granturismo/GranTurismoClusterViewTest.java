@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.view.View;
 
 import net.adminrunet.h9cluster.ClusterState;
@@ -18,6 +19,7 @@ import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.SkinSettings;
 import net.adminrunet.h9cluster.skins.SpeedDisplayMode;
 
+import org.json.JSONArray;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -219,6 +221,72 @@ public final class GranTurismoClusterViewTest {
         }
         assertNotEquals(LevelGauge.color(false, .1f), LevelGauge.color(false, .7f));
         assertNotEquals(LevelGauge.color(true, .1f), LevelGauge.color(true, .9f));
+    }
+
+    private int[] reflectionMask() throws Exception {
+        // Build a reference from the complete, stationary metal and glass outlines.
+        // It is deliberately independent of highlight positions and lengths.
+        JSONArray tracks;
+        try (java.io.InputStream in = context.getAssets().open("dashboard/skins/granturismo/tracks.json");
+             java.util.Scanner input = new java.util.Scanner(in, "UTF-8")) {
+            tracks = new JSONArray(input.useDelimiter("\\A").next());
+        }
+        Bitmap mask = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(mask);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        for (int side = 0; side < 2; side++) {
+            JSONArray rail = tracks.getJSONArray(side);
+            for (boolean chrome : new boolean[]{true, false}) {
+                Path strip = new Path();
+                for (int edge = 0; edge < 2; edge++) {
+                    for (int i = 0; i < rail.length(); i += 8) {
+                        int k = edge == 0 ? i : rail.length() - 8 - i;
+                        float offset = edge == 0 ? -8 : 4.6f;
+                        float x = (float) (chrome ? rail.getDouble(k + 4 + 2 * edge)
+                                : rail.getDouble(k) + offset * rail.getDouble(k + 2));
+                        float y = (float) (chrome ? rail.getDouble(k + 5 + 2 * edge)
+                                : rail.getDouble(k + 1) + offset * rail.getDouble(k + 3));
+                        if (side == 1) x = W - x;
+                        if (i == 0 && edge == 0) strip.moveTo(x, y);
+                        else strip.lineTo(x, y);
+                    }
+                }
+                strip.close();
+                paint.setColor(chrome ? Color.WHITE : Color.RED);
+                c.drawPath(strip, paint);
+            }
+        }
+        return pixels(mask);
+    }
+
+    @Test public void movingLightStaysInsideBothBevelsThroughTheLowerBend() throws Exception {
+        int[] mask = reflectionMask();
+        GranTurismoClusterView off = view(false,
+                SkinSettings.builder().putInt(ReflectionSettings.LIGHT, 0).build());
+        GranTurismoClusterView bright = view(false,
+                SkinSettings.builder().putInt(ReflectionSettings.LIGHT, 2).build());
+        for (int speed : new int[]{0, 5, 9, 12, 15, 18, 20, 24, 32, 60, 85, 108, 133, 176, 220}) {
+            ClusterState state = sample(speed, Math.round(speed * 8000f / 220));
+            off.setClusterState(state);
+            bright.setClusterState(state);
+            elapsed.addAndGet(1200);
+            int[] dark = pixels(frame(off));
+            Bitmap result = frame(bright);
+            if (speed == 15 || speed == 20) export("granturismo-bend-" + speed, result);
+            int[] lit = pixels(result);
+            int left = 0, right = 0, glass = 0;
+            for (int i = 0; i < mask.length; i++) {
+                if (lit[i] == dark[i]) continue;
+                if (mask[i] == 0) fail("Light off rail at " + i % W + "," + i / W + " at " + speed);
+                if (Color.green(mask[i]) == 0) glass++;
+                else if (i % W < W / 2) left++;
+                else right++;
+            }
+            assertTrue("Missing highlights at " + speed, left > 100 && right > 100);
+            if (speed == 0) assertEquals(0, glass);
+            if (speed >= 15) assertTrue("Missing glass at " + speed, glass > 15);
+            if (speed == 15) assertTrue(changed(dark, lit, 60, 557, 170, 700) > 350);
+        }
     }
 
     private static int colorDistance(int a, int b) {

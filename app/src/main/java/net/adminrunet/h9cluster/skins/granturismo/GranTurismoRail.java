@@ -2,11 +2,11 @@ package net.adminrunet.h9cluster.skins.granturismo;
 
 import static net.adminrunet.h9cluster.skins.granturismo.GranTurismoArt.*;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RadialGradient;
 import android.graphics.Shader;
 
 import net.adminrunet.h9cluster.R;
@@ -16,9 +16,12 @@ import net.adminrunet.h9cluster.skins.instruments.DialReadings;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-/** One sample contains the glass centre, its normal and the projected chrome edge. */
+/** One section contains the glass centre, its normal and both projected edges of the chrome. */
 final class GranTurismoRail {
-    private static final int STRIDE = 6;
+    private static final int STRIDE = 8;
+    private static final int STEPS = 56;
+    private static final Bitmap CHROME = reflectionProfile(true);
+    private static final Bitmap GLASS = reflectionProfile(false);
     private static final String[] KPH =
             {"0", "20", "40", "60", "80", "100", "120", "140", "160", "180", "200", "220"};
     private final float[] rail;
@@ -28,8 +31,8 @@ final class GranTurismoRail {
     private final Path ribbon = new Path(), needle = new Path(), inlay = new Path();
     private final LinearGradient red = new LinearGradient(0, 684, 0, 143,
             new int[]{0xffb30520, RUBY, 0xffe71032, 0xffff5167, 0xffff1338}, null, Shader.TileMode.CLAMP);
-    private final RadialGradient glint = glow(0xfff4fbff);
-    private final RadialGradient ruby = glow(RUBY);
+    private final Paint light = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final float[] surface = new float[(STEPS + 1) * 4];
 
     GranTurismoRail(JSONArray samples, boolean right) throws JSONException {
         this.right = right;
@@ -50,9 +53,35 @@ final class GranTurismoRail {
         inlay.close();
     }
 
-    private static RadialGradient glow(int rgb) {
-        return new RadialGradient(0, 0, 1, new int[]{rgb, rgb & 0x65ffffff, rgb & 0x00ffffff},
-                new float[]{0, .42f, 1}, Shader.TileMode.CLAMP);
+    private static double gaussian(double t) {
+        return Math.exp(-.5 * t * t);
+    }
+
+    // The width of the polished face is mapped across x. Along y a wide reflection
+    // and a sharper glint illuminate the machined ridges at different intensities.
+    private static Bitmap reflectionProfile(boolean chrome) {
+        int width = 32, height = 192;
+        int[] pixels = new int[width * height];
+        for (int row = 0; row < height; row++) {
+            double t = (double) row / (height - 1);
+            double wide = gaussian((t - (chrome ? .5 : .79)) / (chrome ? .156 : .24));
+            double core = gaussian((t - (chrome ? .52 : .76)) / (chrome ? .072 : .105));
+            for (int col = 0; col < width; col++) {
+                double x = (double) col / (width - 1);
+                double bevel = gaussian((x - .21) / .06);
+                double face = gaussian((x - .49) / .33);
+                double reflection = chrome
+                        ? (.39 * wide + .39 * core) * face + .42 * wide * bevel
+                        : (.35 * wide + .51 * core) * gaussian((x - .41) / .24);
+                double fade = Math.min(1, Math.min(x, 1 - x) * 10) * Math.min(1, t * 15);
+                if (chrome) fade *= Math.min(1, (1 - t) * 15);
+                int alpha = (int) Math.round(255 * Math.min(1, reflection * fade));
+                pixels[row * width + col] = (alpha << 24) | (chrome ? 0xeff9ff : 0xffe0cf);
+            }
+        }
+        Bitmap result = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+        result.setDensity(Bitmap.DENSITY_NONE);
+        return result;
     }
 
     private float at(float u, int component) {
@@ -76,21 +105,30 @@ final class GranTurismoRail {
         paint.setShader(null);
     }
 
-    private void reflect(Canvas c, float q, boolean chrome, float length, float depth,
-            Shader shader, float power) {
-        if (power <= 0) return;
-        int save = c.save();
-        int pos = chrome ? 4 : 0;
-        c.translate(at(q, pos), at(q, pos+1));
-        c.rotate((float) Math.toDegrees(Math.atan2(at(q, 3), at(q, 2))));
-        c.scale(depth, length);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(shader);
-        paint.setAlpha(Math.round(255 * clamp(power)));
-        c.drawCircle(0, 0, 1, paint);
-        paint.setShader(null);
-        paint.setAlpha(255);
-        c.restoreToCount(save);
+    // Deform the reflection along the two rails. Both sides of every triangle
+    // belong to the actual surface, including at the tight lower bend.
+    private void reflect(Canvas c, float start, float end, boolean chrome, float power) {
+        if (power <= 0 || end <= 0) return;
+        for (int i = 0; i <= STEPS; i++) {
+            float u = start + (end - start) * i / STEPS;
+            int j = i * 4;
+            if (chrome) {
+                surface[j] = at(u, 4);
+                surface[j+1] = at(u, 5);
+                surface[j+2] = at(u, 6);
+                surface[j+3] = at(u, 7);
+            } else {
+                // Stay inside the lit glass, between the two bevels. The last
+                // section stops exactly at the current reading under the needle.
+                float x = at(u, 0), y = at(u, 1), nx = at(u, 2), ny = at(u, 3);
+                surface[j] = x - 6 * nx;
+                surface[j+1] = y - 6 * ny;
+                surface[j+2] = x + 3.6f * nx;
+                surface[j+3] = y + 3.6f * ny;
+            }
+        }
+        light.setAlpha(Math.round(255 * clamp(power)));
+        c.drawBitmapMesh(chrome ? CHROME : GLASS, 1, STEPS, surface, 0, null, 0, light);
     }
 
     private void cursor(Canvas c, float q) {
@@ -134,11 +172,9 @@ final class GranTurismoRail {
             float v = clamp(data.road / 220);
             float a = .084f + .84f * (float) Math.sqrt(right ? .79f * u + .21f * v : v);
             float b = .951f - .86f * a, intensity = art.reflections;
-            reflect(c, a, true, 91, 9, glint, intensity);
-            reflect(c, a, true, 47, 2, glint, intensity);
-            reflect(c, b, true, 74, 8, glint, .62f * intensity);
-            reflect(c, u, false, 38, 15, ruby, .82f * intensity);
-            if (u > .018f) reflect(c, u - .018f, false, 32, 4.3f, glint, intensity);
+            reflect(c, a - .078f, a + .078f, true, intensity);
+            reflect(c, b - .063f, b + .063f, true, .58f * intensity);
+            reflect(c, u - .067f, u, false, intensity);
             cursor(c, u);
             c.restoreToCount(save);
         }
