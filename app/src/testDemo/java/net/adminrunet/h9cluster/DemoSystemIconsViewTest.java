@@ -43,6 +43,7 @@ public final class DemoSystemIconsViewTest {
         assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.AXIAL_GRAPHITE));
         assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.AERODYNAMICS));
         assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.TOURBILLON));
+        assertNotNull(PreviewSystemIcons.create(context, SkinRegistry.GRAN_TURISMO));
         assertNull(PreviewSystemIcons.create(context, SkinRegistry.CLASSIC));
     }
 

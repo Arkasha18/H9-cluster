@@ -3,6 +3,11 @@ package net.adminrunet.h9cluster;
 /** Deterministic automatic driving loop used by the emulator-only demo build. */
 final class DemoScenario {
     static final long CYCLE_MS = 18_000L;
+    private boolean sweepLevels;
+
+    void setLevelSweep(boolean enabled) {
+        sweepLevels = enabled;
+    }
 
     private static final float[] SPEED_KEYFRAME_SECONDS = new float[] {
             0.0f,
@@ -94,6 +99,14 @@ final class DemoScenario {
                 : alertPhase == 1
                 ? 7.0f
                 : 1.0f;
+        int range = 421 - Math.round(seconds * 0.3f);
+        if (sweepLevels) {
+            // Show the full travel in Demo, independently of the speed and rpm trace.
+            double angle = 2 * Math.PI * cycleTimeMs / CYCLE_MS;
+            fuelLiters = (float) (40 + 40 * Math.cos(angle));
+            coolantC = (int) Math.round(85 - 45 * Math.cos(angle - .38));
+            range = Math.round(fuelLiters * 8.95f);
+        }
         float frontLeftPressure = alertPhase == 0 ? 2.35f : 1.85f;
         float averageConsumption = alertPhase == 0 ? 14.8f : 21.5f;
         float instantConsumption = speedKph <= 1
@@ -110,7 +123,7 @@ final class DemoScenario {
                 coolantC,
                 transmissionTemperatureC,
                 fuelLiters,
-                421 - Math.round(seconds * 0.3f),
+                range,
                 28_642.0 + distanceKm,
                 42.3f + (float) distanceKm,
                 167.8f + (float) distanceKm,

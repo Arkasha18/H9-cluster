@@ -138,6 +138,26 @@ public final class ReadoutSettingsTest {
         assertTrue(SkinSettingsStore.load(context, SkinRegistry.SPORT).getBoolean(Readout.FUEL.key, false));
     }
 
+    @Test public void granTurismoSavesFuelAndRangeIndependentlyOfEarlierThemes() {
+        Context context = RuntimeEnvironment.getApplication();
+        SkinRegistry.Definition gt = SkinRegistry.getDefinition(SkinRegistry.GRAN_TURISMO);
+        SkinSettings aero = SkinSettingsStore.load(context, SkinRegistry.AERODYNAMICS);
+        SkinSettings tour = SkinSettingsStore.load(context, SkinRegistry.TOURBILLON);
+        AtomicReference<SkinSettings> draft = new AtomicReference<>(gt.getDefaultSettings());
+        View editor = gt.createSettingsEditor(context, draft.get(), draft::set);
+        assertEquals(19, draft.get().asMap().size());
+        editor.findViewWithTag(Readout.FUEL).performClick();
+        editor.findViewWithTag(R.string.aero_off).performClick();
+        SkinSettingsStore.save(context, gt.id, draft.get());
+        SkinSettings saved = SkinSettingsStore.load(context, gt.id);
+        assertEquals(draft.get(), saved);
+        assertFalse(saved.getBoolean(Readout.FUEL.key, true));
+        assertTrue(saved.getBoolean(Readout.RANGE.key, false));
+        assertEquals(0, saved.getInt("reflections", -1));
+        assertEquals(tour, SkinSettingsStore.load(context, SkinRegistry.TOURBILLON));
+        assertEquals(aero, SkinSettingsStore.load(context, SkinRegistry.AERODYNAMICS));
+    }
+
     @Test public void tourbillonSharesTheControlsButDoesNotOverwriteAerodynamics() {
         Context context = RuntimeEnvironment.getApplication();
         SkinRegistry.Definition tour = SkinRegistry.getDefinition(SkinRegistry.TOURBILLON);

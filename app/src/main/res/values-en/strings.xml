@@ -264,4 +264,7 @@
     <string name="readout_fuel_digits">Digital fuel and range</string>
     <string name="readout_coolant_digits">Digital coolant temperature</string>
     <string name="readout_restore">Show all</string>
+    <string name="skin_granturismo_title">Gran Turismo</string>
+    <string name="skin_granturismo_description">Ruby arcs, black chrome and color-coded fuel and coolant gauges</string>
+    <string name="label_granturismo_content_description">Gran Turismo dashboard</string>
 </resources>
