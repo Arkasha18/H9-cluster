@@ -363,12 +363,12 @@ public final class PreviewActivity extends Activity
         clusterRenderer.setGearNumberVisible(snapshot.gearNumberVisible);
         clusterRenderer.setRpmInThousands(snapshot.rpmInThousands);
         activeSnapshot = snapshot;
-        replacement.setBackgroundColor(
-                PreviewAppearance.backgroundColor(BuildConfig.DEMO_MODE));
+        View scene = PreviewSystemIcons.withMap(replacement, snapshot.skinId);
+        scene.setBackgroundColor(PreviewAppearance.backgroundColor(BuildConfig.DEMO_MODE));
         if (rendererView != null) {
             rootView.removeView(rendererView);
         }
-        rendererView = replacement;
+        rendererView = scene;
         syncRendererVisibility();
         updateRendererState();
         if (demoSystemIconsView != null) rootView.removeView(demoSystemIconsView);

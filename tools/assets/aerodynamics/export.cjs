@@ -442,8 +442,8 @@ for(let dial=0;dial<4;dial++){
  layout.rails.push({samples,labels})
 }
 save('layout.json',JSON.stringify(layout,(k,v)=>typeof v==='number'?Number(v.toFixed(3)):v));
-// Demo's overlay sits above the renderer. Keep the example navigation inside
-// the clear corridor so it cannot cover the small instruments when enabled.
+// Full, unmasked navigation for Demo. Android places this below the same
+// calibrated gradient, housings and live instruments as on the vehicle.
 function exampleMap(){
  const {GlobalFonts}=require('@napi-rs/canvas');
  GlobalFonts.registerFromPath(path.join(project,'tools/assets/fonts/NotoSans.ttf'),'Noto Sans');
@@ -457,12 +457,8 @@ function exampleMap(){
    b.glow(x,y,w,h,hex,opacity,angle)
   }}
  }),0,0,W,H);
- ctx.globalCompositeOperation='destination-in';
- ctx.fillStyle=brush(ctx).lin(0,0,W,0,[0,'#0000'],[662/W,'#0000'],[729/W,'#000'],[1095/W,'#000'],[1223/W,'#0000'],[1,'#0000']);
- ctx.fillRect(0,0,W,H);
- ctx.globalCompositeOperation='source-over';
- ctx.clearRect(0,0,W,80);
- if(ctx.getImageData(960,540,1,1).data[3]!==255)throw Error('Map projection');
+ const pixels=ctx.getImageData(0,0,W,H).data;
+ for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255)throw Error('Demo map must be opaque');
  fs.writeFileSync(path.join(project,'app/src/demo/res/drawable-nodpi/aero_demo_map.png'),canvas.toBuffer('image/png'));
 }
 exampleMap();

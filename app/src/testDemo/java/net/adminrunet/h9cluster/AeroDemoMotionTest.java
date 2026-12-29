@@ -42,7 +42,9 @@ public final class AeroDemoMotionTest {
         Context context = RuntimeEnvironment.getApplication();
         View dashboard = SkinRegistry.createRenderer(context, SkinRegistry.AERODYNAMICS);
         View overlay = PreviewSystemIcons.create(context, SkinRegistry.AERODYNAMICS);
-        layout(dashboard);
+        View scene = PreviewSystemIcons.withMap(dashboard, SkinRegistry.AERODYNAMICS);
+        scene.setBackgroundColor(PreviewAppearance.backgroundColor(true));
+        layout(scene);
         layout(overlay);
         DemoScenario drive = new DemoScenario();
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
@@ -61,12 +63,13 @@ public final class AeroDemoMotionTest {
                     ((ClusterRenderer) dashboard).setClusterState(state);
                     PreviewSystemIcons.update(overlay, state);
                 }
-                dashboard.draw(canvas);
-                assertEquals(0, b.getPixel(960, 540));
+                scene.draw(canvas);
+                int arrow = b.getPixel(960, 540);
+                assertTrue((arrow >>> 24) == 255 && ((arrow >>> 16) & 255) > 210);
                 int wheel = b.getPixel(1280, 540);
                 assertEquals(255, wheel >>> 24);
                 overlay.draw(canvas);
-                assertEquals(255, b.getPixel(960, 540) >>> 24);
+                assertEquals(arrow, b.getPixel(960, 540));
                 assertEquals(wheel, b.getPixel(1280, 540));
                 if (directory == null) continue;
                 File file = new File(directory, String.format(Locale.US, "frame-%04d.png", frame));

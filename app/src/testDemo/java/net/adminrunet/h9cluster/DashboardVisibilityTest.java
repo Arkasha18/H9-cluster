@@ -1,6 +1,8 @@
 package net.adminrunet.h9cluster;
 
+import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.SystemClock;
@@ -125,21 +127,61 @@ public final class DashboardVisibilityTest {
 
     @Test
     @Config(qualifiers = "ru-rRU")
-    public void aeroDemoLeavesTheSmallInstrumentsVisible() throws IOException {
+    public void aeroDemoUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        Context context = RuntimeEnvironment.getApplication();
         String id = SkinRegistry.AERODYNAMICS;
-        Bitmap frame = draw(id, SkinSettings.empty());
-        int wheel = frame.getPixel(1280, 540), range = frame.getPixel(600, 461);
-        View overlay = PreviewSystemIcons.create(RuntimeEnvironment.getApplication(), id);
-        PreviewSystemIcons.update(overlay, sample(SystemClock.elapsedRealtime()));
-        overlay.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
-        overlay.layout(0, 0, 1920, 720);
-        overlay.draw(new Canvas(frame));
-        assertEquals(255, frame.getPixel(960, 540) >>> 24);
-        assertEquals(wheel, frame.getPixel(1280, 540));
-        assertEquals(range, frame.getPixel(600, 461));
-        export("aero-demo", frame);
-        frame.recycle();
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+        ClusterState state = sample(SystemClock.elapsedRealtime());
+        View dashboard = SkinRegistry.createRenderer(context, id);
+        ((ClusterRenderer) dashboard).setClusterState(state);
+        View scene = PreviewSystemIcons.withMap(dashboard, id);
+        scene.setBackgroundColor(PreviewAppearance.backgroundColor(true));
+        View overlay = PreviewSystemIcons.create(context, id);
+        TitaniumDemoSystemView lamps = new TitaniumDemoSystemView(context);
+        lamps.setClusterState(state);
+        PreviewSystemIcons.update(overlay, state);
+        for (View layer : new View[]{scene, overlay, lamps}) {
+            layer.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+            layer.layout(0, 0, 1920, 720);
+        }
+
+        Bitmap map = BitmapFactory.decodeResource(context.getResources(), R.drawable.aero_demo_map);
+        Bitmap vehicle = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        Bitmap frame = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        Bitmap reference = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        try {
+            assertEquals(1920, map.getWidth());
+            assertEquals(720, map.getHeight());
+            int[] row = new int[1920];
+            for (int y = 0; y < 720; y++) {
+                map.getPixels(row, 0, 1920, 0, y, 1920, 1);
+                for (int x = 0; x < 1920; x++) {
+                    if ((row[x] >>> 24) != 255) throw new AssertionError("Map fade at " + x + "," + y);
+                }
+            }
+            // Reconstruct the car's two layers independently of the Demo hierarchy.
+            dashboard.draw(new Canvas(vehicle));
+            assertEquals(0, vehicle.getPixel(960, 540));
+            Canvas expected = new Canvas(reference);
+            expected.drawBitmap(map, 0, 0, null);
+            expected.drawBitmap(vehicle, 0, 0, null);
+            Canvas actual = new Canvas(frame);
+            scene.draw(actual);
+            assertTrue("Demo must preserve the original darkness on both sides", reference.sameAs(frame));
+            // Compare to the factory lamps alone, including their translucent edges.
+            lamps.draw(expected);
+            overlay.draw(actual);
+            assertTrue("Only the factory indicators may cover the dashboard", reference.sameAs(frame));
+            assertEquals(vehicle.getPixel(1280, 540), frame.getPixel(1280, 540));
+            assertEquals(vehicle.getPixel(600, 461), frame.getPixel(600, 461));
+            export("aero-demo", frame);
+        } finally {
+            reference.recycle();
+            vehicle.recycle();
+            frame.recycle();
+            map.recycle();
+        }
     }
 
     @Test
