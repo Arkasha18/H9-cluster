@@ -18,7 +18,7 @@
 
 **Новое в 9.11.0** — «Гран-туризмо» на скриншоте Demo выше, «Турбийон» и
 «Аэродинамика III». В каждой из трёх тем можно выбрать, какие из 18 показаний
-оставить, и настроить яркость бликов. [Сравнить фото из машины со скриншотами Demo](#скины).
+оставить, и настроить яркость бликов. [Посмотреть все темы](#скины).
 
 При холодном запуске теперь видна температура охлаждающей жидкости ниже
 40 °C. В режиме «Обороты ×1000» на экране остаётся один знак после точки.
@@ -69,44 +69,40 @@ The settings and instrument cluster switch languages immediately.
 ## Скины
 
 В приложении 14 тем и отдельный вариант **«Штатная панель — без наложения»**.
-Нажмите на фото или скриншот, чтобы открыть его в полном размере.
+Нажмите на скриншот, чтобы открыть его в полном размере.
 
 ### Три темы из версии 9.11.0
 
-Слева — фотографии с проверки на Haval H9. Машина стоит, в центре открыты
-Яндекс Карты. Справа — скриншоты Demo с тестовой картой и показаниями
-в движении. Под каждым скриншотом есть ссылка на минимальный вариант.
-На фото «Гран-туризмо» видна тестовая версия. В 9.11.0 фон под часами
-и датой уже ровный, как на скриншоте справа.
+**[Гран-туризмо](docs/SKINS_RU.md#granturismo)** показана [в начале страницы](#h9-cluster).
+Блики идут вдоль хрома и рубиновых дуг. Стрелки топлива и температуры
+движутся вместе с краями цветных полос.
+[Фото на Haval H9 до выравнивания фона под часами и датой](docs/images/skins/granturismo-h9.jpg) ·
+[Минимальный вариант](docs/images/skins/granturismo-minimal-1920x720.png)
 
-| Haval H9 · фото в автомобиле | Demo · скриншот 1920×720 |
+| [Турбийон](docs/SKINS_RU.md#tourbillon) | [Аэродинамика III](docs/SKINS_RU.md#aerodynamics) |
 | --- | --- |
-| [![Гран-туризмо в Haval H9 с Яндекс Картами](docs/images/skins/granturismo-h9.jpg)](docs/images/skins/granturismo-h9.jpg) | **[Гран-туризмо](docs/SKINS_RU.md#granturismo)**<br>[![Гран-туризмо со всеми показаниями](docs/images/skins/granturismo-1920x720.png)](docs/images/skins/granturismo-1920x720.png)<br>[Минимальный вариант](docs/images/skins/granturismo-minimal-1920x720.png) |
-| [![Турбийон в Haval H9 с Яндекс Картами](docs/images/skins/tourbillon-h9.jpg)](docs/images/skins/tourbillon-h9.jpg) | **[Турбийон](docs/SKINS_RU.md#tourbillon)**<br>[![Турбийон со всеми показаниями](docs/images/skins/tourbillon-1920x720.png)](docs/images/skins/tourbillon-1920x720.png)<br>[Минимальный вариант](docs/images/skins/tourbillon-minimal-1920x720.png) |
-| [![Аэродинамика III в Haval H9 с Яндекс Картами](docs/images/skins/aerodynamics-h9.jpg)](docs/images/skins/aerodynamics-h9.jpg) | **[Аэродинамика III](docs/SKINS_RU.md#aerodynamics)**<br>[![Аэродинамика III со всеми показаниями](docs/images/skins/aerodynamics-1920x720.png)](docs/images/skins/aerodynamics-1920x720.png)<br>[Минимальный вариант](docs/images/skins/aerodynamics-minimal-1920x720.png) |
+| [![Турбийон со всеми показаниями](docs/images/skins/tourbillon-1920x720.png)](docs/images/skins/tourbillon-1920x720.png) | [![Аэродинамика III со всеми показаниями](docs/images/skins/aerodynamics-1920x720.png)](docs/images/skins/aerodynamics-1920x720.png) |
+| Бронзовые ободки, рубиновые стрелки, аналоговые часы и механические счётчики пробега и расхода. | Четыре изогнутые шкалы с объёмными гранями. У каждого колеса синяя дуга показывает давление, красная — скорость. |
+| [Фото на Haval H9](docs/images/skins/tourbillon-h9.jpg) · [Минимум](docs/images/skins/tourbillon-minimal-1920x720.png) | [Фото на Haval H9](docs/images/skins/aerodynamics-h9.jpg) · [Минимум](docs/images/skins/aerodynamics-minimal-1920x720.png) |
 
-- **Гран-туризмо**. Блики идут вдоль хрома и рубиновых дуг. Стрелки топлива
-  и температуры движутся вместе с краями цветных полос.
-- **Турбийон**. Бронзовые ободки, рубиновые стрелки, аналоговые часы
-  и механические счётчики пробега и расхода.
-- **Аэродинамика III**. Четыре изогнутые шкалы с объёмными гранями.
-  У каждого колеса синяя дуга показывает давление, красная — скорость.
+На фотографиях из машины в центре открыты Яндекс Карты.
+На скриншотах Demo видны тестовая карта и показания в движении.
 
 ### Другие темы
 
-В [«Аксиале · Графит»](docs/images/skins/axial-graphite-1920x720.png) левая
-турбина реагирует на скорость, правая — на обороты двигателя. На стоянке
-в положении P движется только правая турбина.
+В «Аксиале · Графит» левая турбина реагирует на скорость, правая — на обороты
+двигателя. На стоянке в положении P движется только правая турбина.
+[Графит со всеми 16 показаниями](docs/images/skins/axial-graphite-full-1920x720.png)
 
 | Аксиал · Графит | Аксиал |
 | --- | --- |
-| [![Графит со всеми 16 показаниями](docs/images/skins/axial-graphite-full-1920x720.png)](docs/images/skins/axial-graphite-full-1920x720.png) | [![Аксиал с турбинами и механическими барабанами](docs/images/skins/axial-1920x720.png)](docs/images/skins/axial-1920x720.png) |
+| [![Графит по умолчанию](docs/images/skins/axial-graphite-1920x720.png)](docs/images/skins/axial-graphite-1920x720.png) | [![Аксиал с турбинами и механическими барабанами](docs/images/skins/axial-1920x720.png)](docs/images/skins/axial-1920x720.png) |
 | **Рождественская ночь** | **Porcelain Fluid** |
 | [![Стеклянные шары и зимние миниатюры](docs/images/skins/christmasnight-vehicle-1920x720.png)](docs/images/skins/christmasnight-vehicle-1920x720.png) | [![Белая керамика с перламутровыми переливами](docs/images/skins/porcelainfluid-1920x720.png)](docs/images/skins/porcelainfluid-1920x720.png) |
 | **APEX SPORT** | **Sculpted Titanium** |
 | [![Круглые спортивные шкалы](docs/images/skins/apexsport-1920x720.png)](docs/images/skins/apexsport-1920x720.png) | [![Титановый корпус с янтарной подсветкой](docs/images/skins/sculptedtitanium-1920x720.png)](docs/images/skins/sculptedtitanium-1920x720.png) |
 | **ION AURORA** | **Horizon** |
-| [![Вертикальные барабанные шкалы](docs/images/skins/ionaurora-1920x720.png)](docs/images/skins/ionaurora-1920x720.png) | [![Horizon со всеми показаниями](docs/images/skins/horizon-full-1920x720.png)](docs/images/skins/horizon-full-1920x720.png) |
+| [![Вертикальные барабанные шкалы](docs/images/skins/ionaurora-1920x720.png)](docs/images/skins/ionaurora-1920x720.png) | [![Приборная панель Horizon](docs/images/skins/horizon-1920x720.png)](docs/images/skins/horizon-1920x720.png) |
 | **Classic** | **Sport** |
 | [![Стрелочные приборы Classic](docs/images/skins/classic-1920x720.png)](docs/images/skins/classic-1920x720.png) | [![Стрелочные приборы Sport](docs/images/skins/sport-1920x720.png)](docs/images/skins/sport-1920x720.png) |
 
