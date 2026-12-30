@@ -122,6 +122,14 @@
     <string name="skin_axial_title">Аксиал</string>
     <string name="skin_axial_description">Две турбины с круглыми шкалами, объёмные барабаны и медная подсветка</string>
     <string name="label_axial_content_description">Приборная панель «Аксиал»</string>
+    <string name="skin_tourbillon_title">Турбийон</string>
+    <string name="skin_granturismo_title">Гран-туризмо</string>
+    <string name="skin_granturismo_description">Рубиновые дуги, чёрный хром и цветные шкалы топлива и температуры</string>
+    <string name="label_granturismo_content_description">Приборная панель «Гран-туризмо»</string>
+    <string name="skin_tourbillon_description">Бронзовые циферблаты, рубиновые стрелки, механические счётчики и стрелочные часы</string>
+    <string name="label_tourbillon_content_description">Приборная панель «Турбийон»</string>
+    <string name="tourbillon_tank">БАК</string>
+    <string name="tourbillon_coolant">ОЖ</string>
     <string name="skin_aero_title">Аэродинамика III</string>
     <string name="skin_aero_description">Объёмные дуги с бликами от скорости и оборотов, двойные приборы колёс</string>
     <string name="label_aero_content_description">Приборная панель «Аэродинамика III»</string>

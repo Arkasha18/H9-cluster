@@ -128,8 +128,22 @@ public final class DashboardVisibilityTest {
     @Test
     @Config(qualifiers = "ru-rRU")
     public void aeroDemoUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.AERODYNAMICS, "aero-demo");
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU")
+    public void tourbillonUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.TOURBILLON, "tourbillon-demo");
+    }
+
+    @Test
+    public void granTurismoUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.GRAN_TURISMO, "granturismo-demo");
+    }
+
+    private void checkDemoLayers(String id, String fileName) throws IOException {
         Context context = RuntimeEnvironment.getApplication();
-        String id = SkinRegistry.AERODYNAMICS;
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
         ClusterState state = sample(SystemClock.elapsedRealtime());
         View dashboard = SkinRegistry.createRenderer(context, id);
@@ -173,9 +187,17 @@ public final class DashboardVisibilityTest {
             lamps.draw(expected);
             overlay.draw(actual);
             assertTrue("Only the factory indicators may cover the dashboard", reference.sameAs(frame));
-            assertEquals(vehicle.getPixel(1280, 540), frame.getPixel(1280, 540));
-            assertEquals(vehicle.getPixel(600, 461), frame.getPixel(600, 461));
-            export("aero-demo", frame);
+            if (SkinRegistry.GRAN_TURISMO.equals(id)) {
+                assertEquals(vehicle.getPixel(574, 273), frame.getPixel(574, 273));
+                assertEquals(vehicle.getPixel(1346, 326), frame.getPixel(1346, 326));
+            } else if (SkinRegistry.TOURBILLON.equals(id)) {
+                assertEquals(vehicle.getPixel(1325, 572), frame.getPixel(1325, 572));
+                assertEquals(vehicle.getPixel(366, 468), frame.getPixel(366, 468));
+            } else {
+                assertEquals(vehicle.getPixel(1280, 540), frame.getPixel(1280, 540));
+                assertEquals(vehicle.getPixel(600, 461), frame.getPixel(600, 461));
+            }
+            export(fileName, frame);
         } finally {
             reference.recycle();
             vehicle.recycle();

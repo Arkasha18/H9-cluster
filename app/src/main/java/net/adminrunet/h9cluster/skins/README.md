@@ -16,6 +16,8 @@ Each skin owns its complete rendering code and design assets:
 | Аксиал | `axial/AxialClusterView.java` | `assets/dashboard/skins/axial/` |
 | Аксиал · Графит | `axial/GraphiteClusterView.java` | `assets/dashboard/skins/axial/graphite/` |
 | Аэродинамика III | `aerodynamics/AeroClusterView.java` | `assets/dashboard/skins/aerodynamics/` |
+| Турбийон | `tourbillon/TourbillonClusterView.java` | `assets/dashboard/skins/tourbillon/` |
+| Гран-туризмо | `granturismo/GranTurismoClusterView.java` | `assets/dashboard/skins/granturismo/` |
 | Stock | none, the factory is `null` | Nothing is drawn |
 
 All renderers receive the same immutable `ClusterState` through the shared
@@ -30,6 +32,19 @@ separates strict lower-left reservations from factory fields that permit a
 decorative underlay. This does not relax any existing skin's stricter tests.
 Keep the original calibrated PNG intact; document and test any derived edge
 treatment. Validate foreground alpha separately from the full composition.
+
+## Gran Turismo
+
+[Artwork and calibration](../../../../../../../../tools/assets/granturismo/README_RU.md).
+The two independent level gauges share one continuous projection per sensor.
+Only the primary chrome reflections respond to speed and rpm.
+
+## Tourbillon
+
+[Materials and calibration](../../../../../../../../tools/assets/tourbillon/README_RU.md).
+The renderer uses the same `instruments/DialReadings` and `ReflectionSettings`
+as Aerodynamics III. The two registry entries have separate preferences.
+Counter changes use elapsed time, and the clock uses local wall time.
 
 ## Aerodynamics III
 

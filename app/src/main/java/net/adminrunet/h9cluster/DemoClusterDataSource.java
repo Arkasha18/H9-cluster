@@ -112,6 +112,10 @@ final class DemoClusterDataSource implements ClusterDataSource {
         listener = null;
     }
 
+    void setLevelSweep(boolean enabled) {
+        scenario.setLevelSweep(enabled);
+    }
+
     boolean requestEngineStop() {
         if (!started || engineStopRequested) {
             return false;

@@ -15,6 +15,8 @@ import android.widget.RadioGroup;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.GearSelector;
 import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.skins.instruments.DialReadings;
+import net.adminrunet.h9cluster.skins.instruments.ReflectionSettings;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.SkinRegistry;
 import net.adminrunet.h9cluster.skins.SkinSettings;
@@ -94,22 +96,22 @@ public final class AeroClusterViewTest {
         View editor = skin.createSettingsEditor(context, defaults, draft::set);
         editor.findViewWithTag(Readout.FUEL).performClick();
         editor.findViewWithTag(Readout.TRIP).performClick();
-        RadioGroup group = editor.findViewWithTag(AeroSettings.LIGHT);
+        RadioGroup group = editor.findViewWithTag(ReflectionSettings.LIGHT);
         group.getChildAt(1).performClick();
         assertFalse(draft.get().getBoolean(Readout.FUEL.key, true));
         assertTrue(draft.get().getBoolean(Readout.RANGE.key, false));
         assertTrue(draft.get().getBoolean(Readout.ODOMETER.key, false));
         assertFalse(draft.get().getBoolean(Readout.TRIP.key, true));
-        assertEquals(.5f, AeroSettings.intensity(draft.get()), 0);
+        assertEquals(.5f, ReflectionSettings.intensity(draft.get()), 0);
         editor.findViewWithTag(R.string.readout_restore).performClick();
-        assertEquals(defaults.buildUpon().putInt(AeroSettings.LIGHT, 1).build(), draft.get());
+        assertEquals(defaults.buildUpon().putInt(ReflectionSettings.LIGHT, 1).build(), draft.get());
         assertEquals(defaults, skin.normalizeSettings(SkinSettings.builder()
-                .putInt(AeroSettings.LIGHT, 8).putString("unknown", "bad").build()));
+                .putInt(ReflectionSettings.LIGHT, 8).putString("unknown", "bad").build()));
     }
 
     @Test public void drivingModesUseTheExistingSignalPolicies() {
         for (SpeedDisplayMode mode : SpeedDisplayMode.values()) {
-            AeroData data = new AeroData(mode);
+            DialReadings data = new DialReadings(mode);
             data.accept(sample(100, 1250).withFuelTankCapacity(60), 60_000);
             assertEquals(mode.indicatedKph(100), data.road, .001f);
             assertEquals(Integer.toString(Math.round(data.road)), data.speed);
@@ -122,7 +124,7 @@ public final class AeroClusterViewTest {
             assertEquals("12.3", data.average);
             assertEquals("78", data.oil);
             data.tick(75_001);
-            assertEquals(AeroData.DASH, data.oil);
+            assertEquals(DialReadings.DASH, data.oil);
             data.accept(sample(0, 750), 78_000);
             assertEquals("0.7", data.rpm);
             assertEquals("", data.gear);
@@ -132,8 +134,8 @@ public final class AeroClusterViewTest {
             assertTrue(data.engine > 750 && data.engine < 3500);
             assertEquals(0, data.road, 0);
             data.accept(sample(-1, -1), 81_000);
-            assertEquals(AeroData.DASH, data.speed);
-            assertEquals(AeroData.DASH, data.rpm);
+            assertEquals(DialReadings.DASH, data.speed);
+            assertEquals(DialReadings.DASH, data.rpm);
             assertTrue(Float.isNaN(data.engine));
             assertTrue(Float.isNaN(data.road));
             assertFalse(data.tick(83_000));
@@ -183,7 +185,7 @@ public final class AeroClusterViewTest {
 
     @Test public void glintsFollowSensorsAndAreOptionalWithoutDisablingPointers() {
         for (int mode : new int[]{0, 2}) {
-            AeroClusterView v = view(false, SkinSettings.builder().putInt(AeroSettings.LIGHT, mode).build());
+            AeroClusterView v = view(false, SkinSettings.builder().putInt(ReflectionSettings.LIGHT, mode).build());
             v.setClusterState(sample(0, 900));
             int[] start = pixels(frame(v));
             v.setClusterState(sample(0, 4400));

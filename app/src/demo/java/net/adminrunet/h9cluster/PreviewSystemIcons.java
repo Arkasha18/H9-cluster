@@ -14,7 +14,10 @@ final class PreviewSystemIcons {
     /** The vehicle supplies navigation below the transparent cluster. Keep the same
      * stacking order in Demo and let the renderer alone determine map visibility. */
     static View withMap(View renderer, String skinId) {
-        if (!SkinRegistry.AERODYNAMICS.equals(skinId)) return renderer;
+        if (!SkinRegistry.AERODYNAMICS.equals(skinId) && !SkinRegistry.TOURBILLON.equals(skinId)
+                && !SkinRegistry.GRAN_TURISMO.equals(skinId)) {
+            return renderer;
+        }
         Context context = renderer.getContext();
         FrameLayout scene = new FrameLayout(context) {
             @Override protected boolean drawChild(Canvas canvas, View child, long time) {
@@ -55,7 +58,9 @@ final class PreviewSystemIcons {
         }
         if (SkinRegistry.SCULPTED_TITANIUM.equals(skinId)
                 || SkinRegistry.CHRISTMAS_NIGHT.equals(skinId)
-                || SkinRegistry.AERODYNAMICS.equals(skinId)) {
+                || SkinRegistry.AERODYNAMICS.equals(skinId)
+                || SkinRegistry.GRAN_TURISMO.equals(skinId)
+                || SkinRegistry.TOURBILLON.equals(skinId)) {
             return new TitaniumDemoSystemView(context);
         }
         return SkinRegistry.ION_AURORA.equals(skinId)

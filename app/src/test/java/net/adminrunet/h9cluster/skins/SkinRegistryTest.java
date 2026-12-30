@@ -12,7 +12,7 @@ public final class SkinRegistryTest {
         SkinRegistry.Definition[] definitions =
                 SkinRegistry.getDefinitions();
 
-        assertEquals(13, definitions.length);
+        assertEquals(15, definitions.length);
         assertEquals(SkinRegistry.ION_AURORA, definitions[0].id);
         assertEquals(SkinRegistry.CLASSIC, definitions[1].id);
         assertEquals(SkinRegistry.SPORT, definitions[2].id);
@@ -25,7 +25,9 @@ public final class SkinRegistryTest {
         assertEquals(SkinRegistry.AXIAL, definitions[9].id);
         assertEquals(SkinRegistry.AXIAL_GRAPHITE, definitions[10].id);
         assertEquals(SkinRegistry.AERODYNAMICS, definitions[11].id);
-        assertEquals(SkinRegistry.STOCK, definitions[12].id);
+        assertEquals(SkinRegistry.TOURBILLON, definitions[12].id);
+        assertEquals(SkinRegistry.GRAN_TURISMO, definitions[13].id);
+        assertEquals(SkinRegistry.STOCK, definitions[14].id);
     }
 
     @Test

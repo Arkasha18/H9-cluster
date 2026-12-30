@@ -65,7 +65,7 @@ public final class FuelTankSkinRenderingTest {
                 }
             }
         }
-        assertEquals(12, checkedSkins);
+        assertEquals(14, checkedSkins);
     }
 
     private static void assertFuelFraction(String skinId, Frame frame, float fraction) {
@@ -138,6 +138,16 @@ public final class FuelTankSkinRenderingTest {
                 expectedY = 242;
                 minimumX = 459; maximumX = 471;
                 break;
+            case SkinRegistry.GRAN_TURISMO:
+                expected = Integer.toString(liters);
+                expectedY = 326;
+                minimumX = 546; maximumX = 552;
+                break;
+            case SkinRegistry.TOURBILLON:
+                expected = Integer.toString(liters);
+                expectedY = 92;
+                minimumX = 64; maximumX = 66;
+                break;
             case SkinRegistry.AERODYNAMICS:
                 expected = Integer.toString(liters);
                 expectedY = 62;
@@ -174,6 +184,12 @@ public final class FuelTankSkinRenderingTest {
         switch (skinId) {
             case SkinRegistry.CHRISTMAS_NIGHT:
                 assertSameRegion(skinId, standard.bitmap, small.bitmap, 414, 252, 542, 266);
+                break;
+            case SkinRegistry.GRAN_TURISMO:
+                assertSameRegion(skinId, standard.bitmap, small.bitmap, 594, 224, 624, 425);
+                break;
+            case SkinRegistry.TOURBILLON:
+                assertSameRegion(skinId, standard.bitmap, small.bitmap, 9, 12, 136, 62);
                 break;
             case SkinRegistry.AERODYNAMICS:
                 assertSameRegion(skinId, standard.bitmap, small.bitmap, 10, 68, 360, 201);

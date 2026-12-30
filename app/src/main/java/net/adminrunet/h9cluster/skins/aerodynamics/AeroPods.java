@@ -10,6 +10,7 @@ import android.graphics.Shader;
 
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.skins.instruments.DialReadings;
 import net.adminrunet.h9cluster.skins.Readout;
 
 import java.util.EnumSet;
@@ -19,7 +20,7 @@ final class AeroPods {
     private static final int[] POSITION =
             {R.string.aero_fl, R.string.aero_fr, R.string.aero_rl, R.string.aero_rr};
     private final AeroArt art;
-    private final AeroData data;
+    private final DialReadings data;
     private final AeroType type;
     private final EnumSet<Readout> visible;
     private final float intensity;
@@ -30,7 +31,7 @@ final class AeroPods {
     private final String wheelUnit;
     private float light;
 
-    AeroPods(AeroArt art, AeroData data, AeroType type, EnumSet<Readout> visible, float intensity) {
+    AeroPods(AeroArt art, DialReadings data, AeroType type, EnumSet<Readout> visible, float intensity) {
         this.art = art;
         this.data = data;
         this.type = type;
@@ -90,7 +91,7 @@ final class AeroPods {
                 color == RED ? 0xffffc4cf : 0xffc7eaff);
         type.value(c, value, suffix, x - 1, top + h * .605f, size,
                 title == R.string.label_instant || title == R.string.label_average ? 12.8f : 15.5f, w - 22, numberColor);
-        if (AeroData.DASH.equals(value) || !Float.isFinite(level)) return;
+        if (DialReadings.DASH.equals(value) || !Float.isFinite(level)) return;
         float v = unit(level), span = w * .76f, left = x - span / 2, bottom = y + h / 2 - 14;
         gauge.rewind();
         gauge.moveTo(left, bottom);
@@ -120,7 +121,7 @@ final class AeroPods {
             stroke(SILVER, 1);
             c.drawLine(x + from * dx, y + from * dy, x + 44 * dx, y + 44 * dy, pen);
         }
-        if (!AeroData.valid(level)) return;
+        if (!DialReadings.valid(level)) return;
         float sweep = 160 * unit(level);
         stroke(color, 3.5f);
         c.drawArc(x - r, y - r, x + r, y + r, start, sweep, false, pen);
@@ -171,7 +172,7 @@ final class AeroPods {
         c.drawLine(x - 62, 699, x + 62, 699, pen);
         stroke(0xff020710, 4.5f);
         c.drawLine(x - 62, 699, x + 62, 699, pen);
-        if (AeroData.DASH.equals(value) || !Float.isFinite(level)) return;
+        if (DialReadings.DASH.equals(value) || !Float.isFinite(level)) return;
         float stop = x - 62 + 124 * unit(level);
         stroke(BLUE, 3.4f);
         c.drawLine(x - 62, 699, stop, 699, pen);

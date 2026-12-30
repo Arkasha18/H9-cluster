@@ -13,6 +13,8 @@ import android.view.View;
 import net.adminrunet.h9cluster.ClusterRenderer;
 import net.adminrunet.h9cluster.ClusterState;
 import net.adminrunet.h9cluster.R;
+import net.adminrunet.h9cluster.skins.instruments.DialReadings;
+import net.adminrunet.h9cluster.skins.instruments.ReflectionSettings;
 import net.adminrunet.h9cluster.skins.DashboardClock;
 import net.adminrunet.h9cluster.skins.Readout;
 import net.adminrunet.h9cluster.skins.SkinRegistry;
@@ -26,7 +28,7 @@ import java.util.function.LongSupplier;
 /** Native transparent cluster. The vehicle owns the map, selector, drive mode and lamps. */
 public final class AeroClusterView extends View implements ClusterRenderer {
     private final AeroArt art;
-    private final AeroData data;
+    private final DialReadings data;
     private final AeroType type;
     private final AeroPods pods;
     private final EnumSet<Readout> visible;
@@ -52,10 +54,10 @@ public final class AeroClusterView extends View implements ClusterRenderer {
         this.elapsed = elapsed;
         SkinSettings normalized = SkinRegistry.normalizeSettings(SkinRegistry.AERODYNAMICS, settings);
         visible = Readout.visibleIn(normalized);
-        intensity = AeroSettings.intensity(normalized);
+        intensity = ReflectionSettings.intensity(normalized);
         art = new AeroArt(context.getAssets(), includeMap);
         type = new AeroType(context);
-        data = new AeroData(mode);
+        data = new DialReadings(mode);
         pods = new AeroPods(art, data, type, visible, intensity);
         wifi = new WifiIndicator(context);
         setBackgroundColor(Color.TRANSPARENT);
