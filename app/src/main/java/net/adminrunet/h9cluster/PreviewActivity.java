@@ -213,6 +213,7 @@ public final class PreviewActivity extends Activity
                 ? new DemoClusterDataSource(this, invalidDemoConsumption)
                 : new GwmClusterDataSource(this);
         if (BuildConfig.DEMO_MODE) {
+            updateDemoSweep();
             addDemoTouchLayer();
         }
         dataSource.start(new ClusterDataSource.Listener() {
@@ -363,12 +364,13 @@ public final class PreviewActivity extends Activity
         clusterRenderer.setGearNumberVisible(snapshot.gearNumberVisible);
         clusterRenderer.setRpmInThousands(snapshot.rpmInThousands);
         activeSnapshot = snapshot;
-        replacement.setBackgroundColor(
-                PreviewAppearance.backgroundColor(BuildConfig.DEMO_MODE));
+        updateDemoSweep();
+        View scene = PreviewSystemIcons.withMap(replacement, snapshot.skinId);
+        scene.setBackgroundColor(PreviewAppearance.backgroundColor(BuildConfig.DEMO_MODE));
         if (rendererView != null) {
             rootView.removeView(rendererView);
         }
-        rendererView = replacement;
+        rendererView = scene;
         syncRendererVisibility();
         updateRendererState();
         if (demoSystemIconsView != null) rootView.removeView(demoSystemIconsView);
@@ -378,6 +380,13 @@ public final class PreviewActivity extends Activity
                     new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                             FrameLayout.LayoutParams.MATCH_PARENT));
             PreviewSystemIcons.update(demoSystemIconsView, lastState);
+        }
+    }
+
+    private void updateDemoSweep() {
+        if (BuildConfig.DEMO_MODE && dataSource instanceof DemoClusterDataSource) {
+            ((DemoClusterDataSource) dataSource).setLevelSweep(
+                    SkinRegistry.GRAN_TURISMO.equals(activeSnapshot.skinId));
         }
     }
 

@@ -34,20 +34,32 @@ final class ReadoutSettings implements SkinSettingsProvider {
         this.coolantTitle = coolantTitle;
     }
 
+    static ReadoutSettings independent(SkinSettingsProvider appearance) {
+        return new ReadoutSettings(appearance, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD)),
+                R.string.readout_fuel, R.string.readout_coolant);
+    }
+
+    // Older layouts group range with fuel and trip with the odometer.
+    private static EnumSet<Readout> grouped(Readout... excluded) {
+        EnumSet<Readout> hidden = EnumSet.of(Readout.RANGE, Readout.TRIP);
+        java.util.Collections.addAll(hidden, excluded);
+        return EnumSet.complementOf(hidden);
+    }
+
     static ReadoutSettings graphite() {
-        return new ReadoutSettings(null, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD)),
+        return new ReadoutSettings(null, grouped(Readout.GEAR_CARD),
                 R.string.readout_fuel_dial, R.string.readout_coolant,
                 Readout.WHEELS, Readout.AVERAGE, Readout.STEERING, Readout.TORQUE, Readout.DAY);
     }
 
     static ReadoutSettings full() {
-        return new ReadoutSettings(null, EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD, Readout.DAY)),
+        return new ReadoutSettings(null, grouped(Readout.GEAR_CARD, Readout.DAY),
                 R.string.readout_fuel_dial, R.string.readout_coolant);
     }
 
     static ReadoutSettings analogue() {
         return new ReadoutSettings(null,
-                EnumSet.complementOf(EnumSet.of(Readout.GEAR_CARD, Readout.DATE, Readout.DAY)),
+                grouped(Readout.GEAR_CARD, Readout.DATE, Readout.DAY),
                 R.string.readout_fuel_digits, R.string.readout_coolant_digits);
     }
 
@@ -60,7 +72,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
 
     static ReadoutSettings horizon(SkinSettingsProvider gauges) {
         return new ReadoutSettings(gauges,
-                EnumSet.complementOf(EnumSet.of(Readout.DATE, Readout.STEERING, Readout.DAY)),
+                grouped(Readout.DATE, Readout.STEERING, Readout.DAY),
                 R.string.readout_fuel_dial, R.string.readout_coolant);
     }
 
@@ -81,6 +93,7 @@ final class ReadoutSettings implements SkinSettingsProvider {
     private int title(Readout item) {
         if (item == Readout.FUEL) return fuelTitle;
         if (item == Readout.COOLANT) return coolantTitle;
+        if (item == Readout.ODOMETER && items.contains(Readout.TRIP)) return R.string.readout_odo;
         if (item == Readout.ODOMETER && items.contains(Readout.DAY)) return R.string.readout_odo_trip;
         return item.title;
     }

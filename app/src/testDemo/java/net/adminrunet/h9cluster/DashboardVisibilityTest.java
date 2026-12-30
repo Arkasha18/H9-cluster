@@ -1,6 +1,8 @@
 package net.adminrunet.h9cluster;
 
+import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.SystemClock;
@@ -120,6 +122,87 @@ public final class DashboardVisibilityTest {
             } finally {
                 frame.recycle();
             }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU")
+    public void aeroDemoUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.AERODYNAMICS, "aero-demo");
+    }
+
+    @Test
+    @Config(qualifiers = "ru-rRU")
+    public void tourbillonUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.TOURBILLON, "tourbillon-demo");
+    }
+
+    @Test
+    public void granTurismoUsesVehicleAlphaAcrossTheWholeMap() throws IOException {
+        checkDemoLayers(SkinRegistry.GRAN_TURISMO, "granturismo-demo");
+    }
+
+    private void checkDemoLayers(String id, String fileName) throws IOException {
+        Context context = RuntimeEnvironment.getApplication();
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1));
+        ClusterState state = sample(SystemClock.elapsedRealtime());
+        View dashboard = SkinRegistry.createRenderer(context, id);
+        ((ClusterRenderer) dashboard).setClusterState(state);
+        View scene = PreviewSystemIcons.withMap(dashboard, id);
+        scene.setBackgroundColor(PreviewAppearance.backgroundColor(true));
+        View overlay = PreviewSystemIcons.create(context, id);
+        TitaniumDemoSystemView lamps = new TitaniumDemoSystemView(context);
+        lamps.setClusterState(state);
+        PreviewSystemIcons.update(overlay, state);
+        for (View layer : new View[]{scene, overlay, lamps}) {
+            layer.measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+            layer.layout(0, 0, 1920, 720);
+        }
+
+        Bitmap map = BitmapFactory.decodeResource(context.getResources(), R.drawable.aero_demo_map);
+        Bitmap vehicle = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        Bitmap frame = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        Bitmap reference = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888);
+        try {
+            assertEquals(1920, map.getWidth());
+            assertEquals(720, map.getHeight());
+            int[] row = new int[1920];
+            for (int y = 0; y < 720; y++) {
+                map.getPixels(row, 0, 1920, 0, y, 1920, 1);
+                for (int x = 0; x < 1920; x++) {
+                    if ((row[x] >>> 24) != 255) throw new AssertionError("Map fade at " + x + "," + y);
+                }
+            }
+            // Reconstruct the car's two layers independently of the Demo hierarchy.
+            dashboard.draw(new Canvas(vehicle));
+            assertEquals(0, vehicle.getPixel(960, 540));
+            Canvas expected = new Canvas(reference);
+            expected.drawBitmap(map, 0, 0, null);
+            expected.drawBitmap(vehicle, 0, 0, null);
+            Canvas actual = new Canvas(frame);
+            scene.draw(actual);
+            assertTrue("Demo must preserve the original darkness on both sides", reference.sameAs(frame));
+            // Compare to the factory lamps alone, including their translucent edges.
+            lamps.draw(expected);
+            overlay.draw(actual);
+            assertTrue("Only the factory indicators may cover the dashboard", reference.sameAs(frame));
+            if (SkinRegistry.GRAN_TURISMO.equals(id)) {
+                assertEquals(vehicle.getPixel(574, 273), frame.getPixel(574, 273));
+                assertEquals(vehicle.getPixel(1346, 326), frame.getPixel(1346, 326));
+            } else if (SkinRegistry.TOURBILLON.equals(id)) {
+                assertEquals(vehicle.getPixel(1325, 572), frame.getPixel(1325, 572));
+                assertEquals(vehicle.getPixel(366, 468), frame.getPixel(366, 468));
+            } else {
+                assertEquals(vehicle.getPixel(1280, 540), frame.getPixel(1280, 540));
+                assertEquals(vehicle.getPixel(600, 461), frame.getPixel(600, 461));
+            }
+            export(fileName, frame);
+        } finally {
+            reference.recycle();
+            vehicle.recycle();
+            frame.recycle();
+            map.recycle();
         }
     }
 

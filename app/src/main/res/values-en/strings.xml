@@ -120,6 +120,27 @@
     <string name="skin_axial_title">Axial</string>
     <string name="skin_axial_description">Twin turbines with circular gauges, instrument drums and copper lighting</string>
     <string name="label_axial_content_description">Axial instrument cluster</string>
+    <string name="skin_tourbillon_title">Tourbillon</string>
+    <string name="skin_tourbillon_description">Bronze dials, ruby hands, rolling counters and an analog watch</string>
+    <string name="label_tourbillon_content_description">Tourbillon instrument cluster</string>
+    <string name="tourbillon_tank">FUEL</string>
+    <string name="tourbillon_coolant">COOLANT</string>
+    <string name="skin_aero_title">Aerodynamics III</string>
+    <string name="skin_aero_description">Sculpted arcs with speed and RPM reflections, dual wheel gauges</string>
+    <string name="label_aero_content_description">Aerodynamics III instrument cluster</string>
+    <string name="readout_odo">Odometer (ODO)</string>
+    <string name="readout_trip">Trip distance (TRIP)</string>
+    <string name="readout_range">Range</string>
+    <string name="aero_reflections">Instrument reflections</string>
+    <string name="aero_off">Off</string>
+    <string name="aero_soft">Subtle</string>
+    <string name="aero_bright">Bright</string>
+    <string name="label_aero_range">RANGE</string>
+    <string name="label_aero_day">DAY</string>
+    <string name="aero_fl">FL</string>
+    <string name="aero_fr">FR</string>
+    <string name="aero_rl">RL</string>
+    <string name="aero_rr">RR</string>
     <string name="skin_graphite_title">Axial · Graphite</string>
     <string name="skin_graphite_description">Graphite turbines driven independently by road speed and engine RPM</string>
     <string name="label_graphite_content_description">Axial Graphite instrument cluster</string>
@@ -243,4 +264,7 @@
     <string name="readout_fuel_digits">Digital fuel and range</string>
     <string name="readout_coolant_digits">Digital coolant temperature</string>
     <string name="readout_restore">Show all</string>
+    <string name="skin_granturismo_title">Gran Turismo</string>
+    <string name="skin_granturismo_description">Ruby arcs, black chrome and color-coded fuel and coolant gauges</string>
+    <string name="label_granturismo_content_description">Gran Turismo dashboard</string>
 </resources>
