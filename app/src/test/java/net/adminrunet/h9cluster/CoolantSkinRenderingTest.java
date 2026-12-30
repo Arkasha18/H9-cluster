@@ -54,7 +54,7 @@ public final class CoolantSkinRenderingTest {
                 }
                 checked++;
             }
-            assertEquals(13, checked);
+            assertEquals(14, checked);
         } finally {
             frame.recycle();
         }
