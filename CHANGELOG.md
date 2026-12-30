@@ -14,35 +14,34 @@
 шкалу топлива, но сохранить запас хода. Для бликов на приборах есть три
 режима — «Яркие», «Мягкие» и «Выкл.».
 
-Слева — фотографии с проверки на Haval H9. Машина стоит, в центре открыты
-Яндекс Карты. Справа — скриншоты Demo с тестовыми показаниями в движении.
-Нажмите на изображение, чтобы рассмотреть приборы.
+На скриншотах Demo видны тестовая карта и показания в движении.
+Под каждым снимком есть ссылка на фотографию с проверки на Haval H9
+с Яндекс Картами на экране.
 
 **Гран-туризмо**. Слева видно, сколько топлива осталось в баке, справа —
 температуру охлаждающей жидкости. Стрелки идут точно по краю цветных полос.
 Блики повторяют изгиб хромированных ободков и рубиновых дуг.
-После съёмки убрали светлые прямоугольники под часами и датой.
-На скриншоте справа виден итоговый фон.
+После проверки в машине убрали светлые прямоугольники под часами и датой.
 
-| Гран-туризмо в автомобиле | Гран-туризмо в Demo |
-| --- | --- |
-| [![Гран-туризмо с Яндекс Картами](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-h9.jpg)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-h9.jpg) | [![Гран-туризмо с тестовыми показаниями](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-1920x720.png)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-1920x720.png) |
+![Гран-туризмо в Demo](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-1920x720.png)
+
+[Фото «Гран-туризмо» в Haval H9 до правки верхней полосы](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/granturismo-h9.jpg)
 
 **Турбийон**. При разгоне свет проходит по насечкам бронзовых ободков.
 Время показывают стрелочные часы, а цифры пробега и расхода прокручиваются
 на механических счётчиках.
 
-| Турбийон в автомобиле | Турбийон в Demo |
-| --- | --- |
-| [![Турбийон с Яндекс Картами](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-h9.jpg)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-h9.jpg) | [![Турбийон с тестовыми показаниями](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-1920x720.png)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-1920x720.png) |
+![Турбийон в Demo](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-1920x720.png)
+
+[Фото темы «Турбийон» в Haval H9](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/tourbillon-h9.jpg)
 
 **Аэродинамика III**. Скорость, обороты, остаток топлива и температура
 двигателя показаны на четырёх объёмных шкалах. На разгоне блик движется
 по граням спидометра, при торможении возвращается.
 
-| Аэродинамика III в автомобиле | Аэродинамика III в Demo |
-| --- | --- |
-| [![Аэродинамика III с Яндекс Картами](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-h9.jpg)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-h9.jpg) | [![Аэродинамика III с тестовыми показаниями](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-1920x720.png)](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-1920x720.png) |
+![Аэродинамика III в Demo](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-1920x720.png)
+
+[Фото темы «Аэродинамика III» в Haval H9](https://raw.githubusercontent.com/Arkasha18/H9-cluster/v9.11.0/docs/images/skins/aerodynamics-h9.jpg)
 
 ### Изменения во всех темах
 
@@ -58,7 +57,7 @@
 и в «Настройках темы» отметьте нужные показания. Нажмите «Готово»,
 затем «Сохранить и запустить на дисплее 2».
 
-[Сравнить полные и минимальные варианты](https://github.com/Arkasha18/H9-cluster/blob/v9.11.0/docs/SKINS_RU.md#granturismo)
+[Каталог тем и минимальные варианты](https://github.com/Arkasha18/H9-cluster/blob/main/docs/SKINS_RU.md#granturismo)
 
 ## 9.10.0 — 2026-12-19
 
