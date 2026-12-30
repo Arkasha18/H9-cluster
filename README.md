@@ -14,12 +14,15 @@
 [Установка](#установка) · [Скины](#скины) · [Настройки](#настройки) ·
 [Demo в эмуляторе](#demo-в-эмуляторе) · [Сборка](#сборка) · [История версий](CHANGELOG.md)
 
-[![Аксиал · Графит. Вид по умолчанию с демонстрационной картой](docs/images/skins/axial-graphite-1920x720.png)](docs/images/skins/axial-graphite-1920x720.png)
+[![Гран-туризмо в Demo с картой и штатными индикаторами](docs/images/skins/granturismo-1920x720.png)](docs/images/skins/granturismo-1920x720.png)
 
-**«Аксиал · Графит»** с демонстрационными данными. Левая турбина реагирует
-на скорость машины, правая — на обороты двигателя. Даже в положении P
-видно, как правая турбина ускоряется с ростом оборотов, а левая стоит.
-[Посмотреть ту же тему со всеми показаниями](docs/images/skins/axial-graphite-full-1920x720.png).
+**Новое в 9.11.0** — «Гран-туризмо» на скриншоте Demo выше, «Турбийон» и
+«Аэродинамика III». В каждой из трёх тем можно выбрать, какие из 18 показаний
+оставить, и настроить яркость бликов. [Сравнить фото из машины со скриншотами Demo](#скины).
+
+При холодном запуске теперь видна температура охлаждающей жидкости ниже
+40 °C. В режиме «Обороты ×1000» на экране остаётся один знак после точки.
+[Все изменения в 9.11.0](https://github.com/Arkasha18/H9-cluster/releases/tag/v9.11.0).
 
 ## Установка
 
@@ -66,22 +69,34 @@ The settings and instrument cluster switch languages immediately.
 ## Скины
 
 В приложении 14 тем и отдельный вариант **«Штатная панель — без наложения»**.
-Нажмите на изображение, чтобы открыть его в полном размере.
+Нажмите на фото или скриншот, чтобы открыть его в полном размере.
 
-[![Гран-туризмо в Demo](docs/images/skins/granturismo-1920x720.png)](docs/images/skins/granturismo-1920x720.png)
+### Три темы из версии 9.11.0
 
-**Гран-туризмо** с рубиновыми дугами и цветными шкалами топлива и температуры.
-[Как движутся стрелки и что можно скрыть](docs/SKINS_RU.md#granturismo).
+Слева — фотографии с проверки на Haval H9. Машина стоит, в центре открыты
+Яндекс Карты. Справа — скриншоты Demo с тестовой картой и показаниями
+в движении. Под каждым скриншотом есть ссылка на минимальный вариант.
+На фото «Гран-туризмо» видна тестовая версия. В 9.11.0 фон под часами
+и датой уже ровный, как на скриншоте справа.
 
-[![Турбийон в Demo](docs/images/skins/tourbillon-1920x720.png)](docs/images/skins/tourbillon-1920x720.png)
+| Haval H9 · фото в автомобиле | Demo · скриншот 1920×720 |
+| --- | --- |
+| [![Гран-туризмо в Haval H9 с Яндекс Картами](docs/images/skins/granturismo-h9.jpg)](docs/images/skins/granturismo-h9.jpg) | **[Гран-туризмо](docs/SKINS_RU.md#granturismo)**<br>[![Гран-туризмо со всеми показаниями](docs/images/skins/granturismo-1920x720.png)](docs/images/skins/granturismo-1920x720.png)<br>[Минимальный вариант](docs/images/skins/granturismo-minimal-1920x720.png) |
+| [![Турбийон в Haval H9 с Яндекс Картами](docs/images/skins/tourbillon-h9.jpg)](docs/images/skins/tourbillon-h9.jpg) | **[Турбийон](docs/SKINS_RU.md#tourbillon)**<br>[![Турбийон со всеми показаниями](docs/images/skins/tourbillon-1920x720.png)](docs/images/skins/tourbillon-1920x720.png)<br>[Минимальный вариант](docs/images/skins/tourbillon-minimal-1920x720.png) |
+| [![Аэродинамика III в Haval H9 с Яндекс Картами](docs/images/skins/aerodynamics-h9.jpg)](docs/images/skins/aerodynamics-h9.jpg) | **[Аэродинамика III](docs/SKINS_RU.md#aerodynamics)**<br>[![Аэродинамика III со всеми показаниями](docs/images/skins/aerodynamics-1920x720.png)](docs/images/skins/aerodynamics-1920x720.png)<br>[Минимальный вариант](docs/images/skins/aerodynamics-minimal-1920x720.png) |
 
-**Турбийон** с рубиновыми стрелками, стрелочными часами и механическими счётчиками.
-[Посмотреть настройки и минимальный вариант](docs/SKINS_RU.md#tourbillon).
+- **Гран-туризмо**. Блики идут вдоль хрома и рубиновых дуг. Стрелки топлива
+  и температуры движутся вместе с краями цветных полос.
+- **Турбийон**. Бронзовые ободки, рубиновые стрелки, аналоговые часы
+  и механические счётчики пробега и расхода.
+- **Аэродинамика III**. Четыре изогнутые шкалы с объёмными гранями.
+  У каждого колеса синяя дуга показывает давление, красная — скорость.
 
-[![Аэродинамика III на данных Demo](docs/images/skins/aerodynamics-1920x720.png)](docs/images/skins/aerodynamics-1920x720.png)
+### Другие темы
 
-**Аэродинамика III** в Demo с картой и имитацией штатных ламп.
-[Сравнить с минимальной компоновкой](docs/SKINS_RU.md#aerodynamics).
+В [«Аксиале · Графит»](docs/images/skins/axial-graphite-1920x720.png) левая
+турбина реагирует на скорость, правая — на обороты двигателя. На стоянке
+в положении P движется только правая турбина.
 
 | Аксиал · Графит | Аксиал |
 | --- | --- |
@@ -117,7 +132,8 @@ The settings and instrument cluster switch languages immediately.
 
 - В **[«Гран-туризмо»](docs/SKINS_RU.md#granturismo)**, **[«Турбийоне»](docs/SKINS_RU.md#tourbillon)** и **[«Аэродинамике III»](docs/SKINS_RU.md#aerodynamics)** доступны 18 переключателей.
   Уровень топлива и запас хода включаются независимо. Для ODO, дневного пробега
-  и TRIP есть три отдельных переключателя. Блики можно смягчить или отключить.
+  и TRIP есть три отдельных переключателя. В разделе «Блики на приборах»
+  выберите «Яркие», «Мягкие» или «Выкл.». Движение стрелок сохранится.
 - В **«Аксиале»** доступны 15 переключателей. Скорость колёс влияет на вращение
   барабанов, а показания датчиков — на движение деталей приборов.
 - В **[«Аксиале · Графит»](docs/SKINS_RU.md#axial-graphite)** доступны 16 переключателей.
@@ -469,6 +485,7 @@ GitHub Actions собирает APK с поддержкой TBOX. Ключ по�
 | Спроектировать тему | [Порядок работы и примеры заданий](docs/FORUM_DESIGN_PROMPTS_RU.md) |
 | Проверить границы | [Технический шаблон](docs/H9_Cluster_Neutral_Design_Template_1920x720), [карта системных полей](docs/H9_Cluster_Neutral_Design_Template_1920x720/system_fields.json), [ZIP с масками](docs/H9_Cluster_Neutral_Design_Template_1920x720.zip) |
 | Реализовать отрисовку | [Контракт темы](app/src/main/java/net/adminrunet/h9cluster/skins/README.md), [реестр тем](app/src/main/java/net/adminrunet/h9cluster/skins/SkinRegistry.java), [настройки показаний](app/src/main/java/net/adminrunet/h9cluster/skins/ReadoutSettings.java) |
+| Настроить графику новых тем | [Гран-туризмо](tools/assets/granturismo/README_RU.md) · [Турбийон](tools/assets/tourbillon/README_RU.md) · [Аэродинамика III](tools/assets/aerodynamics/README_RU.md) |
 | Разобрать пример | [Графика и анимация обеих тем «Аксиал»](tools/assets/axial/README_RU.md) |
 | Передать материалы дизайнеру | [Полный комплект для форума](docs/H9_Cluster_Codex_Forum_Kit_v3.zip) и [учебный архив Demo](docs/H9_Cluster_Dashboard_Demo_Base_Source_v3.zip) |
 
