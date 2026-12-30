@@ -89,6 +89,25 @@ public final class GranTurismoClusterViewTest {
         return result;
     }
 
+    @Test public void clockAndDateShareOneContinuousBackground() {
+        SkinSettings.Builder settings = SkinSettings.builder();
+        for (Readout item : new Readout[]{Readout.CLOCK, Readout.DATE, Readout.WIFI}) {
+            settings.putBoolean(item.key, false);
+        }
+        GranTurismoClusterView panel = view(true, settings.build());
+        panel.setGearNumberVisible(false);
+        panel.setClusterState(sample(0, 950, 74, 35));
+        int[] screen = pixels(frame(panel));
+        // The space between the dials must not retain brighter plates behind hidden readouts.
+        for (int y = 0; y < 80; y++) {
+            int bridge = screen[y * W + W / 2];
+            assertEquals(255, Color.alpha(bridge));
+            for (int x = 675; x < W - 675; x++) {
+                if (screen[y * W + x] != bridge) fail("Header seam at " + x + ", " + y);
+            }
+        }
+    }
+
     @Test public void foregroundNeverCoversCalibratedMapOrLowerLeftHoles() {
         String prefix = "docs/H9_Cluster_Neutral_Design_Template_1920x720/";
         int[] mask = pixels(read(prefix + "06_lower_left_reserved_mask.png"));

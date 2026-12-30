@@ -124,12 +124,11 @@ function backdrop(c,d){
  c.save();c.globalCompositeOperation='destination-over';
  rect(1160,80,211,640,lin(1160,0,1371,0,'#04070900','#04070940','#040709bd','#040709e0','#04070900'));
  c.restore();
- // The shoulder and the top bridge are specific to each cockpit.
+ // Keep one continuous dark bridge behind the clock, gear and date.
  rect(0,0,W,80,lin(0,0,W,0,[0,'#01030900'],[.225,'#01030900'],[.34,'#030509'],[.66,'#030509'],[.775,'#01030900'],[1,'#01030900']));
  both(r=>{
   path('M0 0H440 L349 76 H0Z',lin(0,0,0,78,'#222832','#040507','#0b0f16'));
   path('M0 78H302 Q371 74 407 18 Q388 79 306 83H0Z',steel(0,80,414,60,m,.9));fade(8,76,325,76,a,2);
-  path('M682 0 L888 0 L916 72 H683Z',lin(711,0,869,61,'#13171e','#080b10','#040608'))
  });
 }
 function casting(c,d,r){
